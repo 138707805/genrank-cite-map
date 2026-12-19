@@ -58,7 +58,8 @@
   - `GET /categories/{key}/graph?language=…`
   - `GET /categories/{key}/history?language=…&weeks=8&top=10`
   - `GET /models?language=…`
-  - (선택) `GET /runs`, `GET /regions`, `GET /entities/search`, `GET /entities/{id}/overview`, `GET /questions/{slug}/results`
+  - 프록시 화이트리스트에는 `GET /runs`, `/regions`, `/sources`, `/entities/search`, `/entities/{id}`, `/entities/{id}/overview`, `/questions/{slug}/results`도 들어 있지만, **현재 화면은 이 라우트들을 호출하지 않습니다**(호출 한도 절약).
+- 측정 주 표기: `week_start`(일요일)가 속한 측정 주의 월요일 기준 ISO 8601 주차 — 예: `2026-12-13` → `2026-51주 (2026-12-13 기준)`
 - 전체 문서: <https://www.genrank.com/api/v2/docs.md> · OpenAPI: <https://www.genrank.com/api/v2/docs>
 - 자세한 응답 형태와 주의 사항: [`docs/GENRANK_API_NOTES.md`](docs/GENRANK_API_NOTES.md)
 - 전체 설계 스펙: [`docs/SPEC.md`](docs/SPEC.md)
@@ -67,12 +68,18 @@
 
 ## 실행 방법 (누구나 내려받아 실행)
 
+Node.js 20 이상이 필요합니다.
+
 ```bash
 npm install
-npm run dev        # 프런트엔드 개발 서버 (키 없으면 자동으로 "예시 데이터" 모드)
-npm test           # 단위·컴포넌트 테스트 (vitest)
-npm run build      # 프로덕션 빌드 (dist/)
+npm run dev        # 프런트엔드 개발 서버 (/api가 없으므로 자동으로 "예시 데이터" 모드)
+npm test           # 단위·프록시·컴포넌트 테스트 (vitest)
+npm run typecheck  # TypeScript strict 타입 검사
+npm run build      # 타입 검사 + 프로덕션 빌드 (dist/)
 ```
+
+- 화면 상태는 URL에 남습니다: `?cat=<카테고리 key>&view=<ai|citations|compare|trend>` (링크 공유·뒤로가기 가능).
+- `VITE_FORCE_SAMPLE=1 npm run dev`로 실행하면 서버에 키가 있어도 예시 데이터 모드로 강제합니다.
 
 ### 실제 GenRank.com 데이터로 실행 (API 키는 서버에만)
 
@@ -116,23 +123,38 @@ npx wrangler pages dev dist
 - **Claude Code** (Anthropic Claude, `https://claude.ai/code`): 프로젝트 뼈대(Vite + React + TypeScript + Tailwind), 화면·컴포넌트, Cloudflare Pages Functions API 프록시, 샘플 데이터, 테스트 코드 초안 작성에 사용했습니다.
 - 요구사항 정의·기획·디자인 방향·코드 검수·최종 배포와 공모전 등록은 저장소 소유자가 직접 진행합니다.
 - 위에 적은 것 외의 외부 코드는 사용하지 않았습니다(오픈소스 패키지: Vite, React, TypeScript, Tailwind CSS, Vitest 등 MIT/ISC 라이선스).
-- **예시 데이터**(`src/data/sample*.ts`)는 API 키 없이 화면을 검증하기 위해 작성자가 만든 가상의 데이터이며, 실제 GenRank.com 측정값이 아닙니다. 화면에서는 항상 `예시 데이터` 배지로 구분됩니다.
+- **예시 데이터**(`src/data/sample.ts`)는 API 키 없이 화면을 검증하기 위해 만든 가상의 데이터이며, 실제 GenRank.com 측정값이 아닙니다. 외식 프랜차이즈·영상 스트리밍 앱의 1~5위 브랜드명만 공모전 페이지의 공개 예시를 따랐고, 언급 수·인용 출처·순위 추이·치과 브랜드명(가람치과 등)과 모델 ID·가중치는 모두 임의 값입니다. 대표 페이지 링크는 `https://example.com/...` 형태의 예시 주소입니다. 화면에서는 항상 상단 배너와 `예시 데이터` 배지로 구분됩니다.
 
 ---
 
-## 디렉터리 구조 (구현 후)
+## 디렉터리 구조
 
 ```
-functions/api/              Cloudflare Pages Functions (GenRank API 프록시, /api/health)
+functions/api/
+  health.ts                 GET /api/health → { ok, hasKey } (키 값은 노출하지 않음)
+  genrank/[[path]].ts       GenRank API v2 프록시 (GET 전용·경로/파라미터 화이트리스트·language 검증·에지 캐시 10분)
 src/
-  components/               화면 컴포넌트 (업종 선택, AI별 지형, 출처 맵, 온도차, 순위 변동, 출처 푸터)
-  lib/                      API 클라이언트, 응답 정규화·파생 계산, 캐시, 폴백 감지
-  data/                     "예시 데이터" 샘플 (실제 API 응답과 동일한 shape, sample 표시)
-  test/                     테스트
+  App.tsx                   화면 조립, 탭(①~④), URL 동기화
+  components/               업종 선택, AI별 지형, 출처 맵, 언어권 온도차, 순위 변동, 출처 푸터, 상태(로딩/빈 결과/오류)
+  lib/                      api.ts(프록시 클라이언트), cache.ts(localStorage TTL + ETag), transform.ts(파생 계산),
+                            week.ts(측정 주 표기), sampleMode.ts(모드 판정), types.ts(응답 타입), palette.ts
+  data/sample.ts            "예시 데이터" (실제 API 응답과 동일한 shape, meta.sample = true)
+  test/                     transform·week / 프록시·health / 화면(샘플·live·오류) 테스트
+public/_headers             기본 보안 헤더
+wrangler.toml               Cloudflare Pages 설정 (pages_build_output_dir = "dist")
 docs/
   SPEC.md                   설계 스펙 (심사 기준·API·화면·오류 처리·테스트)
   GENRANK_API_NOTES.md      GenRank.com API v2 요약 노트
 ```
+
+---
+
+## 호출 한도·보안 설계
+
+- 브라우저 → `/api/genrank/*`(Pages Functions) → GenRank API. 키는 서버 환경변수 `GENRANK_API_KEY`로만 읽고 응답·로그·오류 메시지에 넣지 않습니다.
+- 프록시: GET 이외 405, 허용 경로 외 404, 허용 파라미터 외·형식 오류 400 `INVALID_PARAM`, `language`가 `ko|en`이 아니면 400 `UNSUPPORTED_LANGUAGE`, 키 미설정 503 `NO_API_KEY`, 업스트림 10초 무응답 503 `UPSTREAM_TIMEOUT`. 업스트림 429·`Retry-After`·레이트리밋/쿼터 헤더·`ETag`는 그대로 전달합니다.
+- 캐시: 에지 캐시(`caches.default`) 10분(200 응답만) + 브라우저 localStorage(카테고리 목록·models 24시간, 카테고리 데이터 6시간, `If-None-Match`로 304 재사용). 첫 진입 호출은 최대 7회(카테고리 목록·models·rankings·matrix·citations·graph·history), 영어 인덱스는 ③ 탭을 열 때만 호출합니다. "새로고침" 버튼은 해당 카테고리 캐시만 비우고 다시 부릅니다.
+- live 모드에서 API가 실패하면 예시 데이터로 바꾸지 않고 오류 안내(401/403·429·503·404)를 보여 줍니다. 한도 초과·일시 장애 때 이전에 저장한 실제 응답이 있으면 "저장한 응답" 안내와 함께 그것을 보여 줍니다.
 
 ---
 
