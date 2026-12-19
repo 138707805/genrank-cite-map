@@ -18,6 +18,8 @@
 2. **인용 출처 역산 (Cite-Map)**
    - 1~3위 브랜드를 뽑을 때 어떤 도메인(뉴스·미디어, 블로그, 커뮤니티, 포털, 디렉터리, 쇼핑 등)이 많이 인용됐는지, 그 도메인이 어떤 브랜드와 연결되는지 출처 맵으로 보여 줍니다.
    - 데이터 출처: `GET /categories/{key}/citations`(도메인·유형·`responses`·`questions`·`models`·`by_model`·대표 `urls`) + `GET /categories/{key}/graph`(`sources.domains` / `sources.entities` / `sources.links` 도메인→브랜드 연결).
+   - **"그래서 어디부터 써야 할까?" 출처 우선순위**: 1~3위 브랜드와 연결된 도메인을 ① 연결된 1~3위 브랜드 수 ② 인용한 AI 서비스 수 ③ 인용 답변 수 ④ 브랜드와 함께 나온 답변 수 순서로만 정렬합니다(새 점수·가중치 없음). 유형별 실행 문장(예: "블로그·카페에 후기·비교 글이 쌓이도록")은 GenRank.com 데이터가 아닌 Cite-Map의 해석이라고 화면에 표시합니다.
+   - **AI 서비스별 주요 출처**: 서비스마다 가장 많이 인용한 도메인 Top 3(`by_model[].responses` / 그 서비스의 `answers`).
 
 3. **언어권 온도차 (한국 vs 북미/영어)**
    - 같은 카테고리를 `language=ko`와 `language=en`(북미 월간 인덱스)으로 나란히 비교해, 한국에서만 상위인 브랜드와 양쪽 모두 상위인 브랜드를 보여 줍니다.
@@ -37,7 +39,7 @@
 | --- | --- | --- |
 | 헤더 / 업종 선택 | 검색 가능한 카테고리 선택기 + 추천 업종 칩 | `GET /categories?language=ko` |
 | ① AI별 추천 지형 | AI 서비스별 Top 5 + 언급률, 합의 1위/이견 표시 | `GET /categories/{key}/matrix`, `/rankings`, `/models` |
-| ② 인용 출처 역산 | 출처 유형별 지형도 + 도메인→브랜드 연결 + 대표 페이지 | `GET /categories/{key}/citations`, `/graph` |
+| ② 인용 출처 역산 | 출처 우선순위("어디부터 써야 할까") + AI 서비스별 주요 출처 + 출처 유형별 지형도 + 도메인→브랜드 연결 + 대표 페이지 | `GET /categories/{key}/citations`, `/graph` |
 | ③ 언어권 온도차 | 한국어(ko) vs 영어/북미(en) Top 5 비교, 공통·단독 브랜드 | `GET /categories?language=en&q=…`, `/rankings`, `/matrix` |
 | ④ 주간 순위 변동 | 순위 변화 화살표 + 최근 8주 스파크라인 | `GET /categories/{key}/rankings`, `/history` |
 | 하단 고정 바 | `출처: GenRank.com` · 측정 주 · 방법론 버전 | 응답의 `week_start`, `meta.methodology_version` |
@@ -78,7 +80,8 @@ npm run typecheck  # TypeScript strict 타입 검사
 npm run build      # 타입 검사 + 프로덕션 빌드 (dist/)
 ```
 
-- 화면 상태는 URL에 남습니다: `?cat=<카테고리 key>&view=<ai|citations|compare|trend>` (링크 공유·뒤로가기 가능).
+- 화면 상태는 URL에 남습니다: `?cat=<카테고리 key>&view=<ai|citations|compare|trend>` (링크 공유·뒤로가기 가능, "링크 복사" 버튼).
+- 섹션 탭은 키보드(←/→/Home/End)로 이동할 수 있습니다.
 - `VITE_FORCE_SAMPLE=1 npm run dev`로 실행하면 서버에 키가 있어도 예시 데이터 모드로 강제합니다.
 
 ### 실제 GenRank.com 데이터로 실행 (API 키는 서버에만)
@@ -139,8 +142,9 @@ src/
   lib/                      api.ts(프록시 클라이언트), cache.ts(localStorage TTL + ETag), transform.ts(파생 계산),
                             week.ts(측정 주 표기), sampleMode.ts(모드 판정), types.ts(응답 타입), palette.ts
   data/sample.ts            "예시 데이터" (실제 API 응답과 동일한 shape, meta.sample = true)
-  test/                     transform·week / 프록시·health / 화면(샘플·live·오류) 테스트
-public/_headers             기본 보안 헤더
+  test/                     transform·week·출처 우선순위 / 프록시·health / 화면(샘플·live·오류) / 탭 키보드 테스트
+public/_headers             보안 헤더(CSP 등)·자산 캐시
+.github/workflows/ci.yml    타입 검사·테스트·빌드 CI
 wrangler.toml               Cloudflare Pages 설정 (pages_build_output_dir = "dist")
 docs/
   SPEC.md                   설계 스펙 (심사 기준·API·화면·오류 처리·테스트)
@@ -154,6 +158,8 @@ docs/
 - 브라우저 → `/api/genrank/*`(Pages Functions) → GenRank API. 키는 서버 환경변수 `GENRANK_API_KEY`로만 읽고 응답·로그·오류 메시지에 넣지 않습니다.
 - 프록시: GET 이외 405, 허용 경로 외 404, 허용 파라미터 외·형식 오류 400 `INVALID_PARAM`, `language`가 `ko|en`이 아니면 400 `UNSUPPORTED_LANGUAGE`, 키 미설정 503 `NO_API_KEY`, 업스트림 10초 무응답 503 `UPSTREAM_TIMEOUT`. 업스트림 429·`Retry-After`·레이트리밋/쿼터 헤더·`ETag`는 그대로 전달합니다.
 - 캐시: 에지 캐시(`caches.default`) 10분(200 응답만) + 브라우저 localStorage(카테고리 목록·models 24시간, 카테고리 데이터 6시간, `If-None-Match`로 304 재사용). 첫 진입 호출은 최대 7회(카테고리 목록·models·rankings·matrix·citations·graph·history), 영어 인덱스는 ③ 탭을 열 때만 호출합니다. "새로고침" 버튼은 해당 카테고리 캐시만 비우고 다시 부릅니다.
+- `public/_headers`: CSP(`script-src 'self'`, `connect-src 'self'` — 브라우저는 자기 도메인의 프록시만 호출), `X-Frame-Options: DENY`, `nosniff`, 빌드 자산 장기 캐시.
+- CI(`.github/workflows/ci.yml`): PR·main 푸시마다 `npm ci` → typecheck → test → build.
 - live 모드에서 API가 실패하면 예시 데이터로 바꾸지 않고 오류 안내(401/403·429·503·404)를 보여 줍니다. 한도 초과·일시 장애 때 이전에 저장한 실제 응답이 있으면 "저장한 응답" 안내와 함께 그것을 보여 줍니다.
 
 ---
