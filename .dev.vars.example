@@ -1,0 +1,2 @@
+# Copy to `.dev.vars` for local `wrangler pages dev` (never commit `.dev.vars`)
+GENRANK_API_KEY=grk_your_key_here
