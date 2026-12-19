@@ -1,0 +1,110 @@
+import { Component, useEffect, useState, type ReactNode } from 'react';
+import { ApiError } from '../lib/api';
+import { useClient } from '../lib/hooks';
+
+export function SampleBadge() {
+  return <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">예시 데이터</span>;
+}
+
+/** 데이터 카드. sample 모드에서는 모서리에 `예시 데이터` 배지를 단다. */
+export function Card({ title, children, aside, className = '' }: { title?: ReactNode; children: ReactNode; aside?: ReactNode; className?: string }) {
+  const { mode } = useClient();
+  return (
+    <section className={`min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>
+      {(title || mode === 'sample' || aside) && (
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          {title && <h3 className="min-w-0 text-base font-bold text-slate-900">{title}</h3>}
+          <div className="flex items-center gap-2">
+            {aside}
+            {mode === 'sample' && <SampleBadge />}
+          </div>
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+export function Loading({ label = '불러오는 중' }: { label?: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div aria-busy="true" role="status" aria-live="polite" className="space-y-3 py-2">
+      <span className="sr-only">{label}</span>
+      <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
+      <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
+      <div className="h-24 w-full animate-pulse rounded bg-slate-100" />
+      {slow && <p className="text-sm text-slate-600">GenRank.com API 응답을 기다리는 중입니다…</p>}
+    </div>
+  );
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-700">{children}</p>;
+}
+
+export function errorMessage(error: unknown): string {
+  if (!(error instanceof ApiError)) return '데이터를 처리하는 중 문제가 생겼습니다. 다시 시도해 주세요.';
+  const { status, code } = error;
+  if (status === 401 || status === 403) return `GenRank.com API 키가 없거나 유효하지 않습니다 (${status}). 서버의 GENRANK_API_KEY를 확인해 주세요.`;
+  if (code === 'QUOTA_EXCEEDED') return '오늘/이번 달 GenRank.com API 한도를 다 썼습니다. 표시된 시간 후 다시 시도해 주세요.';
+  if (status === 429) return 'GenRank.com API 호출이 잠시 너무 많습니다(분당 한도).';
+  if (code === 'WEEK_NOT_MEASURED') return '이 주는 아직 측정되지 않았습니다. 다른 주를 선택해 주세요.';
+  if (status === 404) return '이 카테고리/주에는 데이터가 없습니다.';
+  if (status === 400) return '요청 형식이 올바르지 않습니다. 다른 카테고리를 선택해 주세요.';
+  if (status === 0 || status >= 500) return 'GenRank.com API가 잠시 응답하지 않습니다. 잠시 후 다시 시도해 주세요.';
+  return `GenRank.com API 오류가 발생했습니다 (${status}).`;
+}
+
+export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const retryAfter = error instanceof ApiError ? error.retryAfter : null;
+  const [left, setLeft] = useState(retryAfter ?? 0);
+  useEffect(() => {
+    if (!left) return;
+    const t = setTimeout(() => setLeft((n) => n - 1), 1000);
+    return () => clearTimeout(t);
+  }, [left]);
+  const notFound = error instanceof ApiError && error.status === 404;
+  return (
+    <div role="alert" className={`rounded-lg border p-4 text-sm ${notFound ? 'border-slate-300 bg-slate-50 text-slate-800' : 'border-rose-300 bg-rose-50 text-rose-900'}`}>
+      <p>{errorMessage(error)}</p>
+      {left > 0 && <p className="mt-1 font-semibold">{left}초 후 다시 시도할 수 있습니다.</p>}
+      {onRetry && !notFound && (
+        <button type="button" onClick={onRetry} disabled={left > 0} className="mt-3 min-h-11 rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-400">
+          잠시 후 다시 시도
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function StaleNotice({ error }: { error?: ApiError }) {
+  if (!error) return null;
+  return (
+    <p role="status" className="mb-3 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+      {errorMessage(error)} 이전에 저장한 GenRank.com 응답을 표시합니다.
+    </p>
+  );
+}
+
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div role="alert" className="mx-auto max-w-xl p-6 text-center">
+        <h2 className="text-lg font-bold">화면을 그리는 중 문제가 생겼습니다.</h2>
+        <p className="mt-2 text-sm text-slate-700">새로고침하거나 다른 업종을 선택해 주세요.</p>
+        <button type="button" className="mt-4 min-h-11 rounded-lg bg-slate-900 px-4 text-white" onClick={() => window.location.assign(window.location.pathname)}>
+          처음으로
+        </button>
+      </div>
+    );
+  }
+}
