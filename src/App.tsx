@@ -1,9 +1,9 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ApiError, createLiveClient, createSampleClient, type Client } from './lib/api';
 import { clearCache } from './lib/cache';
 import { DataContext, useAsync, useClient, useUrlState, type AsyncState, type View } from './lib/hooks';
 import { detectMode } from './lib/sampleMode';
-import { buildSurfaceRankings, findAgreement } from './lib/transform';
+import { buildCitationView, buildSurfaceRankings, contentPriorities, findAgreement } from './lib/transform';
 import { typeMeta } from './lib/palette';
 import { weekLabel } from './lib/week';
 import type { CategoriesResponse, CitationsResponse, GraphResponse, HistoryResponse, MatrixResponse, ModelsResponse, RankingsResponse } from './lib/types';
@@ -86,6 +86,17 @@ function Main() {
   const week = r ? weekLabel(r.week_start) : undefined;
   const methodology = r?.methodology_version ?? r?.meta.methodology_version ?? categories.data?.meta.methodology_version;
 
+  // WAI-ARIA 탭 패턴: ←/→/Home/End로 이동하며 선택
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = TABS.findIndex((t) => t.view === view);
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const t = TABS[(next + TABS.length) % TABS.length];
+    selectView(t.view);
+    document.getElementById(`tab-${t.view}`)?.focus();
+  };
+
   const doRefresh = () => {
     if (!cat) return;
     clearCache(`categories/${cat}/`);
@@ -116,15 +127,19 @@ function Main() {
                     {week && <> · 측정 주 {week}</>}
                   </p>
                 </div>
-                <button type="button" onClick={doRefresh} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:bg-slate-50">
-                  새로고침
-                </button>
+                <div className="flex gap-2">
+                  <ShareButton />
+                  <button type="button" onClick={doRefresh} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:bg-slate-50">
+                    새로고침
+                  </button>
+                </div>
               </div>
-              <Summary matrix={matrix.data} citations={citations.data} />
+              <Summary matrix={matrix.data} citations={citations.data} graph={graph.data} rankings={rankings.data} />
+              <ReadingGuide />
             </section>
 
             <nav className="sticky top-0 z-20 -mx-4 border-b border-slate-200 bg-slate-50/95 px-4 py-2 backdrop-blur" aria-label="섹션">
-              <div role="tablist" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div role="tablist" aria-label="분석 섹션" onKeyDown={onTabKey} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {TABS.map((t) => (
                   <button
                     key={t.view}
@@ -132,6 +147,7 @@ function Main() {
                     role="tab"
                     type="button"
                     aria-selected={view === t.view}
+                    tabIndex={view === t.view ? 0 : -1}
                     aria-controls={`panel-${t.view}`}
                     onClick={() => selectView(t.view)}
                     className={`min-h-11 rounded-lg px-2 text-sm font-semibold ${view === t.view ? 'bg-indigo-700 text-white' : 'border border-slate-300 bg-white text-slate-800 hover:border-indigo-400'}`}
@@ -178,7 +194,7 @@ function Main() {
   );
 }
 
-function Summary({ matrix, citations }: { matrix?: MatrixResponse; citations?: CitationsResponse }) {
+function Summary({ matrix, citations, graph, rankings }: { matrix?: MatrixResponse; citations?: CitationsResponse; graph?: GraphResponse; rankings?: RankingsResponse }) {
   const items: string[] = [];
   if (matrix?.rows.length) {
     const a = findAgreement(buildSurfaceRankings(matrix, 1));
@@ -186,6 +202,10 @@ function Summary({ matrix, citations }: { matrix?: MatrixResponse; citations?: C
   }
   const topDomain = citations?.domains.length ? [...citations.domains].sort((x, y) => y.responses - x.responses)[0] : undefined;
   if (topDomain) items.push(`가장 많이 인용된 출처 ${topDomain.domain} (${typeMeta(topDomain.type).label}, 답변 ${topDomain.responses}개)`);
+  if (citations?.domains.length && rankings) {
+    const first = contentPriorities(buildCitationView(citations, graph ?? null, rankings.rankings), 3);
+    if (first.length) items.push(`먼저 공략할 출처: ${first.map((p) => p.domain).join(', ')} (② 인용 출처 역산에서 근거 보기)`);
+  }
   if (!items.length) return null;
   return (
     <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-sm text-slate-800">
@@ -193,6 +213,47 @@ function Summary({ matrix, citations }: { matrix?: MatrixResponse; citations?: C
         <li key={t}>• {t}</li>
       ))}
     </ul>
+  );
+}
+
+function ShareButton() {
+  const [msg, setMsg] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setMsg('링크를 복사했습니다');
+    } catch {
+      setMsg('주소창의 링크를 복사해 주세요');
+    }
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setMsg(''), 3000);
+  };
+  return (
+    <>
+      <button type="button" onClick={() => void copy()} className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm font-medium hover:bg-slate-50">
+        링크 복사
+      </button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {msg}
+      </span>
+      {msg && <span className="self-center text-xs text-slate-700" aria-hidden>{msg}</span>}
+    </>
+  );
+}
+
+function ReadingGuide() {
+  return (
+    <details className="mt-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-800">
+      <summary className="min-h-11 cursor-pointer content-center font-semibold">데이터 읽는 법</summary>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        <li>GenRank.com은 AI 서비스(ChatGPT·Claude·Gemini·네이버 AI 브리핑·네이버 AI탭·구글 AI 개요 등)에 업종별 질문을 반복해 묻고, 답변에 나온 브랜드와 인용 출처를 셉니다.</li>
+        <li>화면의 숫자(mentions·trials·responses·answers·rank·score)는 API 응답 그대로입니다. 언급률·비중처럼 나눈 값은 계산식을 옆에 적었습니다.</li>
+        <li>종합 순위·점수는 GenRank.com의 가중 점수이고, ① AI별 순위는 서비스별 언급 수 기준입니다. 점수는 같은 카테고리·같은 주 안에서만 비교합니다.</li>
+        <li>인용 출처는 AI가 답변에서 참고한 웹 문서입니다. 자주 인용된 매체·블로그·커뮤니티는 콘텐츠를 어디에 둘지 정하는 근거로 쓸 수 있지만, 그곳에 글을 쓰면 순위가 오른다는 보장은 아닙니다.</li>
+      </ul>
+    </details>
   );
 }
 

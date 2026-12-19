@@ -140,6 +140,71 @@ export function buildCitationView(citations: CitationsResponse | null, graph: Gr
   };
 }
 
+export interface Priority {
+  domain: string;
+  type: string;
+  /** 이 도메인과 연결된 1~3위 브랜드 이름 */
+  brands: string[];
+  /** 1~3위 브랜드와 함께 나온 답변 수 합(graph links) */
+  linkAnswers: number;
+  /** 이 도메인을 인용한 AI 서비스 수(citations.models) */
+  models: number;
+  /** 이 도메인을 인용한 답변 수(citations.responses) */
+  responses: number;
+}
+
+/**
+ * "어디부터 써야 할까": 새 점수를 만들지 않고 응답 숫자로만 정렬한다.
+ * 정렬 키 = ① 연결된 1~3위 브랜드 수 ② 인용 AI 서비스 수 ③ 인용 답변 수 ④ 브랜드와 함께 나온 답변 수
+ */
+export function contentPriorities(view: CitationView, n = 5): Priority[] {
+  const map = new Map<string, Priority>();
+  const get = (domain: string, type: string, c?: CitationDomain) => {
+    let p = map.get(domain);
+    if (!p) {
+      p = { domain, type, brands: [], linkAnswers: 0, models: c?.models ?? 0, responses: c?.responses ?? 0 };
+      map.set(domain, p);
+    }
+    return p;
+  };
+  for (const b of view.brands) {
+    for (const d of b.domains) {
+      const p = get(d.domain, d.type, d.citation);
+      p.brands.push(b.name);
+      p.linkAnswers += d.answers;
+    }
+  }
+  for (const c of view.topDomains) get(c.domain, c.type, c);
+  return [...map.values()]
+    .sort((a, b) => b.brands.length - a.brands.length || b.models - a.models || b.responses - a.responses || b.linkAnswers - a.linkAnswers || a.domain.localeCompare(b.domain))
+    .slice(0, n);
+}
+
+export interface SurfaceSources {
+  modelId: string;
+  /** 그 서비스의 답변 수(분모) */
+  answers: number;
+  top: { domain: string; type: string; responses: number }[];
+}
+
+/** AI 서비스별로 가장 많이 인용한 도메인(by_model[].responses 내림차순) */
+export function sourcesBySurface(citations: CitationsResponse, modelIds: string[], n = 3): SurfaceSources[] {
+  return modelIds.map((modelId) => {
+    const rows = citations.domains
+      .map((d) => ({ domain: d.domain, type: d.type, m: d.by_model.find((x) => x.model_id === modelId) }))
+      .filter((r) => r.m && r.m.responses > 0);
+    const answers = rows[0]?.m?.answers ?? citations.answers.find((a) => a.model_id === modelId)?.answers ?? 0;
+    return {
+      modelId,
+      answers,
+      top: rows
+        .sort((a, b) => b.m!.responses - a.m!.responses || a.domain.localeCompare(b.domain))
+        .slice(0, n)
+        .map((r) => ({ domain: r.domain, type: r.type, responses: r.m!.responses })),
+    };
+  });
+}
+
 // ── ③ 언어권 온도차 ─────────────────────────────────────────────
 
 export const normalizeName = (s: string) => s.toLowerCase().replace(/[\s\u00a0]+/g, '').normalize('NFC');

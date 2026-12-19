@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CitationsResponse, GraphResponse, MatrixResponse, RankingsResponse } from '../lib/types';
-import { buildCitationView, type BrandSources, type LinkedDomain } from '../lib/transform';
-import { fmt, pct, surfaceColor, typeMeta } from '../lib/palette';
+import { buildCitationView, contentPriorities, sourcesBySurface, type BrandSources, type LinkedDomain, type Priority } from '../lib/transform';
+import { fmt, pct, surfaceColor, TYPE_ACTION, typeMeta } from '../lib/palette';
 import { useAsync, useClient } from '../lib/hooks';
 import { weekLabel } from '../lib/week';
 import { Card, Empty, ErrorView, Loading, StaleNotice } from './States';
@@ -27,6 +27,7 @@ export function CitationMap({ category, citations: latest, graph, rankings, matr
   const citations = week ? past.data : latest;
   const view = buildCitationView(citations ?? null, graph ?? null, rankings?.rankings ?? []);
   const surfaceName = new Map((matrix?.surfaces ?? []).map((s) => [s.model_id, s.name]));
+  const modelIds = matrix?.surfaces.map((s) => s.model_id) ?? citations?.answers.map((a) => a.model_id) ?? [];
   const weeks = latest?.weeks ?? [];
   const noCitations = !citations || citations.week_start === null || citations.domains.length === 0;
   const brand: BrandSources | undefined = view.brands[brandIdx] ?? view.brands[0];
@@ -59,6 +60,41 @@ export function CitationMap({ category, citations: latest, graph, rankings, matr
           <Empty>이 카테고리는 아직 인용 출처 데이터가 없습니다. 다른 주(weeks 목록)나 다른 카테고리를 선택해 보세요.</Empty>
         ) : (
           <>
+            <PriorityCard priorities={contentPriorities(view)} />
+
+            <Card title="AI 서비스별로 가장 많이 인용한 출처">
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {sourcesBySurface(citations!, modelIds).map((s, i) => {
+                  const name = surfaceName.get(s.modelId) ?? s.modelId;
+                  return (
+                    <li key={s.modelId} className="rounded-lg bg-slate-50 p-3 text-sm">
+                      <p className="mb-1 flex items-center gap-2 font-semibold">
+                        <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: surfaceColor(name, i) }} />
+                        {name}
+                      </p>
+                      {s.top.length === 0 ? (
+                        <p className="text-slate-600">인용 출처 없음</p>
+                      ) : (
+                        <ol className="space-y-0.5">
+                          {s.top.map((d, j) => (
+                            <li key={d.domain} className="flex justify-between gap-2">
+                              <span className="min-w-0 break-all">
+                                {j + 1}. {d.domain} <span className="text-xs text-slate-600">({typeMeta(d.type).label})</span>
+                              </span>
+                              <span className="shrink-0 tabular-nums text-slate-700">
+                                {d.responses}/{s.answers}
+                              </span>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-xs text-slate-600">숫자 = 그 서비스 답변 중 이 도메인을 인용한 답변 수 / 그 서비스의 답변 수 (citations by_model).</p>
+            </Card>
+
             <Card title={`AI가 인용한 출처 유형 지형도 · ${weekLabel(citations!.week_start)}`}>
               <div className="flex h-6 w-full overflow-hidden rounded" role="img" aria-label={view.shares.map((s) => `${typeMeta(s.type).label} ${pct(s.share)}`).join(', ')}>
                 {view.shares.map((s) => (
@@ -155,6 +191,33 @@ export function CitationMap({ category, citations: latest, graph, rankings, matr
 
       <p className="text-xs text-slate-600">citations: 이번 주 카테고리(하위 포함) 답변 기준 · graph links: 최근 4주 공동 인용 기준 (GenRank.com API)</p>
     </div>
+  );
+}
+
+export function PriorityCard({ priorities }: { priorities: Priority[] }) {
+  if (!priorities.length) return null;
+  return (
+    <Card title="그래서 어디부터 써야 할까? — 출처 우선순위">
+      <ol className="space-y-3">
+        {priorities.map((p, i) => (
+          <li key={p.domain} className="rounded-lg border border-slate-200 p-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-lg font-extrabold text-indigo-800">{i + 1}</span>
+              <TypeBadge type={p.type} />
+              <span className="break-all font-semibold">{p.domain}</span>
+            </div>
+            <p className="mt-1 text-sm text-slate-800">
+              {p.brands.length > 0 ? <>1~3위 중 <strong>{p.brands.join('·')}</strong>와 연결</> : '1~3위 브랜드와 직접 연결 없음'}
+              {' · '}AI {p.models}곳이 인용 · 인용 답변 {fmt(p.responses)}
+            </p>
+            <p className="mt-1 text-sm text-slate-700">→ {TYPE_ACTION[p.type] ?? TYPE_ACTION.other}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-2 text-xs text-slate-600">
+        순서 = ① 연결된 1~3위 브랜드 수 ② 인용한 AI 서비스 수 ③ 인용 답변 수 ④ 브랜드와 함께 나온 답변 수 (GenRank.com 응답 숫자로만 정렬, 새 점수 없음). “→” 문장은 출처 유형별 일반 가이드로, GenRank.com 데이터가 아닌 Cite-Map의 해석입니다.
+      </p>
+    </Card>
   );
 }
 
