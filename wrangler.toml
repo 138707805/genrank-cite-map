@@ -1,0 +1,5 @@
+# Cloudflare Pages 설정. GENRANK_API_KEY는 여기에 넣지 말고
+# Pages 프로젝트 Settings → Variables and Secrets 에 Secret으로 등록하세요.
+name = "genrank-cite-map"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
