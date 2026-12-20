@@ -3,8 +3,12 @@
 export type Language = 'ko' | 'en';
 
 export interface Meta {
+  api_version?: string;
+  language?: string;
+  week_start?: string | null;
   generated_at?: string;
-  methodology_version?: string;
+  /** 측정되지 않는 카테고리 등에서는 null */
+  methodology_version?: string | null;
   /** "예시 데이터"에만 true. 실제 API 응답에는 없음. */
   sample?: boolean;
 }
@@ -14,7 +18,7 @@ export interface CategoryRef {
   name_ko: string;
   name_en: string;
   level?: number;
-  geo_mode?: string;
+  geo_mode?: string | null;
 }
 
 export interface CategoryListItem extends CategoryRef {
@@ -45,7 +49,8 @@ export interface RankingsResponse {
   category: CategoryRef;
   week_start: string;
   previous_week: string | null;
-  methodology_version: string;
+  /** 현재 측정 대상이 아닌 카테고리는 null (week_start는 마지막 측정 주) */
+  methodology_version: string | null;
   total: number;
   offset: number;
   rankings: RankingRow[];
@@ -55,6 +60,7 @@ export interface Surface {
   model_id: string;
   name: string;
   role?: string;
+  /** matrix.surfaces에서는 정수 퍼센트(25). 같은 값이 /models에서는 비율(0.25)로 온다 */
   weight: number;
 }
 
@@ -77,7 +83,8 @@ export interface MatrixRow {
 export interface MatrixResponse {
   meta: Meta;
   category: CategoryRef;
-  window: { from_week: string; to_week: string };
+  /** 행이 없으면 null */
+  window: { from_week: string; to_week: string } | null;
   surfaces: Surface[];
   rows: MatrixRow[];
 }
@@ -123,7 +130,7 @@ export interface CitationsResponse {
 export interface GraphResponse {
   meta: Meta;
   category: CategoryRef;
-  window: { from_week: string; to_week: string; weeks: number };
+  window: { from_week: string | null; to_week: string | null; weeks: number };
   nodes: { id: string; slug: string; name: string; rank: number; answers: number }[];
   edges: { a: string; b: string; answers: number; questions: number; surfaces: number }[];
   sources: {
@@ -136,7 +143,7 @@ export interface GraphResponse {
 export interface HistoryResponse {
   meta: Meta;
   category: CategoryRef;
-  weeks: { week_start: string; methodology_version: string }[];
+  weeks: { week_start: string; methodology_version: string | null }[];
   entities: { id: string; slug: string; name: string; current_rank: number | null }[];
   points: { week_start: string; entity_id: string; rank: number; score: number }[];
 }

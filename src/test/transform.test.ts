@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildCitationView, buildSurfaceRankings, compareIndices, findAgreement, methodologyBreaks, rankMovement } from '../lib/transform';
+import { buildCitationView, buildSurfaceRankings, compareIndices, findAgreement, methodologyBreaks, normalizeName, rankMovement } from '../lib/transform';
+import { serviceInfo } from '../lib/palette';
+import { shortUrl } from '../components/CitationMap';
 import { weekLabel } from '../lib/week';
 import type { CitationsResponse, GraphResponse, HistoryResponse, MatrixResponse, RankingRow, RankingsResponse } from '../lib/types';
 
@@ -30,21 +32,41 @@ describe('buildSurfaceRankings', () => {
     expect(r[1].top.some((e) => e.id === 'w')).toBe(false); // mentions 0 제외
     expect(buildSurfaceRankings({ ...matrix, rows: [row('q', 1, [1, 0, 0])] })[0].top[0].rate).toBe(8.3);
   });
+  it('동점은 같은 순위(공동)로 표시하고 1위 동점은 모두 leaders', () => {
+    const [a, b] = buildSurfaceRankings(matrix);
+    expect(a.top.map((e) => [e.id, e.position, e.tied])).toEqual([
+      ['x', 1, true], ['y', 1, true], ['u', 3, false], ['z', 4, false], ['v', 5, false],
+    ]);
+    expect(a.leaders.map((e) => e.id)).toEqual(['x', 'y']);
+    expect(b.leaders.map((e) => e.id)).toEqual(['y']);
+  });
+  it('limit보다 동점 1위가 많아도 leaders는 전부', () => {
+    const m = { ...matrix, rows: [row('p', 1, [4, 0, 0]), row('q', 2, [4, 0, 0]), row('r', 3, [4, 0, 0])] };
+    expect(buildSurfaceRankings(m, 1)[0].leaders.map((e) => e.id)).toEqual(['p', 'q', 'r']);
+  });
 });
 
 describe('findAgreement', () => {
-  it('과반 1위가 없으면 합의 없음 + 이견', () => {
+  it('공동 1위도 1위로 세어 과반이면 합의 1위(단독 수 따로), 나머지 서비스는 이견', () => {
+    // a: x·y 공동(9) / b: y(8) / c: z(8)
     const a = findAgreement(buildSurfaceRankings(matrix));
-    expect(a.leaders.map((l) => l.id)).toEqual(['x', 'y', 'z']);
+    expect(a.leaders.map((l) => l.brands.map((b) => b.id))).toEqual([['x', 'y'], ['y'], ['z']]);
+    expect(a.consensus).toMatchObject({ id: 'y', surfaces: 2, sole: 1, total: 3 });
+    expect(a.distinctLeaders).toBe(3);
+    expect(a.dissent.map((d) => [d.surface.model_id, d.brands.map((b) => b.id)])).toEqual([['c', ['z']]]);
+  });
+  it('과반 1위가 없으면 합의 없음', () => {
+    const m = { ...matrix, rows: [row('x', 1, [9, 1, 1]), row('y', 2, [1, 9, 1]), row('z', 3, [1, 1, 9])] };
+    const a = findAgreement(buildSurfaceRankings(m));
     expect(a.consensus).toBeNull();
     expect(a.distinctLeaders).toBe(3);
-    expect(a.dissent.map((d) => d.id)).toEqual(['x', 'y', 'z']);
+    expect(a.dissent).toEqual([]);
   });
-  it('과반 서비스 1위면 합의 1위', () => {
+  it('과반 서비스 단독 1위면 합의 1위', () => {
     const m = { ...matrix, rows: [row('x', 1, [9, 9, 1]), row('y', 2, [1, 1, 9])] };
     const a = findAgreement(buildSurfaceRankings(m));
-    expect(a.consensus).toMatchObject({ id: 'x', surfaces: 2, total: 3 });
-    expect(a.dissent.map((d) => d.id)).toEqual(['y']);
+    expect(a.consensus).toMatchObject({ id: 'x', surfaces: 2, sole: 2, total: 3 });
+    expect(a.dissent.map((d) => d.brands[0].id)).toEqual(['y']);
   });
 });
 
@@ -108,6 +130,45 @@ describe('compareIndices', () => {
     expect(c.common.map((x) => [x.ko.id, x.en.id])).toEqual([['k1', 'e2'], ['k2', 'e3']]);
     expect(c.koOnly.map((x) => x.id)).toEqual(['k3']);
     expect(c.enOnly.map((x) => x.id)).toEqual(['e1']);
+  });
+  it('실제 ko/en 이름 차이: 한·영 대응표, 문장부호(’ · +) 무시', () => {
+    // 실측: ko slug '넷플릭스'·'디즈니'(이름 디즈니+), en slug 'netflix'·'disney-2'(이름 Disney+)
+    const ko = [rk('k1', 1, 1, '넷플릭스', '넷플릭스'), rk('k2', 2, 2, '디즈니+', '디즈니'), rk('k3', 3, 3, '맥도날드', '맥도날드'), rk('k4', 4, 4, 'TVING', 'tving')];
+    const en = [rk('e1', 1, null, 'Netflix', 'netflix'), rk('e2', 2, null, 'Disney+', 'disney-2'), rk('e3', 3, null, 'McDonald’s', 'mcdonalds'), rk('e4', 4, null, 'Max', 'max')];
+    const c = compareIndices(ko, en);
+    expect(c.common.map((x) => [x.ko.id, x.en.id])).toEqual([['k1', 'e1'], ['k2', 'e2'], ['k3', 'e3']]);
+    expect(c.koOnly.map((x) => x.id)).toEqual(['k4']);
+    expect(normalizeName("McDonald's")).toBe(normalizeName('McDonald’s'));
+  });
+});
+
+describe('측정 중단 카테고리(methodology_version null)', () => {
+  it('null 버전 주는 방법론 단절로 보지 않음', () => {
+    const h: HistoryResponse = {
+      meta: {}, category: cat, entities: [], points: [],
+      weeks: [{ week_start: '2026-10-11', methodology_version: null }, { week_start: '2026-10-18', methodology_version: '7.0' }],
+    };
+    expect(methodologyBreaks(h)).toEqual([]);
+  });
+});
+
+describe('serviceInfo / shortUrl', () => {
+  it('실제 model_id·이름을 서비스 이름으로', () => {
+    expect(serviceInfo({ model_id: 'openai/gpt-6-luna', name: 'GPT-6 Luna' })).toMatchObject({ label: 'ChatGPT', model: 'GPT-6 Luna' });
+    expect(serviceInfo({ model_id: 'serpapi/naver-ai-overview', name: 'Naver AI Briefing' }).label).toBe('네이버 AI 브리핑');
+    expect(serviceInfo({ model_id: 'serpapi/naver-ai-mode', name: 'Naver AI Tab' }).label).toBe('네이버 AI탭');
+    expect(serviceInfo({ model_id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite' }).label).toBe('Gemini');
+    expect(serviceInfo({ model_id: 'serpapi/google-ai-overview', name: 'Google AI Overviews' }).label).toBe('구글 AI 개요');
+    expect(serviceInfo({ model_id: 'serpapi/google-ai-mode', name: 'Google AI Mode' }).label).toBe('구글 AI 모드');
+    expect(serviceInfo({ model_id: 'serpapi/bing-copilot', name: 'Microsoft Copilot' }).label).toBe('Copilot');
+    expect(serviceInfo({ model_id: 'new/unknown', name: 'Brand New AI' }, 1)).toMatchObject({ label: 'Brand New AI', model: '' });
+  });
+  it('긴 URL은 줄여 표시', () => {
+    const u = shortUrl(`https://www.example.com/${'a'.repeat(500)}`);
+    expect(u.length).toBe(60);
+    expect(u.startsWith('example.com/')).toBe(true);
+    expect(shortUrl('https://blog.naver.com/x/1')).toBe('blog.naver.com/x/1');
+    expect(shortUrl('https://ko.wikipedia.org/wiki/%EC%B9%98%EA%B3%BC')).toBe('ko.wikipedia.org/wiki/치과');
   });
 });
 

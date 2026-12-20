@@ -9,7 +9,7 @@
 - 인증: `Authorization: Bearer $GENRANK_API_KEY` — 키는 `grk_`로 시작, 웹사이트에서 Google 로그인 + (한국어 페이지는) 휴대전화 문자 인증 후 발급, 무료
 - **브라우저에서 직접 호출 불가** (CORS 헤더 없음) → 반드시 서버(Cloudflare Pages Functions)에서 호출
 - 키 한도(웹사이트 발급 기본): 분당 10회 · 하루 100회 · 한 달 1,000회 (KST 기준)
-  - 공모전 개발 트랙 등록 계정의 키: **분당 20회 · 하루 1,000회 · 한 달 10,000회** (2027-01-31까지, 단 일요일 KST에는 기본 한도)
+  - 공모전 개발 트랙 등록 계정의 키: **분당 30회 · 하루 1,000회 · 한 달 10,000회** (일요일 KST에는 분당 10회 · 하루 100회)
   - 응답 헤더: `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `X-Quota-Limit`, `X-Quota-Remaining`, `X-Quota-Month-Limit`, `X-Quota-Month-Remaining`, `Retry-After`, `X-GenRank-Stale`
 - 언어: `language=ko`(한국어 인덱스, 주간) / `language=en`(북미·영어 인덱스, 월간). **모든 데이터 라우트에 `language` 필수. 언어끼리 섞지 않음.**
   - API v2 문서의 `language` enum은 `ko`, `en` 두 가지입니다. 일본어 인덱스(`ja-jp`)는 사이트에 있으나 문서상 API `language=ja`는 아직 없습니다 → UI에서 미지원 안내 + 확장 가능한 어댑터.
