@@ -28,25 +28,27 @@ const EN_WEEK = '2026-11-29';
 const HISTORY_WEEKS = ['2026-10-25', '2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-11-29', '2026-12-06', '2026-12-13'];
 const HISTORY_METHOD = ['4.4', '4.4', '4.4', '7.1', '7.1', '7.1', '7.1', '7.1'];
 
+// 모델 id·이름·가중치는 실제 /models 응답(2026-12)과 같게 맞췄다(배열 순서와 아래 mentions 숫자는 예시).
 const KO_MODELS: ModelInfo[] = [
-  { model_id: 'openai/gpt-5.6-luna', name: 'ChatGPT', provider: 'OpenAI', weight: 0.24, web_search: true, collection: 'api' },
-  { model_id: 'anthropic/claude-haiku-5.5', name: 'Claude', provider: 'Anthropic', weight: 0.16, web_search: true, collection: 'api' },
-  { model_id: 'google/gemini-3-flash', name: 'Gemini', provider: 'Google', weight: 0.16, web_search: true, collection: 'api' },
-  { model_id: 'naver/ai-briefing', name: '네이버 AI 브리핑', provider: 'NAVER', weight: 0.16, web_search: true, collection: 'serp' },
-  { model_id: 'naver/ai-tab', name: '네이버 AI탭', provider: 'NAVER', weight: 0.12, web_search: true, collection: 'serp' },
-  { model_id: 'google/ai-overview', name: '구글 AI 개요', provider: 'Google', weight: 0.16, web_search: true, collection: 'serp' },
+  { model_id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', weight: 0.25, web_search: true, collection: 'api' },
+  { model_id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic', weight: 0.19, web_search: true, collection: 'api' },
+  { model_id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', provider: 'Google', weight: 0.16, web_search: true, collection: 'api' },
+  { model_id: 'serpapi/naver-ai-overview', name: 'Naver AI Briefing', provider: 'Naver', weight: 0.23, web_search: true, collection: 'serp' },
+  { model_id: 'serpapi/naver-ai-mode', name: 'Naver AI Tab', provider: 'Naver', weight: 0.08, web_search: true, collection: 'serp' },
+  { model_id: 'serpapi/google-ai-overview', name: 'Google AI Overviews', provider: 'Google', weight: 0.09, web_search: true, collection: 'serp' },
 ];
 
 const EN_MODELS: ModelInfo[] = [
-  { model_id: 'openai/gpt-5.6-luna', name: 'ChatGPT', provider: 'OpenAI', weight: 0.25, web_search: true, collection: 'api' },
-  { model_id: 'anthropic/claude-haiku-5.5', name: 'Claude', provider: 'Anthropic', weight: 0.15, web_search: true, collection: 'api' },
-  { model_id: 'google/gemini-3-flash', name: 'Gemini', provider: 'Google', weight: 0.15, web_search: true, collection: 'api' },
-  { model_id: 'google/ai-overview', name: 'Google AI Overviews', provider: 'Google', weight: 0.2, web_search: true, collection: 'serp' },
-  { model_id: 'microsoft/copilot', name: 'Copilot', provider: 'Microsoft', weight: 0.1, web_search: true, collection: 'api' },
-  { model_id: 'perplexity/sonar', name: 'Perplexity', provider: 'Perplexity', weight: 0.15, web_search: true, collection: 'api' },
+  { model_id: 'openai/gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', weight: 0.2, web_search: true, collection: 'api' },
+  { model_id: 'anthropic/claude-haiku-5.5', name: 'Claude Haiku 5.5', provider: 'Anthropic', weight: 0.17, web_search: true, collection: 'api' },
+  { model_id: 'google/gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', provider: 'Google', weight: 0.16, web_search: true, collection: 'api' },
+  { model_id: 'serpapi/google-ai-overview', name: 'Google AI Overviews', provider: 'Google', weight: 0.28, web_search: true, collection: 'serp' },
+  { model_id: 'serpapi/bing-copilot', name: 'Microsoft Copilot', provider: 'Microsoft', weight: 0.08, web_search: true, collection: 'serp' },
+  { model_id: 'serpapi/google-ai-mode', name: 'Google AI Mode', provider: 'Google', weight: 0.11, web_search: true, collection: 'serp' },
 ];
 
-const surfacesOf = (models: ModelInfo[]): Surface[] => models.map((m) => ({ model_id: m.model_id, name: m.name, role: 'scored', weight: m.weight }));
+const surfacesOf = (models: ModelInfo[]): Surface[] => models.map((m) => ({ model_id: m.model_id, name: m.name, role: 'scored', weight: Math.round(m.weight * 100) }));
+// ↑ matrix.surfaces[].weight는 실제 API에서 정수 퍼센트(25)로 온다
 
 // ── 시드 ────────────────────────────────────────────────────────
 /** [이름, slug, 점수, 직전 순위, surface별 mentions(없으면 matrix 미포함)] — 배열 순서가 종합 순위 */

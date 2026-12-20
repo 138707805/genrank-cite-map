@@ -1,9 +1,24 @@
 import type { MatrixResponse, ModelsResponse, RankingsResponse } from '../lib/types';
 import { buildSurfaceRankings, findAgreement } from '../lib/transform';
-import { fmt, pct, surfaceColor } from '../lib/palette';
+import { fmt, pct, serviceInfo } from '../lib/palette';
 import { Card, Empty } from './States';
 
 /** ① AI별 추천 지형: matrix의 surface별 mentions/trials로 서비스별 상위 5 비교 */
+/** "ChatGPT" + 작은 글씨 "GPT-6 Luna" */
+export function ServiceName({ surface, index }: { surface: { model_id: string; name?: string }; index: number }) {
+  const { label, model } = serviceInfo(surface, index);
+  return (
+    <>
+      {label}
+      {model && <span className="ml-1 text-xs font-normal text-slate-600">{model}</span>}
+    </>
+  );
+}
+
+/** 공동 1위가 많으면(실측 최대 6곳) 앞 3개만 쓰고 "외 n곳" */
+const names = (brands: { name: string }[], max = 3) =>
+  brands.slice(0, max).map((b) => b.name).join(' · ') + (brands.length > max ? ` 외 ${brands.length - max}곳` : '');
+
 export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixResponse; rankings?: RankingsResponse; models?: ModelsResponse }) {
   if (!matrix.surfaces.length || !matrix.rows.length) {
     return <Empty>이 카테고리는 아직 AI별 세부 데이터가 없습니다. 다른 업종을 선택해 보세요.</Empty>;
@@ -19,6 +34,7 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
           {agreement.consensus ? (
             <>
               <strong className="text-indigo-800">합의 1위: {agreement.consensus.name}</strong> — AI 서비스 {agreement.consensus.total}곳 중 {agreement.consensus.surfaces}곳에서 언급 1위
+              {agreement.consensus.sole < agreement.consensus.surfaces && <> (단독 1위 {agreement.consensus.sole}곳, 나머지는 공동 1위)</>}
             </>
           ) : (
             <>
@@ -28,42 +44,50 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
         </p>
         <ul className="mt-3 flex flex-wrap gap-2 text-sm">
           {agreement.leaders.map((l, i) => (
-            <li key={l.surface.model_id} className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: surfaceColor(l.surface.name, i) }} />
-              {l.surface.name} 1위 <strong>{l.name}</strong>
+            <li key={l.surface.model_id} className="flex min-w-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: serviceInfo(l.surface, i).color }} />
+              <span className="min-w-0 break-words">
+                {serviceInfo(l.surface, i).label} {l.brands.length > 1 ? '공동 1위' : '1위'} <strong>{names(l.brands)}</strong>
+              </span>
             </li>
           ))}
         </ul>
         {agreement.dissent.length > 0 && (
           <p className="mt-3 text-sm text-slate-700">
-            <strong>이견:</strong> {agreement.dissent.map((d) => `${d.name}(${d.surface.name}에서만 1위)`).join(', ')}
+            <strong>이견:</strong>{' '}
+            {agreement.dissent.map((d) => `${serviceInfo(d.surface, matrix.surfaces.indexOf(d.surface)).label}에서는 ${names(d.brands)}`).join(', ')}
           </p>
         )}
       </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {perSurface.map(({ surface, top }, i) => {
-          const color = surfaceColor(surface.name, i);
+        {perSurface.map(({ surface, top, leaders }, i) => {
+          const color = serviceInfo(surface, i).color;
           return (
             <Card
               key={surface.model_id}
               title={
                 <span className="flex items-center gap-2">
-                  <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: color }} />
-                  {surface.name}
+                  <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: color }} />
+                  <span>
+                    <ServiceName surface={surface} index={i} />
+                  </span>
                 </span>
               }
-              aside={<span className="text-xs text-slate-600">가중치 {pct(Math.round(surface.weight * 1000) / 10)}</span>}
+              aside={<span className="text-xs text-slate-600">가중치 {pct(surface.weight)}</span>}
             >
               {top.length === 0 ? (
                 <Empty>이 서비스에서 언급된 브랜드가 없습니다.</Empty>
               ) : (
                 <ol className="space-y-2">
-                  {top.map((e, j) => (
+                  {top.map((e) => (
                     <li key={e.id}>
                       <div className="flex items-baseline justify-between gap-2 text-sm">
                         <span className="min-w-0 break-words">
-                          <span className="mr-1 font-bold text-slate-500">{j + 1}</span>
+                          <span className="mr-1 font-bold text-slate-500">
+                            {e.position}
+                            {e.tied && <span className="ml-0.5 text-xs font-medium">공동</span>}
+                          </span>
                           <span className="font-medium">{e.name}</span>
                         </span>
                         <span className="shrink-0 tabular-nums text-slate-700">
@@ -77,6 +101,7 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
                   ))}
                 </ol>
               )}
+              {leaders.length > top.length && <p className="mt-2 text-xs text-slate-600">공동 1위 {leaders.length}곳 중 {top.length}곳만 표시</p>}
             </Card>
           );
         })}
@@ -98,7 +123,8 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
 
       <p className="text-xs text-slate-600">
         GenRank.com API <code>matrix</code> 응답의 AI 서비스별 언급 수(mentions / trials) 기준 — 가중 점수 순위가 아닌 언급 기준 비교. 언급률 = mentions ÷ trials.
-        집계 기간 {matrix.window.from_week} ~ {matrix.window.to_week}.
+        언급 수가 같으면 같은 순위(공동)로 표시. 대상은 종합 상위 {matrix.rows.length}개 브랜드.
+        {matrix.window && <> 집계 기간 {matrix.window.from_week} ~ {matrix.window.to_week}.</>}
         {models && models.models.length > 0 && <> 측정 패널: {models.models.map((m) => m.name).join(' · ')}.</>}
       </p>
     </div>

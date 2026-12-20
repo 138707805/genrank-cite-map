@@ -76,7 +76,7 @@ function Main() {
   const load = <T,>(sub: string, params: Record<string, string | number>) =>
     useAsync<T>(cat ? (signal) => client.get<T>(`categories/${cat}/${sub}`, { language: 'ko', ...params }, { signal }) : null, [client, cat, refresh]);
   const rankings = load<RankingsResponse>('rankings', { limit: 10 });
-  const matrix = load<MatrixResponse>('matrix', { limit: 20 });
+  const matrix = load<MatrixResponse>('matrix', { limit: 50 });
   const citations = load<CitationsResponse>('citations', { limit: 30, urls: 3 });
   const graph = load<GraphResponse>('graph', { nodes: 30, min_answers: 2, domains: 15 });
   const history = load<HistoryResponse>('history', { weeks: 8, top: 10 });
@@ -84,7 +84,9 @@ function Main() {
   const listItem = categories.data?.categories.find((c) => c.key === cat);
   const r = rankings.data;
   const week = r ? weekLabel(r.week_start) : undefined;
-  const methodology = r?.methodology_version ?? r?.meta.methodology_version ?? categories.data?.meta.methodology_version;
+  // 방법론 버전은 이 카테고리 rankings 응답 것만 쓴다(측정 중단 카테고리는 null → 표시 안 함)
+  const methodology = (r ? r.methodology_version : categories.data?.meta.methodology_version) ?? undefined;
+  const unmeasured = r !== undefined && (r.methodology_version === null || listItem?.questions === 0);
 
   // WAI-ARIA 탭 패턴: ←/→/Home/End로 이동하며 선택
   const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -123,7 +125,7 @@ function Main() {
                     {r?.category.name_ko ?? listItem?.name_ko ?? cat}
                   </h2>
                   <p className="mt-1 text-sm text-slate-700">
-                    총 브랜드 {(listItem?.brands ?? r?.total ?? '—').toLocaleString()}개{listItem?.questions !== undefined && <> · 질문 {listItem.questions}개</>}
+                    총 브랜드 {(r?.total ?? listItem?.brands ?? '—').toLocaleString()}개{listItem?.questions !== undefined && <> · 질문 {listItem.questions}개</>}
                     {week && <> · 측정 주 {week}</>}
                   </p>
                 </div>
@@ -134,6 +136,12 @@ function Main() {
                   </button>
                 </div>
               </div>
+              {unmeasured && (
+                <p role="note" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  이 카테고리는 현재 GenRank.com 주간 측정 대상이 아닙니다. 아래 순위는 마지막 측정 주인 {weekLabel(r!.week_start)}의 값이며, AI별 세부·인용 출처 데이터는
+                  비어 있거나 오래된 값일 수 있습니다.
+                </p>
+              )}
               <Summary matrix={matrix.data} citations={citations.data} graph={graph.data} rankings={rankings.data} />
               <ReadingGuide />
             </section>
@@ -198,7 +206,7 @@ function Summary({ matrix, citations, graph, rankings }: { matrix?: MatrixRespon
   const items: string[] = [];
   if (matrix?.rows.length) {
     const a = findAgreement(buildSurfaceRankings(matrix, 1));
-    items.push(a.consensus ? `AI ${a.consensus.total}곳 중 ${a.consensus.surfaces}곳이 ${a.consensus.name}을(를) 가장 많이 언급` : `AI 서비스별 1위가 ${a.distinctLeaders}개 브랜드로 갈림`);
+    items.push(a.consensus ? `AI ${a.consensus.total}곳 중 ${a.consensus.surfaces}곳이 ${a.consensus.name}을(를) 가장 많이 언급${a.consensus.sole < a.consensus.surfaces ? '(공동 1위 포함)' : ''}` : `AI 서비스별 1위가 ${a.distinctLeaders}개 브랜드로 갈림`);
   }
   const topDomain = citations?.domains.length ? [...citations.domains].sort((x, y) => y.responses - x.responses)[0] : undefined;
   if (topDomain) items.push(`가장 많이 인용된 출처 ${topDomain.domain} (${typeMeta(topDomain.type).label}, 답변 ${topDomain.responses}개)`);

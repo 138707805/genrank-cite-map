@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CitationsResponse, GraphResponse, MatrixResponse, RankingsResponse } from '../lib/types';
 import { buildCitationView, contentPriorities, sourcesBySurface, type BrandSources, type LinkedDomain, type Priority } from '../lib/transform';
-import { fmt, pct, surfaceColor, TYPE_ACTION, typeMeta } from '../lib/palette';
+import { fmt, pct, serviceInfo, TYPE_ACTION, typeMeta } from '../lib/palette';
 import { useAsync, useClient } from '../lib/hooks';
 import { weekLabel } from '../lib/week';
 import { Card, Empty, ErrorView, Loading, StaleNotice } from './States';
@@ -26,7 +26,11 @@ export function CitationMap({ category, citations: latest, graph, rankings, matr
 
   const citations = week ? past.data : latest;
   const view = buildCitationView(citations ?? null, graph ?? null, rankings?.rankings ?? []);
-  const surfaceName = new Map((matrix?.surfaces ?? []).map((s) => [s.model_id, s.name]));
+  const surfaceIndex = new Map((matrix?.surfaces ?? []).map((s, i) => [s.model_id, i]));
+  const service = (modelId: string, i: number) => {
+    const sf = matrix?.surfaces.find((s) => s.model_id === modelId);
+    return serviceInfo(sf ?? { model_id: modelId }, surfaceIndex.get(modelId) ?? i);
+  };
   const modelIds = matrix?.surfaces.map((s) => s.model_id) ?? citations?.answers.map((a) => a.model_id) ?? [];
   const weeks = latest?.weeks ?? [];
   const noCitations = !citations || citations.week_start === null || citations.domains.length === 0;
@@ -65,12 +69,15 @@ export function CitationMap({ category, citations: latest, graph, rankings, matr
             <Card title="AI 서비스별로 가장 많이 인용한 출처">
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {sourcesBySurface(citations!, modelIds).map((s, i) => {
-                  const name = surfaceName.get(s.modelId) ?? s.modelId;
+                  const sv = service(s.modelId, i);
                   return (
                     <li key={s.modelId} className="rounded-lg bg-slate-50 p-3 text-sm">
                       <p className="mb-1 flex items-center gap-2 font-semibold">
-                        <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: surfaceColor(name, i) }} />
-                        {name}
+                        <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: sv.color }} />
+                        <span>
+                          {sv.label}
+                          {sv.model && <span className="ml-1 text-xs font-normal text-slate-600">{sv.model}</span>}
+                        </span>
                       </p>
                       {s.top.length === 0 ? (
                         <p className="text-slate-600">인용 출처 없음</p>
@@ -152,18 +159,18 @@ export function CitationMap({ category, citations: latest, graph, rankings, matr
                     </div>
                     <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:grid-cols-3" aria-label={`${d.domain} 서비스별 인용 비율`}>
                       {d.by_model.map((m, j) => {
-                        const name = surfaceName.get(m.model_id) ?? m.model_id;
+                        const sv = service(m.model_id, j);
                         const rate = m.answers > 0 ? Math.round((m.responses / m.answers) * 1000) / 10 : null;
                         return (
                           <li key={m.model_id} className="min-w-0">
                             <span className="flex justify-between gap-1">
-                              <span className="truncate">{name}</span>
+                              <span className="truncate" title={sv.model || undefined}>{sv.label}</span>
                               <span className="tabular-nums text-slate-600">
                                 {m.responses}/{m.answers}
                               </span>
                             </span>
                             <span className="mt-0.5 block h-1.5 rounded bg-slate-100" aria-hidden>
-                              <span className="block h-1.5 rounded" style={{ width: `${rate ?? 0}%`, background: surfaceColor(name, j) }} />
+                              <span className="block h-1.5 rounded" style={{ width: `${rate ?? 0}%`, background: sv.color }} />
                             </span>
                           </li>
                         );
@@ -174,7 +181,7 @@ export function CitationMap({ category, citations: latest, graph, rankings, matr
                         {d.urls.slice(0, 3).map((u) => (
                           <li key={u.url}>
                             <a href={u.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center break-all text-indigo-800 underline underline-offset-2 sm:min-h-0">
-                              {u.title || u.url}
+                              {u.title || shortUrl(u.url)}
                             </a>{' '}
                             <span className="text-xs text-slate-600">({u.responses}회)</span>
                           </li>
@@ -207,7 +214,7 @@ export function PriorityCard({ priorities }: { priorities: Priority[] }) {
               <span className="break-all font-semibold">{p.domain}</span>
             </div>
             <p className="mt-1 text-sm text-slate-800">
-              {p.brands.length > 0 ? <>1~3위 중 <strong>{p.brands.join('·')}</strong>와 연결</> : '1~3위 브랜드와 직접 연결 없음'}
+              {p.brands.length > 0 ? <>연결된 1~3위: <strong>{p.brands.join('·')}</strong></> : '1~3위 브랜드와 직접 연결 없음'}
               {' · '}AI {p.models}곳이 인용 · 인용 답변 {fmt(p.responses)}
             </p>
             <p className="mt-1 text-sm text-slate-700">→ {TYPE_ACTION[p.type] ?? TYPE_ACTION.other}</p>
@@ -314,4 +321,16 @@ function FlowDiagram({ brands, selectedId }: { brands: BrandSources[]; selectedI
       ))}
     </svg>
   );
+}
+
+/** 제목 없는 긴 URL(수백 자)은 호스트+경로 앞부분만 보여 준다. 전체 주소는 링크 대상에 그대로 남는다. */
+export function shortUrl(url: string, max = 60): string {
+  const bare = url.replace(/^https?:\/\/(www\.)?/, '');
+  let text = bare;
+  try {
+    text = decodeURI(bare);
+  } catch {
+    // 잘못된 퍼센트 인코딩은 원문 그대로
+  }
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }

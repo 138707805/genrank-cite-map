@@ -2,6 +2,7 @@ import type { CategoriesResponse, Language, MatrixResponse, RankingRow, Rankings
 import { ApiError, type ApiResult, type Client } from '../lib/api';
 import { buildSurfaceRankings, compareIndices, normalizeName } from '../lib/transform';
 import { useAsync, useClient } from '../lib/hooks';
+import { serviceInfo } from '../lib/palette';
 import { weekLabel } from '../lib/week';
 import { Card, Empty, ErrorView, Loading } from './States';
 
@@ -37,7 +38,7 @@ export async function loadEnglish(client: Client, ko: RankingsResponse, signal: 
   }
   let matrix: MatrixResponse | null = null;
   try {
-    matrix = (await client.get<MatrixResponse>(`categories/${key}/matrix`, { language: 'en', limit: 20 }, { signal })).data;
+    matrix = (await client.get<MatrixResponse>(`categories/${key}/matrix`, { language: 'en', limit: 50 }, { signal })).data;
   } catch (e) {
     if ((e as Error)?.name === 'AbortError') throw e;
     // matrix가 없어도 순위 비교는 보여 준다
@@ -67,12 +68,13 @@ function CompareView({ ko, en }: { ko: RankingsResponse; en: EnData }) {
   const cmp = compareIndices(ko.rankings, en.rankings.rankings, 5);
   const commonKo = new Set(cmp.common.map((c) => c.ko.id));
   const commonEn = new Set(cmp.common.map((c) => c.en.id));
-  const enLeaders = en.matrix ? buildSurfaceRankings(en.matrix, 1).filter((s) => s.top.length) : [];
+  const enLeaders = en.matrix ? buildSurfaceRankings(en.matrix, 1).filter((s) => s.leaders.length) : [];
 
   const column = (lang: (typeof LANGUAGES)[number], r: RankingsResponse, common: Set<string>, onlyLabel: string) => (
     <Card title={`${lang.label} (${lang.code} · ${lang.cadence}) Top 5`}>
       <p className="mb-2 text-xs text-slate-600">
-        측정 주 {weekLabel(r.week_start)} · 방법론 v{r.methodology_version}
+        측정 주 {weekLabel(r.week_start)}
+        {r.methodology_version && <> · 방법론 v{r.methodology_version}</>}
       </p>
       <ol className="space-y-2">
         {[...r.rankings]
@@ -107,15 +109,16 @@ function CompareView({ ko, en }: { ko: RankingsResponse; en: EnData }) {
       {enLeaders.length > 0 && (
         <Card title="영어 인덱스의 AI 서비스별 1위 (언급 기준)">
           <ul className="flex flex-wrap gap-2 text-sm">
-            {enLeaders.map((s) => (
+            {enLeaders.map((s, i) => (
               <li key={s.surface.model_id} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
-                {s.surface.name} 1위 <strong>{s.top[0].name}</strong> ({s.top[0].mentions}/{s.top[0].trials})
+                {serviceInfo(s.surface, i).label} {s.leaders.length > 1 ? '공동 1위' : '1위'} <strong>{s.leaders.map((e) => e.name).join(' · ')}</strong> ({s.leaders[0].mentions}/
+                {s.leaders[0].trials})
               </li>
             ))}
           </ul>
         </Card>
       )}
-      <p className="text-xs text-slate-600">같은 브랜드 판정: slug 일치 또는 이름(대소문자·공백 무시) 일치. 두 인덱스는 측정 주기·패널이 달라 점수는 비교하지 않고 순위 포함 여부만 비교합니다.</p>
+      <p className="text-xs text-slate-600">같은 브랜드 판정: slug 일치, 이름(대소문자·공백·문장부호 무시) 일치, 또는 Cite-Map이 정리한 한·영 브랜드명 대응표(예: 넷플릭스 = Netflix) 일치. 두 인덱스는 브랜드 id를 공유하지 않습니다. 두 인덱스는 측정 주기·패널이 달라 점수는 비교하지 않고 순위 포함 여부만 비교합니다.</p>
     </>
   );
 }

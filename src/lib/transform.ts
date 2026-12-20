@@ -20,21 +20,28 @@ export interface SurfaceEntry {
   /** 언급률(%) = mentions / trials × 100, 소수 1자리. trials가 0이면 null */
   rate: number | null;
   overallRank: number;
+  /** 그 서비스 안의 언급 순위. 언급 수가 같으면 같은 순위(공동) — 1, 1, 3 … */
+  position: number;
+  /** 같은 언급 수의 다른 브랜드가 있음 */
+  tied: boolean;
 }
 
 export interface SurfaceRanking {
   surface: Surface;
+  /** 언급 순 상위 n (동점은 종합 rank 순으로 나열만 하고 순위는 같게) */
   top: SurfaceEntry[];
+  /** 언급 1위(공동 포함) 전부 */
+  leaders: SurfaceEntry[];
 }
 
 export function mentionRate(mentions: number, trials: number): number | null {
   return trials > 0 ? Math.round((mentions / trials) * 1000) / 10 : null;
 }
 
-/** surface별 mentions 내림차순(동점이면 종합 rank 오름차순) 상위 n. mentions 0은 제외. */
+/** surface별 mentions 내림차순 상위 n. mentions 0은 제외. 동점은 같은 순위(공동)로 표시한다. */
 export function buildSurfaceRankings(matrix: MatrixResponse, n = 5): SurfaceRanking[] {
   return matrix.surfaces.map((surface, i) => {
-    const entries: SurfaceEntry[] = matrix.rows
+    const sorted = matrix.rows
       .map((row) => {
         const cell = row.cells.find((c) => c.model_id === surface.model_id) ?? row.cells[i];
         const mentions = cell?.mentions ?? 0;
@@ -43,35 +50,48 @@ export function buildSurfaceRankings(matrix: MatrixResponse, n = 5): SurfaceRank
       })
       .filter((e) => e.mentions > 0)
       .sort((a, b) => b.mentions - a.mentions || a.overallRank - b.overallRank);
-    return { surface, top: entries.slice(0, n) };
+    const entries: SurfaceEntry[] = sorted.map((e) => ({
+      ...e,
+      position: 1 + sorted.filter((o) => o.mentions > e.mentions).length,
+      tied: sorted.some((o) => o !== e && o.mentions === e.mentions),
+    }));
+    return { surface, top: entries.slice(0, n), leaders: entries.filter((e) => e.position === 1) };
   });
 }
 
 export interface Agreement {
-  /** 서비스별 1위 */
-  leaders: { surface: Surface; id: string; name: string }[];
-  /** 서로 다른 1위 브랜드 수 */
+  /** 서비스별 언급 1위(공동 포함) */
+  leaders: { surface: Surface; brands: { id: string; name: string }[] }[];
+  /** 1위(공동 포함)에 오른 서로 다른 브랜드 수 */
   distinctLeaders: number;
-  /** 과반 서비스에서 1위인 브랜드 (없으면 null) */
-  consensus: { id: string; name: string; surfaces: number; total: number } | null;
-  /** 한 서비스에서만 1위인 브랜드 */
-  dissent: { id: string; name: string; surface: Surface }[];
+  /** 과반 서비스에서 1위(공동 포함)인 브랜드. sole = 단독 1위인 서비스 수 */
+  consensus: { id: string; name: string; surfaces: number; sole: number; total: number } | null;
+  /** 합의 1위가 1위가 아닌 서비스와 그 서비스의 1위 */
+  dissent: { surface: Surface; brands: { id: string; name: string }[] }[];
 }
 
 export function findAgreement(rankings: SurfaceRanking[]): Agreement {
   const leaders = rankings
-    .filter((r) => r.top.length > 0)
-    .map((r) => ({ surface: r.surface, id: r.top[0].id, name: r.top[0].name }));
-  const counts = new Map<string, { id: string; name: string; n: number }>();
+    .filter((r) => r.leaders.length > 0)
+    .map((r) => ({ surface: r.surface, brands: r.leaders.map(({ id, name }) => ({ id, name })), overall: r.leaders }));
+  const counts = new Map<string, { id: string; name: string; n: number; sole: number; rank: number }>();
   for (const l of leaders) {
-    const c = counts.get(l.id) ?? { id: l.id, name: l.name, n: 0 };
-    c.n += 1;
-    counts.set(l.id, c);
+    for (const e of l.overall) {
+      const c = counts.get(e.id) ?? { id: e.id, name: e.name, n: 0, sole: 0, rank: e.overallRank };
+      c.n += 1;
+      if (l.overall.length === 1) c.sole += 1;
+      counts.set(e.id, c);
+    }
   }
-  const best = [...counts.values()].sort((a, b) => b.n - a.n)[0];
-  const consensus = best && best.n > leaders.length / 2 ? { id: best.id, name: best.name, surfaces: best.n, total: leaders.length } : null;
-  const dissent = leaders.filter((l) => counts.get(l.id)!.n === 1 && l.id !== consensus?.id);
-  return { leaders, distinctLeaders: counts.size, consensus, dissent };
+  const best = [...counts.values()].sort((a, b) => b.n - a.n || b.sole - a.sole || a.rank - b.rank)[0];
+  const consensus = best && best.n > leaders.length / 2 ? { id: best.id, name: best.name, surfaces: best.n, sole: best.sole, total: leaders.length } : null;
+  const dissent = consensus ? leaders.filter((l) => !l.brands.some((b) => b.id === consensus.id)) : [];
+  return {
+    leaders: leaders.map(({ surface, brands }) => ({ surface, brands })),
+    distinctLeaders: counts.size,
+    consensus,
+    dissent: dissent.map(({ surface, brands }) => ({ surface, brands })),
+  };
 }
 
 // ── ② 인용 출처 역산 ─────────────────────────────────────────────
@@ -207,7 +227,26 @@ export function sourcesBySurface(citations: CitationsResponse, modelIds: string[
 
 // ── ③ 언어권 온도차 ─────────────────────────────────────────────
 
-export const normalizeName = (s: string) => s.toLowerCase().replace(/[\s\u00a0]+/g, '').normalize('NFC');
+/** 비교용 이름: 소문자, 공백·문장부호(’ ' + & . - 등) 제거 */
+export const normalizeName = (s: string) => s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/**
+ * 한국어(ko)·영어(en) 인덱스는 엔터티 id·slug가 달라(넷플릭스 ↔ netflix) 이름만으로는 같은 브랜드를 못 찾는다.
+ * shortcut: Cite-Map이 직접 정리한 한·영 브랜드명 대응표(정규화된 이름). 목록에 없는 브랜드는 다른 브랜드로 본다 — API가 언어 간 공통 id를 주면 그것으로 교체.
+ */
+export const KO_EN_ALIASES: Record<string, string> = {
+  넷플릭스: 'netflix', 디즈니: 'disney', 디즈니플러스: 'disney', 유튜브: 'youtube', 유튜브프리미엄: 'youtubepremium',
+  애플tv: 'appletv', 애플티비: 'appletv', 아마존프라임비디오: 'amazonprimevideo', 프라임비디오: 'primevideo', 스포티파이: 'spotify',
+  버거킹: 'burgerking', 맥도날드: 'mcdonalds', 스타벅스: 'starbucks', 서브웨이: 'subway', 써브웨이: 'subway', 도미노피자: 'dominos',
+  피자헛: 'pizzahut', 파파존스: 'papajohns', 타코벨: 'tacobell', 쉐이크쉑: 'shakeshack', 파이브가이즈: 'fiveguys', 케이에프씨: 'kfc',
+  노드vpn: 'nordvpn', 서프샤크: 'surfshark', 익스프레스vpn: 'expressvpn',
+};
+
+/** 정규화한 이름을 언어 공통 키로: 대응표 → 영문 이름 그대로, 'disney+'·'디즈니+'는 '+' 제거로 같아짐 */
+const brandKey = (name: string) => {
+  const n = normalizeName(name);
+  return KO_EN_ALIASES[n] ?? n;
+};
 
 export interface CompareResult {
   common: { ko: RankingRow; en: RankingRow }[];
@@ -215,11 +254,11 @@ export interface CompareResult {
   enOnly: RankingRow[];
 }
 
-/** 같은 브랜드 판정: slug 일치 또는 이름(대소문자·공백 무시) 일치 */
+/** 같은 브랜드 판정: slug 일치, 이름(대소문자·공백·문장부호 무시) 일치, 또는 한·영 대응표 일치 */
 export function compareIndices(ko: RankingRow[], en: RankingRow[], n = 5): CompareResult {
   const koTop = [...ko].sort((a, b) => a.rank - b.rank).slice(0, n);
   const enTop = [...en].sort((a, b) => a.rank - b.rank).slice(0, n);
-  const same = (a: RankingRow, b: RankingRow) => (a.slug && a.slug === b.slug) || normalizeName(a.name) === normalizeName(b.name);
+  const same = (a: RankingRow, b: RankingRow) => (a.slug && a.slug === b.slug) || brandKey(a.name) === brandKey(b.name);
   const common: CompareResult['common'] = [];
   for (const k of koTop) {
     const match = enTop.find((e) => same(k, e));
@@ -252,7 +291,9 @@ export interface MovementRow {
   series: SparkPoint[];
 }
 
-const major = (v: string | undefined) => (v ?? '').split('.')[0];
+const major = (v: string | null | undefined) => (v ?? '').split('.')[0];
+/** 두 주 모두 버전이 있고 메이저가 다를 때만 단절로 본다(측정 중단 주는 null) */
+const isBreak = (a: string | null, b: string | null) => a !== null && b !== null && major(a) !== major(b);
 
 export function changeOf(rank: number, previousRank: number | null, seenBefore: boolean): Change {
   if (previousRank === null) return seenBefore ? { kind: 'same' } : { kind: 'new' };
@@ -271,7 +312,7 @@ export function rankMovement(rankings: RankingsResponse, history: HistoryRespons
       const series: SparkPoint[] = weeks.map((w, i) => ({
         week: w.week_start,
         rank: history!.points.find((p) => p.entity_id === r.id && p.week_start === w.week_start)?.rank ?? null,
-        breakBefore: i > 0 && major(w.methodology_version) !== major(weeks[i - 1].methodology_version),
+        breakBefore: i > 0 && isBreak(weeks[i - 1].methodology_version, w.methodology_version),
       }));
       // previous_rank가 null이어도 history에 이번 주 이전 기록이 있으면 NEW가 아님(비교 불가 → 변동 없음 표시)
       const seenBefore = series.some((p) => p.week < current && p.rank !== null);
@@ -284,7 +325,7 @@ export function methodologyBreaks(history: HistoryResponse | null): string[] {
   const w = history?.weeks ?? [];
   const out: string[] = [];
   for (let i = 1; i < w.length; i++) {
-    if (major(w[i].methodology_version) !== major(w[i - 1].methodology_version)) out.push(`${w[i - 1].methodology_version}→${w[i].methodology_version}`);
+    if (isBreak(w[i - 1].methodology_version, w[i].methodology_version)) out.push(`${w[i - 1].methodology_version}→${w[i].methodology_version}`);
   }
   return out;
 }
