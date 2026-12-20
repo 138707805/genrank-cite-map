@@ -4,7 +4,9 @@
 
 지금은 AI 추천에 뜨려면 어떤 매체·블로그·커뮤니티에 콘텐츠를 올려야 하는지 감으로만 고민하고, AI 서비스마다 추천이 어떻게 다른지 일일이 물어봐야 합니다. Cite-Map은 **GenRank.com API v2**의 AI별 언급 데이터·인용 출처 데이터·주간 순위 기록·한국어/영어 인덱스를 엮어, ① AI 서비스 6곳이 각각 어떤 브랜드를 1~5위로 미는지, ② 1~3위 브랜드를 뽑을 때 어떤 매체·블로그·커뮤니티가 실제로 인용됐는지, ③ 한국과 북미(영어) 인덱스의 온도차와 지난주 대비 순위 변동을 한 화면에서 30초 안에 보여 줍니다. 그래서 이 서비스는 **GenRank.com 데이터 없이는 성립하지 않습니다.**
 
-> GenRank.com 개발·영상 공모전 2027 · 개발 트랙 출품작 · 마감 2027-01-11 23:59 KST · [공식 페이지](https://www.genrank.com/ko-kr/contest)
+> GenRank.com 개발·영상 공모전 2027 · **개발 트랙 출품작(참가 번호 0037)** · 마감 2027-01-11 23:59 KST · [공식 페이지](https://www.genrank.com/ko-kr/contest)
+
+**라이브: <https://genrank-cite-map.pages.dev>** — 실제 GenRank.com API v2 데이터로 동작합니다(Cloudflare Pages + Pages Functions, 서버 Secret `GENRANK_API_KEY`).
 
 ---
 
@@ -38,7 +40,7 @@
 | 구역 | 내용 | 사용 API |
 | --- | --- | --- |
 | 헤더 / 업종 선택 | 검색 가능한 카테고리 선택기 + 추천 업종 칩 | `GET /categories?language=ko` |
-| ① AI별 추천 지형 | AI 서비스별 Top 5 + 언급률, 합의 1위/이견 표시 | `GET /categories/{key}/matrix`, `/rankings`, `/models` |
+| ① AI별 추천 지형 | AI 서비스별 Top 5 + 언급률, 합의 1위/이견 표시(언급 수가 같으면 공동 순위) | `GET /categories/{key}/matrix`, `/rankings`, `/models` |
 | ② 인용 출처 역산 | 출처 우선순위("어디부터 써야 할까") + AI 서비스별 주요 출처 + 출처 유형별 지형도 + 도메인→브랜드 연결 + 대표 페이지 | `GET /categories/{key}/citations`, `/graph` |
 | ③ 언어권 온도차 | 한국어(ko) vs 영어/북미(en) Top 5 비교, 공통·단독 브랜드 | `GET /categories?language=en&q=…`, `/rankings`, `/matrix` |
 | ④ 주간 순위 변동 | 순위 변화 화살표 + 최근 8주 스파크라인 | `GET /categories/{key}/rankings`, `/history` |
@@ -95,10 +97,12 @@ npm run build
 npx wrangler pages dev dist
 ```
 
-3. 배포(Cloudflare Pages):
-   - Build command: `npm run build` · Output directory: `dist`
-   - Settings → Variables and Secrets → **Secret `GENRANK_API_KEY`** 등록
-   - `npx wrangler pages deploy dist`
+3. 배포(Cloudflare Pages) — 현재 운영 구성:
+   - Pages 프로젝트 `genrank-cite-map` → <https://genrank-cite-map.pages.dev>
+   - Build command: `npm run build` · Output directory: `dist` · `functions/`는 Pages Functions로 함께 배포(`wrangler.toml`의 `pages_build_output_dir = "dist"`)
+   - Settings → Variables and Secrets → production **Secret `GENRANK_API_KEY`** 등록(값은 저장소·코드·문서에 없음)
+   - 수동 배포: `npx wrangler pages deploy dist`
+   - 배포 확인: `/api/health`가 `{"ok":true,"hasKey":true}`이면 실데이터 모드, `hasKey:false`이면 예시 데이터 모드
 
 > `.dev.vars`·`.env`는 저장소에 올리지 않습니다. 저장소와 코드에는 API 키가 없습니다. 키는 브라우저로 내려가지 않고 Cloudflare Pages Functions(`/api/genrank/*`)에서만 사용됩니다.
 > `GENRANK_API_KEY`가 없으면 `/api/health`가 `{ "ok": true, "hasKey": false }`를 돌려주고, 프런트엔드는 자동으로 **"예시 데이터"** 모드로 화면을 보여 줍니다.
@@ -123,10 +127,10 @@ npx wrangler pages dev dist
 
 ## AI 코딩 도구 사용 범위
 
-- **Claude Code** (Anthropic Claude, `https://claude.ai/code`): 프로젝트 뼈대(Vite + React + TypeScript + Tailwind), 화면·컴포넌트, Cloudflare Pages Functions API 프록시, 샘플 데이터, 테스트 코드 초안 작성에 사용했습니다.
-- 요구사항 정의·기획·디자인 방향·코드 검수·최종 배포와 공모전 등록은 저장소 소유자가 직접 진행합니다.
+- **Claude Code** (Anthropic, `https://claude.ai/code`): 저장소 소유자가 작성한 설계 스펙(`docs/SPEC.md`)을 바탕으로 코드 대부분을 작성하는 데 사용했습니다 — 프로젝트 뼈대(Vite + React + TypeScript + Tailwind), 화면·컴포넌트, Cloudflare Pages Functions API 프록시, 예시 데이터, 테스트, CI 설정, 실제 API 응답에 맞춘 보정, README·제출 문서 초안. 변경은 모두 Pull Request로 올려 저장소 소유자가 검토 후 병합했습니다.
+- 요구사항 정의·기획·디자인 방향·코드 검수·병합, Cloudflare Pages 배포와 API 키(Secret) 설정, 공모전 등록·제출은 저장소 소유자가 직접 진행했습니다.
 - 위에 적은 것 외의 외부 코드는 사용하지 않았습니다(오픈소스 패키지: Vite, React, TypeScript, Tailwind CSS, Vitest 등 MIT/ISC 라이선스).
-- **예시 데이터**(`src/data/sample.ts`)는 API 키 없이 화면을 검증하기 위해 만든 가상의 데이터이며, 실제 GenRank.com 측정값이 아닙니다. 외식 프랜차이즈·영상 스트리밍 앱의 1~5위 브랜드명만 공모전 페이지의 공개 예시를 따랐고, 언급 수·인용 출처·순위 추이·치과 브랜드명(가람치과 등)과 모델 ID·가중치는 모두 임의 값입니다. 대표 페이지 링크는 `https://example.com/...` 형태의 예시 주소입니다. 화면에서는 항상 상단 배너와 `예시 데이터` 배지로 구분됩니다.
+- **예시 데이터**(`src/data/sample.ts`)는 API 키 없이 화면을 검증하기 위해 만든 가상의 데이터이며, 실제 GenRank.com 측정값이 아닙니다. 외식 프랜차이즈·영상 스트리밍 앱의 1~5위 브랜드명만 공모전 페이지의 공개 예시를 따랐고, 언급 수·인용 출처·순위 추이·치과 브랜드명(가람치과 등)은 모두 임의 값입니다(측정 모델 ID·이름·가중치만 실제 `/models` 응답과 같게 맞춤). 대표 페이지 링크는 `https://example.com/...` 형태의 예시 주소입니다. 화면에서는 항상 상단 배너와 `예시 데이터` 배지로 구분됩니다.
 
 ---
 
@@ -160,6 +164,7 @@ docs/
 - 캐시: 에지 캐시(`caches.default`) 10분(200 응답만) + 브라우저 localStorage(카테고리 목록·models 24시간, 카테고리 데이터 6시간, `If-None-Match`로 304 재사용). 첫 진입 호출은 최대 7회(카테고리 목록·models·rankings·matrix·citations·graph·history), 영어 인덱스는 ③ 탭을 열 때만 호출합니다. "새로고침" 버튼은 해당 카테고리 캐시만 비우고 다시 부릅니다.
 - `public/_headers`: CSP(`script-src 'self'`, `connect-src 'self'` — 브라우저는 자기 도메인의 프록시만 호출), `X-Frame-Options: DENY`, `nosniff`, 빌드 자산 장기 캐시.
 - CI(`.github/workflows/ci.yml`): PR·main 푸시마다 `npm ci` → typecheck → test → build.
+- 실제 응답에 맞춘 처리(2026-12 실데이터 점검): `matrix.surfaces[].weight`는 정수 퍼센트(25)로 그대로 표시, 서비스 1위 동점은 "공동 1위"로 모두 표시(합의 1위는 공동 포함 과반, 단독 1위 수 별도 표기), 현재 측정 대상이 아닌 카테고리(질문 0개, `methodology_version: null`)는 마지막 측정 주와 함께 안내 문구를 띄우고 방법론 버전은 표시하지 않음, 제목 없는 긴 대표 URL은 줄여 표시. ③의 한·영 같은 브랜드 판정은 ko·en 인덱스가 브랜드 id를 공유하지 않아 slug·정규화한 이름·**Cite-Map이 정리한 한·영 브랜드명 대응표**(`src/lib/transform.ts`의 `KO_EN_ALIASES`, GenRank.com 데이터 아님)로 합니다.
 - live 모드에서 API가 실패하면 예시 데이터로 바꾸지 않고 오류 안내(401/403·429·503·404)를 보여 줍니다. 한도 초과·일시 장애 때 이전에 저장한 실제 응답이 있으면 "저장한 응답" 안내와 함께 그것을 보여 줍니다.
 
 ---
