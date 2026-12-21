@@ -2,17 +2,17 @@
 
 /** model_id·이름 → 사용자가 아는 서비스 이름과 고정 색. 순서 중요(gemini가 google보다 먼저). */
 const SERVICES: [RegExp, string, string][] = [
-  [/openai|chatgpt|\bgpt/i, 'ChatGPT', '#334155'],
+  [/openai|chatgpt|\bgpt/i, 'ChatGPT', '#2f2a25'],
   [/anthropic|claude/i, 'Claude', '#c2410c'],
-  [/gemini/i, 'Gemini', '#2563eb'],
+  [/gemini/i, 'Gemini', '#2b6cb0'],
   [/naver.*(overview|brief)|브리핑/i, '네이버 AI 브리핑', '#16a34a'],
   [/naver.*(mode|tab)|ai탭/i, '네이버 AI탭', '#0f766e'],
   [/google.*overview|ai 개요/i, '구글 AI 개요', '#dc2626'],
   [/google.*mode|ai 모드/i, '구글 AI 모드', '#be185d'],
-  [/copilot/i, 'Copilot', '#7c3aed'],
+  [/copilot/i, 'Copilot', '#5c6b73'],
   [/perplexity/i, 'Perplexity', '#0891b2'],
 ];
-const FALLBACK = ['#4f46e5', '#db2777', '#ca8a04', '#059669', '#9333ea', '#ea580c'];
+const FALLBACK = ['#3d5a80', '#b5446e', '#b7791f', '#3f7d20', '#7c6a46', '#c05621'];
 
 export interface ServiceInfo {
   /** 서비스 이름(예: ChatGPT) */
@@ -30,15 +30,15 @@ export function serviceInfo(s: { model_id: string; name?: string }, index = 0): 
 }
 
 export const TYPE_META: Record<string, { label: string; color: string }> = {
-  portal: { label: '포털', color: '#4f46e5' },
-  social: { label: '소셜', color: '#db2777' },
-  community: { label: '커뮤니티·블로그', color: '#059669' },
-  directory: { label: '디렉터리', color: '#d97706' },
-  shopping: { label: '쇼핑', color: '#ea580c' },
-  media: { label: '뉴스·미디어', color: '#0284c7' },
-  reference: { label: '백과·참고', color: '#7c3aed' },
-  public: { label: '공공', color: '#0d9488' },
-  other: { label: '기타', color: '#64748b' },
+  portal: { label: '포털', color: '#2f6b4f' },
+  social: { label: '소셜', color: '#b5446e' },
+  community: { label: '커뮤니티·블로그', color: '#3f7d20' },
+  directory: { label: '디렉터리', color: '#b7791f' },
+  shopping: { label: '쇼핑', color: '#c05621' },
+  media: { label: '뉴스·미디어', color: '#2b6cb0' },
+  reference: { label: '백과·참고', color: '#5c6b73' },
+  public: { label: '공공', color: '#2c7a7b' },
+  other: { label: '기타', color: '#8c8273' },
 };
 
 export const typeMeta = (type: string) => TYPE_META[type] ?? TYPE_META.other;

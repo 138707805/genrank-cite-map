@@ -9,8 +9,13 @@ body {
   font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   font-size: 16px;
   overflow-x: hidden;
+  background: #f6f1e6;
+  color: #1f1b17;
 }
 :focus-visible {
-  outline: 3px solid #6366f1;
+  outline: 3px solid #b9502f;
   outline-offset: 2px;
+}
+a {
+  text-underline-offset: 3px;
 }

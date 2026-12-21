@@ -1,3 +1,4 @@
+import { BrandName } from './Links';
 import type { MatrixResponse, ModelsResponse, RankingsResponse } from '../lib/types';
 import { buildSurfaceRankings, findAgreement } from '../lib/transform';
 import { fmt, pct, serviceInfo } from '../lib/palette';
@@ -10,7 +11,7 @@ export function ServiceName({ surface, index }: { surface: { model_id: string; n
   return (
     <>
       {label}
-      {model && <span className="ml-1 text-xs font-normal text-slate-600">{model}</span>}
+      {model && <span className="ml-1 text-xs font-normal text-ink-600">{model}</span>}
     </>
   );
 }
@@ -25,6 +26,7 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
   }
   const perSurface = buildSurfaceRankings(matrix, 5);
   const agreement = findAgreement(perSurface);
+  const slugOf = new Map(matrix.rows.map((r) => [r.id, r.slug]));
   const overallTop = rankings ? [...rankings.rankings].sort((a, b) => a.rank - b.rank).slice(0, 5) : [];
 
   return (
@@ -33,18 +35,18 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
         <p className="text-base">
           {agreement.consensus ? (
             <>
-              <strong className="text-indigo-800">합의 1위: {agreement.consensus.name}</strong> — AI 서비스 {agreement.consensus.total}곳 중 {agreement.consensus.surfaces}곳에서 언급 1위
+              <strong className="text-accent-800">합의 1위: {agreement.consensus.name}</strong> — AI 서비스 {agreement.consensus.total}곳 중 {agreement.consensus.surfaces}곳에서 언급 1위
               {agreement.consensus.sole < agreement.consensus.surfaces && <> (단독 1위 {agreement.consensus.sole}곳, 나머지는 공동 1위)</>}
             </>
           ) : (
             <>
-              <strong className="text-indigo-800">합의 1위 없음</strong> — 서비스별 1위가 <strong>{agreement.distinctLeaders}개</strong> 브랜드로 갈렸습니다.
+              <strong className="text-accent-800">합의 1위 없음</strong> — 서비스별 1위가 <strong>{agreement.distinctLeaders}개</strong> 브랜드로 갈렸습니다.
             </>
           )}
         </p>
         <ul className="mt-3 flex flex-wrap gap-2 text-sm">
           {agreement.leaders.map((l, i) => (
-            <li key={l.surface.model_id} className="flex min-w-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+            <li key={l.surface.model_id} className="flex min-w-0 items-center gap-1.5 rounded-full border border-ink-200 bg-ink-50 px-3 py-1">
               <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: serviceInfo(l.surface, i).color }} />
               <span className="min-w-0 break-words">
                 {serviceInfo(l.surface, i).label} {l.brands.length > 1 ? '공동 1위' : '1위'} <strong>{names(l.brands)}</strong>
@@ -53,7 +55,7 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
           ))}
         </ul>
         {agreement.dissent.length > 0 && (
-          <p className="mt-3 text-sm text-slate-700">
+          <p className="mt-3 text-sm text-ink-700">
             <strong>이견:</strong>{' '}
             {agreement.dissent.map((d) => `${serviceInfo(d.surface, matrix.surfaces.indexOf(d.surface)).label}에서는 ${names(d.brands)}`).join(', ')}
           </p>
@@ -74,7 +76,7 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
                   </span>
                 </span>
               }
-              aside={<span className="text-xs text-slate-600">가중치 {pct(surface.weight)}</span>}
+              aside={<span className="text-xs text-ink-600">가중치 {pct(surface.weight)}</span>}
             >
               {top.length === 0 ? (
                 <Empty>이 서비스에서 언급된 브랜드가 없습니다.</Empty>
@@ -84,24 +86,24 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
                     <li key={e.id}>
                       <div className="flex items-baseline justify-between gap-2 text-sm">
                         <span className="min-w-0 break-words">
-                          <span className="mr-1 font-bold text-slate-500">
+                          <span className="mr-1 font-bold text-ink-500">
                             {e.position}
                             {e.tied && <span className="ml-0.5 text-xs font-medium">공동</span>}
                           </span>
-                          <span className="font-medium">{e.name}</span>
+                          <BrandName name={e.name} slug={slugOf.get(e.id)} className="font-medium" />
                         </span>
-                        <span className="shrink-0 tabular-nums text-slate-700">
+                        <span className="shrink-0 tabular-nums text-ink-700">
                           {e.mentions}/{e.trials} · {pct(e.rate)}
                         </span>
                       </div>
-                      <div className="mt-1 h-2 rounded bg-slate-100" aria-hidden>
+                      <div className="mt-1 h-2 rounded bg-ink-100" aria-hidden>
                         <div className="h-2 rounded" style={{ width: `${e.rate ?? 0}%`, background: color }} />
                       </div>
                     </li>
                   ))}
                 </ol>
               )}
-              {leaders.length > top.length && <p className="mt-2 text-xs text-slate-600">공동 1위 {leaders.length}곳 중 {top.length}곳만 표시</p>}
+              {leaders.length > top.length && <p className="mt-2 text-xs text-ink-600">공동 1위 {leaders.length}곳 중 {top.length}곳만 표시</p>}
             </Card>
           );
         })}
@@ -109,19 +111,19 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
 
       {overallTop.length > 0 && (
         <Card title="종합 순위 Top 5 (GenRank.com 가중 점수)">
-          <ol className="grid gap-2 text-sm sm:grid-cols-3 lg:grid-cols-5">
+          <ol className="divide-y divide-ink-200 text-sm">
             {overallTop.map((r) => (
-              <li key={r.id} className="rounded-lg bg-slate-50 px-3 py-2">
-                <span className="font-bold text-indigo-800">{r.rank}위</span> {r.name}
-                <span className="block text-xs text-slate-600">점수 {fmt(r.score)}</span>
+              <li key={r.id} className="flex flex-wrap items-baseline gap-x-2 py-2">
+                <span className="font-bold text-accent-800">{r.rank}위</span> <BrandName name={r.name} slug={r.slug} />
+                <span className="ml-auto text-xs tabular-nums text-ink-600">점수 {fmt(r.score)}</span>
               </li>
             ))}
           </ol>
-          <p className="mt-2 text-xs text-slate-600">점수는 같은 카테고리·같은 주 안에서만 비교할 수 있습니다.</p>
+          <p className="mt-2 text-xs text-ink-600">점수는 같은 카테고리·같은 주 안에서만 비교할 수 있습니다.</p>
         </Card>
       )}
 
-      <p className="text-xs text-slate-600">
+      <p className="text-xs text-ink-600">
         GenRank.com API <code>matrix</code> 응답의 AI 서비스별 언급 수(mentions / trials) 기준 — 가중 점수 순위가 아닌 언급 기준 비교. 언급률 = mentions ÷ trials.
         언급 수가 같으면 같은 순위(공동)로 표시. 대상은 종합 상위 {matrix.rows.length}개 브랜드.
         {matrix.window && <> 집계 기간 {matrix.window.from_week} ~ {matrix.window.to_week}.</>}

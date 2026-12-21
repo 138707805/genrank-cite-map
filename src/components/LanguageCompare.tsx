@@ -1,3 +1,4 @@
+import { BrandName } from './Links';
 import type { CategoriesResponse, Language, MatrixResponse, RankingRow, RankingsResponse } from '../lib/types';
 import { ApiError, type ApiResult, type Client } from '../lib/api';
 import { buildSurfaceRankings, compareIndices, normalizeName } from '../lib/transform';
@@ -57,7 +58,7 @@ export function LanguageCompare({ ko }: { ko: RankingsResponse }) {
       {en.status === 'error' && <ErrorView error={en.error} onRetry={en.reload} />}
       {en.status === 'success' && !en.data && <Empty>영어 인덱스에 같은 카테고리가 없습니다. (언어별 인덱스는 카테고리 체계가 따로 운영됩니다.) 한국어 순위는 다른 섹션에서 그대로 볼 수 있습니다.</Empty>}
       {en.status === 'success' && en.data && <CompareView ko={ko} en={en.data} />}
-      <p className="rounded-lg bg-slate-100 p-3 text-xs text-slate-700">
+      <p className="border-t border-ink-300 pt-2 text-xs text-ink-700">
         일본어 인덱스(ja-jp)는 GenRank.com 사이트에 별도 운영되지만 API v2 문서의 language 값은 ko/en만 지원합니다. API가 ja를 열면 이 비교에 추가할 수 있도록 설계했습니다.
       </p>
     </div>
@@ -72,7 +73,7 @@ function CompareView({ ko, en }: { ko: RankingsResponse; en: EnData }) {
 
   const column = (lang: (typeof LANGUAGES)[number], r: RankingsResponse, common: Set<string>, onlyLabel: string) => (
     <Card title={`${lang.label} (${lang.code} · ${lang.cadence}) Top 5`}>
-      <p className="mb-2 text-xs text-slate-600">
+      <p className="mb-2 text-xs text-ink-600">
         측정 주 {weekLabel(r.week_start)}
         {r.methodology_version && <> · 방법론 v{r.methodology_version}</>}
       </p>
@@ -81,10 +82,10 @@ function CompareView({ ko, en }: { ko: RankingsResponse; en: EnData }) {
           .sort((a, b) => a.rank - b.rank)
           .slice(0, 5)
           .map((row: RankingRow) => (
-            <li key={row.id} className={`flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm ${common.has(row.id) ? 'bg-indigo-50 ring-1 ring-indigo-200' : 'bg-slate-50'}`}>
-              <span className="font-bold text-slate-500">{row.rank}</span>
-              <span className="font-medium">{row.name}</span>
-              <span className={`ml-auto rounded-full px-2 py-0.5 text-xs ${common.has(row.id) ? 'bg-indigo-700 text-white' : 'bg-amber-100 text-amber-900'}`}>
+            <li key={row.id} className={`flex flex-wrap items-center gap-2 border-b border-ink-200 py-2 text-sm ${common.has(row.id) ? 'bg-accent-50' : ''}`}>
+              <span className="font-bold text-ink-500">{row.rank}</span>
+              {lang.code === 'ko' ? <BrandName name={row.name} slug={row.slug} className="font-medium" /> : <span className="font-medium">{row.name}</span>}
+              <span className={`ml-auto rounded-full px-2 py-0.5 text-xs ${common.has(row.id) ? 'bg-accent-700 text-white' : 'bg-amber-100 text-amber-900'}`}>
                 {common.has(row.id) ? '양쪽 모두 상위' : onlyLabel}
               </span>
             </li>
@@ -98,9 +99,9 @@ function CompareView({ ko, en }: { ko: RankingsResponse; en: EnData }) {
       <Card title="한국 vs 북미, AI 추천 온도차">
         <p className="text-base">
           양쪽 모두 상위 <strong>{cmp.common.length}개</strong> · 한국 단독 <strong>{cmp.koOnly.length}개</strong> · 북미 단독 <strong>{cmp.enOnly.length}개</strong>{' '}
-          <span className="text-sm text-slate-600">(Top 5 기준, 공통 {cmp.common.length}/5)</span>
+          <span className="text-sm text-ink-600">(Top 5 기준, 공통 {cmp.common.length}/5)</span>
         </p>
-        {cmp.common.length > 0 && <p className="mt-1 text-sm text-slate-700">공통: {cmp.common.map((c) => (c.ko.name === c.en.name ? c.ko.name : `${c.ko.name}(${c.en.name})`)).join(', ')}</p>}
+        {cmp.common.length > 0 && <p className="mt-1 text-sm text-ink-700">공통: {cmp.common.map((c) => (c.ko.name === c.en.name ? c.ko.name : `${c.ko.name}(${c.en.name})`)).join(', ')}</p>}
       </Card>
       <div className="grid gap-4 md:grid-cols-2">
         {column(LANGUAGES[0], ko, commonKo, '한국에서만 상위')}
@@ -110,7 +111,7 @@ function CompareView({ ko, en }: { ko: RankingsResponse; en: EnData }) {
         <Card title="영어 인덱스의 AI 서비스별 1위 (언급 기준)">
           <ul className="flex flex-wrap gap-2 text-sm">
             {enLeaders.map((s, i) => (
-              <li key={s.surface.model_id} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1">
+              <li key={s.surface.model_id} className="rounded-full border border-ink-200 bg-ink-50 px-3 py-1">
                 {serviceInfo(s.surface, i).label} {s.leaders.length > 1 ? '공동 1위' : '1위'} <strong>{s.leaders.map((e) => e.name).join(' · ')}</strong> ({s.leaders[0].mentions}/
                 {s.leaders[0].trials})
               </li>
@@ -118,7 +119,7 @@ function CompareView({ ko, en }: { ko: RankingsResponse; en: EnData }) {
           </ul>
         </Card>
       )}
-      <p className="text-xs text-slate-600">같은 브랜드 판정: slug 일치, 이름(대소문자·공백·문장부호 무시) 일치, 또는 Cite-Map이 정리한 한·영 브랜드명 대응표(예: 넷플릭스 = Netflix) 일치. 두 인덱스는 브랜드 id를 공유하지 않습니다. 두 인덱스는 측정 주기·패널이 달라 점수는 비교하지 않고 순위 포함 여부만 비교합니다.</p>
+      <p className="text-xs text-ink-600">같은 브랜드 판정: slug 일치, 이름(대소문자·공백·문장부호 무시) 일치, 또는 Cite-Map이 정리한 한·영 브랜드명 대응표(예: 넷플릭스 = Netflix) 일치. 두 인덱스는 브랜드 id를 공유하지 않습니다. 두 인덱스는 측정 주기·패널이 달라 점수는 비교하지 않고 순위 포함 여부만 비교합니다.</p>
     </>
   );
 }

@@ -1,0 +1,22 @@
+// 빌드 후 정적 HTML 만들기: dist/index.html(홈), dist/c/{key}.html(카테고리 561개), dist/sitemap.xml.
+// Cloudflare Pages는 /c/{key} 요청에 c/{key}.html을 리디렉션 없이 돌려준다.
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { applyPage, categoryPage, entitySlugs, homePage, sitemap, type Snapshot } from '../src/lib/seo';
+
+const DIST = 'dist';
+const snap = JSON.parse(readFileSync('data/categories-snapshot.json', 'utf8')) as Snapshot;
+const template = readFileSync(join(DIST, 'index.html'), 'utf8');
+
+writeFileSync(join(DIST, 'index.html'), applyPage(template, homePage(snap)));
+mkdirSync(join(DIST, 'c'), { recursive: true });
+for (const c of snap.categories) writeFileSync(join(DIST, 'c', `${c.key}.html`), applyPage(template, categoryPage(c, snap)));
+
+const paths = ['/', ...snap.categories.map((c) => `/c/${c.key}`), ...entitySlugs(snap).map((s) => `/e/${encodeURIComponent(s)}`)];
+writeFileSync(join(DIST, 'sitemap.xml'), sitemap(paths, snap.meta.generated_at));
+
+// Cloudflare Pages 한도: 배포 하나에 파일 20,000개
+const count = (d: string): number => readdirSync(d).reduce((n, f) => n + (statSync(join(d, f)).isDirectory() ? count(join(d, f)) : 1), 0);
+const files = count(DIST);
+if (files > 20000) throw new Error(`dist 파일 ${files}개 — Cloudflare Pages 한도 20,000개 초과`);
+console.log(`사전 렌더: 홈 1 + 카테고리 ${snap.categories.length}개, sitemap URL ${paths.length}개, dist 파일 ${files}개`);
