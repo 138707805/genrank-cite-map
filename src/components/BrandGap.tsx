@@ -279,14 +279,14 @@ export function SiteReadinessView({ r, other }: { r: SiteReadiness | null; other
         <dt className="text-ink-600">사이트</dt>
         <dd className="break-all font-semibold">{r.host}</dd>
         <dt className="text-ink-600">읽기 결과</dt>
-        <dd>{r.readOk ? '정상' : 'GenRank.com이 이번 주 사이트를 읽지 못함(아래 값은 마지막으로 읽은 결과일 수 있음)'}</dd>
+        <dd>{r.read === 'ok' ? '정상' : r.read === 'failed' ? 'GenRank.com이 이번 주 사이트를 읽지 못함(아래 값은 마지막으로 읽은 결과일 수 있음)' : '확인 못 함'}</dd>
         <dt className="text-ink-600">robots.txt</dt>
         <dd>{r.robots === 'found' ? '있음' : r.robots ?? '확인 못 함'}</dd>
         <dt className="text-ink-600">sitemap</dt>
         <dd>{yesNo(r.sitemap)}</dd>
         <dt className="text-ink-600">llms.txt</dt>
         <dd>{yesNo(r.llmsTxt)}</dd>
-        <dt className="text-ink-600">이번 주 인용</dt>
+        <dt className="text-ink-600">최근 4주 인용</dt>
         <dd className="tabular-nums">이 사이트 페이지를 인용한 답변 {fmt(r.citedAnswers)}개{r.citedPages ? ` · 인용된 페이지 ${r.citedPages.pages}개` : ''}</dd>
         {r.linkingDomains !== null && (
           <>
@@ -346,7 +346,7 @@ export function SiteReadinessView({ r, other }: { r: SiteReadiness | null; other
       {other && (
         <p className="border-t border-ink-200 pt-2 text-xs text-ink-700">
           비교 — {other.name}:{' '}
-          {other.r ? `닫힌 AI 크롤러 ${other.r.closed.filter((c) => c.ai).length}개 · llms.txt ${yesNo(other.r.llmsTxt)} · sitemap ${yesNo(other.r.sitemap)} · 이번 주 인용 답변 ${fmt(other.r.citedAnswers)}개` : '저장된 웹사이트 정보 없음'}
+          {other.r ? `닫힌 AI 크롤러 ${other.r.closed.filter((c) => c.ai).length}개 · llms.txt ${yesNo(other.r.llmsTxt)} · sitemap ${yesNo(other.r.sitemap)} · 최근 4주 인용 답변 ${fmt(other.r.citedAnswers)}개` : '저장된 웹사이트 정보 없음'}
         </p>
       )}
       <p className="text-xs text-ink-600">entity.site (GenRank.com이 읽은 robots.txt·sitemap·llms.txt와 Common Crawl 링크 정보). 열림/닫힘은 robots.txt 규칙 판독 결과이며 실제 수집 여부를 뜻하지는 않습니다.</p>
