@@ -1,5 +1,7 @@
 # Cite-Map — AI 출처 역산기 (GenRank.com 공모전 개발 트랙)
 
+[![라이브](https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EB%B8%8C-genrank--cite--map.pages.dev-9a3412)](https://genrank-cite-map.pages.dev) [![CI](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml/badge.svg)](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-374151)](LICENSE) [![Data: GenRank.com API v2](https://img.shields.io/badge/data-GenRank.com%20API%20v2-374151)](https://www.genrank.com/api/v2/docs.md)
+
 **1인 앱 개발자·동네 가게 사장님·마케터가 "내 업종·브랜드가 ChatGPT·네이버 AI·Claude·Gemini·구글 AI 개요 추천 1~5위에 오르려면 어디에 글을 써야 할지"를 정할 때 여는 도구입니다.**
 
 지금은 AI 추천에 뜨려면 어디에 무엇을 올려야 할지 감으로 고민하고, AI 서비스마다 추천이 어떻게 다른지 일일이 물어봐야 합니다. Cite-Map은 **GenRank.com API v2**의 AI별 언급 수·인용 출처·브랜드 개요(overview)·사이트 판독 정보를 엮어, **내 브랜드와 경쟁 브랜드의 차이를 진단하고 → 이번 주 할 일로 처방하고 → 체크리스트로 끝까지 가도록** 돕습니다. 핵심 결과(경쟁 브랜드만 인용된 출처, AI 서비스별 언급 차이, 닫힌 AI 크롤러)는 GenRank.com 응답이 없으면 알 수 없는 사실이라, 이 서비스는 **GenRank.com 데이터 없이는 성립하지 않습니다.**
@@ -8,11 +10,31 @@
 
 **라이브: <https://genrank-cite-map.pages.dev>** — 실제 GenRank.com API v2 데이터로 동작합니다(Cloudflare Pages + Pages Functions, 서버 Secret `GENRANK_API_KEY`).
 
+**한 줄 개요** — 내 브랜드 이름을 넣으면, AI 답변이 경쟁 브랜드에만 인용하는 출처를 GenRank.com 데이터로 찾아 "이번 주 할 일" 체크리스트로 바꿔 줍니다.
+
+### 데모 영상
+
+<!-- TODO(저장소 소유자): 공개 데모 영상 URL이 나오면 아래 줄의 TODO를 링크로 바꿔 주세요. -->
+- **데모 영상: TODO — 공개 URL 준비 중** (내 브랜드 검색 → 격차 진단 → 이번 주 할 일 → 체크, 약 90초)
+
+### 스크린샷
+
+<!-- TODO(저장소 소유자): docs/screenshots/ 에 이미지를 넣고 아래 자리 표시를 이미지 링크로 바꿔 주세요. -->
+| 내 브랜드 검색 → 격차 진단 | 이번 주 할 일 체크리스트 |
+| --- | --- |
+| (스크린샷 자리: `docs/screenshots/brand-search.png`) | (스크린샷 자리: `docs/screenshots/action-notes.png`) |
+
+**써 보셨다면 GitHub Star를 눌러 주세요.** 다른 업종·브랜드에서 써 본 결과나 고칠 점은 Issue로 알려 주시면 반영합니다.
+
+> **In English** — Cite-Map turns GenRank.com API v2 data into a weekly to-do list for getting your brand recommended by AI assistants (ChatGPT, Gemini, Claude, Naver AI and more).
+> Type your brand name, and it finds the sources AI answers cite for your competitor but not for you, with the raw numbers from GenRank.com next to each one.
+> Check items off week by week; everything runs on the official GET API through a server-side proxy, and the API key never reaches the browser.
+
 ---
 
 ## 이렇게 씁니다 (진단 → 처방 → 체크)
 
-1. **업종을 고릅니다.** 첫 화면 맨 위에 한 줄 설명과 업종 검색창이 있습니다. 주소는 `/c/{업종 key}`.
+1. **내 브랜드 이름을 넣습니다**(또는 업종을 고릅니다). 첫 화면 맨 위 "내 브랜드 이름 입력"은 `GET /entities/search`로 브랜드를 찾고, 동명 브랜드는 업종·유형으로 구분해 보여 줍니다. 고르면 그 브랜드의 주 업종 격차 진단(`/c/{key}?view=gap&me={id}`)으로 바로 가며, 경쟁 브랜드는 1위(내가 1위면 2위)로 자동 선택됩니다. 상위 50 밖 브랜드도 overview로 선택지에 넣습니다.
 2. **이번 주 할 일**(기본 화면)
    - 내 브랜드(기본: 1위)와 경쟁 브랜드(기본: 2위)를 비교해 만든 체크리스트입니다. 항목마다 **이유(규칙 문장)**, **근거 숫자**(GenRank.com 응답 그대로), **대표 페이지 최대 3개**, **할 일(Cite-Map 해석)** 이 붙습니다.
    - 항목 출처: ① 경쟁 브랜드 답변에만 인용된 출처(브랜드 기준 최근 4주, `overview.sources`) 상위 5곳 — 경쟁 브랜드 자체 사이트는 제외 ② 카테고리 1~3위와 연결되고 이번 주 많이 인용된 출처(`graph`·`citations`) 상위 5곳 ③ 격차 화면에서 직접 담은 출처. 새 점수·가중치는 만들지 않고 응답 숫자로만 정렬합니다.
@@ -47,10 +69,13 @@
 
 | 주소 | 내용 | 첫 HTML |
 | --- | --- | --- |
-| `/` | 한 줄 설명 + 업종 선택 | 정적 사전 렌더(설명 + 업종 561개 링크) |
-| `/c/{key}?view=notes\|gap\|citations\|ai\|questions\|trend\|compare&me=&vs=` | 업종 화면 | 업종마다 정적 HTML `dist/c/{key}.html` 561개 |
-| `/c/{key}/q/{질문 slug}` | 질문 상세 | 앱 화면(클라이언트에서 title·description 갱신) |
-| `/e/{브랜드 slug}` | 브랜드 | Pages Function이 스냅샷으로 title·description·og·정적 요약을 넣음 |
+| `/` | 한 줄 설명 + 내 브랜드 검색 + 업종 선택 | 정적 사전 렌더(설명 + 업종 561개 링크) |
+| `/c/{key}?view=notes\|gap\|citations\|ai\|questions\|trend\|compare&me=&vs=` | 업종 화면 | 업종마다 정적 HTML `dist/c/{key}.html` 561개. 없는 업종은 Pages Function(`functions/c/[key].ts`)이 **404** |
+| `/c/{key}/q/{질문 slug}` | 질문 상세 | Pages Function이 질문 목록 API(에지 캐시)로 질문 제목·설명·자기 주소 canonical·og·요약을 넣음. 없는 질문·업종은 404 |
+| `/e/{브랜드 slug}` | 브랜드 | 스냅샷 상위 3은 스냅샷으로, 그 밖은 `/entities/search`(같은 slug)+overview로 title·description·og·요약을 넣음. 없는 브랜드는 404 |
+| 그 밖의 주소 | — | `dist/404.html`(404, `noindex`) |
+
+- 일시 장애(429·5xx·타임아웃)로 업종·질문·브랜드를 확인하지 못하면 404로 단정하지 않고 **503 + 앱 화면**(`Retry-After: 120`)을 돌려줍니다.
 
 - 예전 주소 `?cat=…&view=…`도 그대로 열리고 새 주소로 바꿔 적습니다. 업종·브랜드 선택은 `pushState`(뒤로가기 가능), 섹션 전환은 `replaceState`. "링크 복사"는 새 주소를 복사합니다.
 - **정적 사전 렌더**(`npm run build` 마지막 단계 `scripts/prerender.ts`, 추가 패키지 없이 `vite-node`로 실행): 페이지마다 `<title>`, `meta description`, `canonical`, `og:title/description/url/image/locale`, `twitter:card`와 본문(업종 이름, 질문·브랜드 수, 상위 3개 브랜드와 GenRank.com 점수, 측정 주·방법론·스냅샷 생성일, GenRank.com 링크, "실시간 분석 열기")을 넣습니다. JavaScript가 켜지면 React가 이 내용을 실시간 화면으로 바꿉니다.
@@ -67,18 +92,20 @@
 
 | 라우트 | 쓰는 곳 |
 | --- | --- |
-| `GET /categories?language=ko` | 업종 선택, 브랜드 주소(/e)의 id 찾기, 정적 스냅샷 |
+| `GET /categories?language=ko` | 업종 선택, 브랜드 주소(/e)의 id 찾기, 정적 스냅샷, 스냅샷에 없는 업종 확인(서버) |
+| `GET /entities/search?language=ko&q=…&limit=20` | 첫 화면 "내 브랜드 이름 입력"(Enter·버튼 때만), 브랜드 주소(/e) 상위 3 밖 브랜드 찾기(`limit=10`, 화면·서버 같은 질의) |
 | `GET /categories/{key}/rankings?limit=20` | 측정 주, 비교 브랜드 후보, 순위 변동 |
 | `GET /categories/{key}/matrix?limit=50` | AI 서비스별 언급 비교 |
 | `GET /categories/{key}/citations?limit=30&urls=3` | 이번 주 카테고리 인용·대표 URL |
 | `GET /categories/{key}/graph` | 출처→상위 브랜드 연결(우선순위) |
 | `GET /entities/{id}/overview?language=ko` | 두 브랜드의 출처(최근 4주)·질문·사이트 판독 |
-| `GET /categories/{key}/questions?language=ko` | 질문 목록(질문 탭을 열 때만) — **이번에 프록시 화이트리스트에 추가** |
+| `GET /categories/{key}/questions?language=ko` | 질문 목록(질문 탭을 열 때만), 질문 주소의 첫 HTML(서버) |
 | `GET /categories/{key}/history?weeks=8&top=10` | 순위 변동 탭을 열 때만 |
 | `GET /models` | AI 서비스 이름 |
 | `GET /categories?language=en&q=…` 등 en 라우트 | 한·영 비교 탭을 열 때만 |
 
-- 업종 첫 진입 호출: 카테고리 목록·models(24시간 캐시) + rankings·matrix·citations·graph + overview 2회. 이후 6시간 브라우저 캐시와 10분 에지 캐시를 씁니다.
+- 업종 첫 진입 호출: 카테고리 목록·models(24시간 캐시) + rankings·matrix·citations·graph + overview 2회. 이후 브라우저 캐시(6시간)와 에지 캐시(목록 24시간·그 밖 6시간)를 씁니다.
+- 홈을 연 브라우저는 세션당 한 번, 4초 뒤 한가할 때 질문 많은 업종 상위 3개의 rankings·matrix·citations·graph를 1.5초 간격으로 미리 불러 둡니다(최대 12회, 에지에 신선한 저장본이 있으면 업스트림 호출 0회, 오류·저장본 응답이 오면 즉시 멈춤). 예약 워크플로는 일요일 하루 한도(100회)를 혼자 쓸 수 있어 쓰지 않습니다.
 - 자세한 응답 형태: [`docs/GENRANK_API_NOTES.md`](docs/GENRANK_API_NOTES.md) · 설계: [`docs/SPEC.md`](docs/SPEC.md) · 원문: <https://www.genrank.com/api/v2/docs.md>
 
 ---
@@ -89,14 +116,15 @@ Node.js 20 이상이 필요합니다.
 
 ```bash
 npm install
-npm run dev        # 프런트엔드 개발 서버 (/api가 없으므로 자동으로 "예시 데이터" 모드)
+npm run dev        # 프런트엔드 개발 서버 (/api가 없으므로 http://localhost:5173/?sample=1 로 "예시 데이터" 확인)
 npm test           # 단위·프록시·사전 렌더·컴포넌트 테스트 (vitest)
 npm run typecheck  # TypeScript strict 타입 검사
 npm run build      # 타입 검사 + 프로덕션 빌드 + 정적 사전 렌더 (dist/)
 npm run snapshot   # 카테고리 스냅샷 갱신 (배포된 프록시 호출, 키 불필요)
 ```
 
-- 섹션 탭은 키보드(←/→/Home/End)로 이동합니다. `VITE_FORCE_SAMPLE=1 npm run dev`는 예시 데이터 모드를 강제합니다.
+- 섹션 탭은 키보드(←/→/Home/End)로 이동합니다.
+- **예시 데이터는 주소에 `?sample=1`을 붙였을 때만** 씁니다(개발용 `VITE_FORCE_SAMPLE=1 npm run dev`도 가능). `/api/health`가 실패하거나 키가 없으면 0.4초·0.8초 뒤 두 번 더 묻고, 그래도 안 되면 예시로 바꾸지 않고 "연결 실패 · 다시 시도"를 보여 줍니다.
 
 ### 실제 GenRank.com 데이터로 실행 (API 키는 서버에만)
 
@@ -111,11 +139,11 @@ npx wrangler pages dev dist
 
 3. 배포(Cloudflare Pages) — 현재 운영 구성:
    - Pages 프로젝트 `genrank-cite-map` → <https://genrank-cite-map.pages.dev>
-   - Build command: `npm run build` · Output directory: `dist` · `functions/`(`/api/*`, `/e/*`)는 Pages Functions로 함께 배포
+   - Build command: `npm run build` · Output directory: `dist` · `functions/`(`/api/*`, `/c/*`, `/e/*`)는 Pages Functions로 함께 배포
    - Settings → Variables and Secrets → production **Secret `GENRANK_API_KEY`** 등록(값은 저장소·코드·문서에 없음)
    - 배포 확인: `/api/health`가 `{"ok":true,"hasKey":true}`이면 실데이터 모드
 
-> `.dev.vars`·`.env`는 저장소에 올리지 않습니다. 키는 브라우저로 내려가지 않고 Pages Functions(`/api/genrank/*`)에서만 사용됩니다. `/e/*` 함수는 API를 부르지 않고 커밋된 스냅샷만 읽습니다.
+> `.dev.vars`·`.env`는 저장소에 올리지 않습니다. 키는 브라우저로 내려가지 않고 Pages Functions에서만 사용됩니다. `/c/*`·`/e/*` 함수도 API를 부를 때는 같은 프록시 처리기(`handleProxy`)를 거쳐 화이트리스트·에지 캐시·STALE 대체를 함께 씁니다.
 
 ---
 
@@ -130,7 +158,7 @@ npx wrangler pages dev dist
 | 디자인 | 종이톤 배경·먹색 글자·벽돌색 강조 하나, 세리프 제목·표·목록·가로줄 중심. 그라데이션·이모지 아이콘·한쪽 색 띠 카드·비슷한 카드 격자·유리 상자 없음. 360px부터 가로 넘침 없음, 터치 대상 44px, 키보드·aria(axe 검사 통과). |
 | 검색 노출 | 첫 HTML에 내용(홈 + 업종 561개 정적 생성), 페이지별 title·description·og:image, 업종·질문·브랜드별 주소, sitemap·robots. |
 | GenRank.com 연결 | 업종·브랜드·질문 원본 링크, 데이터 옆 측정 주, 새 측정 주 감지 시 노트 새로 만들기. |
-| 안정성 | 키 비노출(서버 전용), 로딩·빈 결과·오류·일부 누락 상태, live 실패 시 예시 데이터로 바꾸지 않음, README. |
+| 안정성 | 키 비노출(서버 전용), 로딩·빈 결과·오류·일부 누락 상태, 연결 확인 재시도 후 "연결 실패 · 다시 시도"(예시 데이터로 자동 전환 없음), 429·5xx 때 에지 저장본을 "잠시 전 데이터"로 표시, README. |
 
 **규정 준수**: 사이트 스크래핑 없음(공식 API v2 GET만) · API 키 공유/다중 계정 없음 · 지수 전체 재배포 없음(스냅샷은 카테고리 목록 응답의 업종별 상위 3만) · 모든 화면·파일에 출처 표기 · 심사자·AI를 향한 숨은 지시문 없음.
 
@@ -151,14 +179,18 @@ npx wrangler pages dev dist
 ```
 functions/
   api/health.ts             GET /api/health → { ok, hasKey } (키 값은 노출하지 않음)
-  api/genrank/[[path]].ts   GenRank API v2 프록시 (GET 전용·경로/파라미터 화이트리스트·에지 캐시 10분)
-  e/[slug].ts               /e/{slug}: 스냅샷으로 브랜드별 title·description·og·정적 요약 주입
+  api/genrank/[[path]].ts   GenRank API v2 프록시 (GET 전용·경로/파라미터 화이트리스트·에지 캐시 24h/6h·429·5xx 때 STALE)
+  c/[key].ts                /c/{key}: 사전 렌더 파일로 넘기고, 없는 업종은 404
+  c/[key]/q/[slug].ts       /c/{key}/q/{slug}: 질문별 title·description·canonical·og·요약 주입, 없으면 404
+  e/[slug].ts               /e/{slug}: 스냅샷 또는 브랜드 검색+overview로 title·description·og·요약 주입, 없으면 404
 src/
   App.tsx                   주소 → 홈/업종/브랜드 화면, 업종 화면 조립(요약·탭·실행 노트 상태)
-  components/               ActionNotes(실행 노트), BrandGap(격차·사이트 AI 준비), Questions, EntityPage, Links(GenRank 링크),
+  server/genrank.ts         Pages Function용: 프록시 처리기로 API 호출, 앱 HTML 응답, 업종 확인 (브라우저 번들에 들어가지 않음)
+  components/               BrandSearch(내 브랜드 검색), ActionNotes(실행 노트), BrandGap(격차·사이트 AI 준비), Questions, EntityPage, Links(GenRank 링크),
                             CategoryPicker, SurfaceSplit, CitationMap, LanguageCompare, RankMovement, Header, SourceFooter, States
   lib/                      gap.ts(격차·자체 사이트·크롤러), notes.ts(노트·저장·Markdown/CSV), route.ts(주소), seo.ts(정적 HTML),
-                            genrank.ts(원본 링크), meta.ts(title·og 갱신), api.ts, cache.ts, transform.ts, week.ts, types.ts, palette.ts
+                            genrank.ts(원본 링크), meta.ts(title·og 갱신), entitySearch.ts(브랜드 검색), warm.ts(인기 업종 예열),
+                            sampleMode.ts(연결 확인), api.ts, cache.ts, transform.ts, week.ts, types.ts, palette.ts
   data/sample.ts            "예시 데이터" (실제 API 응답과 같은 shape, meta.sample = true)
   test/                     격차·노트·내보내기·주소 / 사전 렌더·/e 함수 / 프록시 / 화면(샘플·live·오류·격차·노트·탭)
 scripts/
@@ -174,7 +206,8 @@ docs/                       SPEC.md(설계), GENRANK_API_NOTES.md(API 노트), S
 
 - 브라우저 → `/api/genrank/*`(Pages Functions) → GenRank API. 키는 서버 환경변수 `GENRANK_API_KEY`로만 읽고 응답·로그·오류 메시지에 넣지 않습니다. `VITE_` 환경변수에 키를 두지 않습니다.
 - 프록시: GET 이외 405, 허용 경로 외 404, 허용 파라미터 외·형식 오류 400 `INVALID_PARAM`, `language`가 `ko|en`이 아니면 400, 키 미설정 503 `NO_API_KEY`, 업스트림 10초 무응답 503 `UPSTREAM_TIMEOUT`. 429·`Retry-After`·쿼터 헤더·`ETag` 전달.
-- 캐시: 에지 10분 + 브라우저 localStorage(카테고리 목록·models 24시간, 업종·브랜드 데이터 6시간, `If-None-Match` 재사용). 실행 노트 체크·비교 브랜드 선택·마지막으로 본 측정 주는 별도 키(`citamap:notes:v1:*`, `citamap:pair:v1:*`, `citamap:seen:v1:*`)로 이 브라우저에만 저장되고 서버로 보내지 않습니다.
+- 에지 캐시(Cloudflare Cache API): 업종 목록·models·regions·runs 24시간, 그 밖 6시간 신선하게 씁니다. Cache API는 `max-age`가 지나면 돌려주지 않으므로 저장은 7일로 하고 저장 시각(`X-CiteMap-Stored-At`)으로 신선도를 직접 판단합니다. 만료 뒤에는 저장본의 `ETag`로 다시 묻고(304면 저장본 재사용), 업스트림이 **429·5xx·타임아웃·네트워크 오류면 만료된 저장본을 `X-CiteMap-Cache: STALE`·`X-CiteMap-Stale: 1`로 대신** 돌려줍니다(정상은 `HIT`/`MISS`). 저장본이 없을 때만 429·5xx를 그대로 전달합니다. 화면은 이때 "잠시 전 데이터" 안내를 띄웁니다. 에지 저장본은 데이터센터별이고 오래 안 쓰이면 먼저 지워질 수 있어 STALE은 최선 노력입니다.
+- 브라우저 캐시: localStorage(카테고리 목록·models 24시간, 업종·브랜드 데이터 6시간, `If-None-Match` 재사용). 실행 노트 체크·비교 브랜드 선택·마지막으로 본 측정 주는 별도 키(`citamap:notes:v1:*`, `citamap:pair:v1:*`, `citamap:seen:v1:*`)로 이 브라우저에만 저장되고 서버로 보내지 않습니다.
 - live 모드에서 API가 실패하면 예시 데이터로 바꾸지 않고 오류 안내(401/403·429·503·404)를 보여 줍니다. 한도 초과·일시 장애 때 이전에 저장한 실제 응답이 있으면 "저장한 응답" 안내와 함께 보여 줍니다. 브랜드 overview가 실패하면 실행 노트에 "경쟁 브랜드만 인용된 출처는 빠져 있음"을 알립니다.
 - `public/_headers`: CSP(`script-src 'self'`, `connect-src 'self'`), `X-Frame-Options: DENY`, `nosniff`, 빌드 자산 장기 캐시. CI: PR·main 푸시마다 `npm ci` → typecheck → test → build.
 
