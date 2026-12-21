@@ -60,6 +60,18 @@ describe('GenRank 프록시', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('카테고리 질문 목록(questions)과 브랜드 overview(UUID) 경로를 허용한다', async () => {
+    const fetch = upstream(200, { questions: [] });
+    const q = await handleProxy(req('categories/services-health-dental/questions?language=ko&limit=50'), env, { fetch, cache: memoryCache() });
+    expect(q.status).toBe(200);
+    expect(fetch.mock.calls[0][0]).toBe(`${UPSTREAM_BASE}/categories/services-health-dental/questions?language=ko&limit=50`);
+    const id = '42b4fe17-bb5f-47cf-b74a-ddcb6737f80f';
+    const o = await handleProxy(req(`entities/${id}/overview?language=ko`), env, { fetch, cache: memoryCache() });
+    expect(o.status).toBe(200);
+    expect(fetch.mock.calls[1][0]).toBe(`${UPSTREAM_BASE}/entities/${id}/overview?language=ko`);
+    const bad = await handleProxy(req('categories/services-health-dental/questions?language=ko&week=2026-12-20'), env, { fetch, cache: memoryCache() });
+    expect(bad.status).toBe(400);
+  });
   it('비허용·잘못된 파라미터는 400 INVALID_PARAM', async () => {
     const fetch = upstream(200, {});
     for (const q of ['language=ko&debug=1', 'language=ko&limit=9999', 'language=ko&week=2026/12/13', 'language=ko&limit=1&limit=2']) {

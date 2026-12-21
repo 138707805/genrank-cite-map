@@ -58,6 +58,7 @@ const ROUTES: { pattern: RegExp; params: string[] }[] = [
   { pattern: new RegExp(`^categories/${KEY}/matrix$`), params: ['language', 'limit', 'entity', 'pin'] },
   { pattern: new RegExp(`^categories/${KEY}/citations$`), params: ['language', 'week', 'limit', 'urls'] },
   { pattern: new RegExp(`^categories/${KEY}/graph$`), params: ['language', 'nodes', 'min_answers', 'domains', 'entity'] },
+  { pattern: new RegExp(`^categories/${KEY}/questions$`), params: ['language', 'limit', 'offset'] },
   { pattern: /^models$/, params: ['language', 'scope'] },
   { pattern: /^runs$/, params: ['language', 'scope', 'weeks'] },
   { pattern: /^regions$/, params: ['language'] },
