@@ -17,14 +17,15 @@ https://genrank-cite-map.pages.dev
 
 저장소: <https://github.com/138707805/genrank-cite-map> (public)
 
-제출 커밋 주소(치명적 5건 수정 PR #5 머지 커밋):
+제출 커밋 주소(최종 콘텐츠 커밋 — 치명적 5건 수정 코드 + 데모 영상 + 스크린샷 + 문서):
 
 ```
-https://github.com/138707805/genrank-cite-map/commit/2d8686974b420a1d28436a3eb89b93fc5bde80af
+https://github.com/138707805/genrank-cite-map/commit/949c1b2327efe811ad265bcfd275af924f56b671
 ```
 
+- 치명적 5건 수정 PR #5 머지 커밋: <https://github.com/138707805/genrank-cite-map/commit/2d8686974b420a1d28436a3eb89b93fc5bde80af>
+- `949c1b2`는 `2d86869` 위에 데모 영상·스크린샷·README·문서를 올린 커밋입니다. 이 문서의 커밋 주소 갱신만 담은 후속 커밋이 하나 더 있을 수 있으며, 제출 양식에는 저장소 첫 화면의 최신 `main` SHA(또는 위 `949c1b2`)를 적어도 됩니다.
 - 최신 `main` SHA 확인: 저장소 첫 화면의 최신 커밋, 또는 `git rev-parse origin/main`.
-- 위 커밋은 `fix: 자체 점검 치명 5건` PR #5의 머지 커밋입니다. 그 뒤 `docs/` 커밋은 데모 영상·스크린샷·README·문서만 추가하며, `main`의 최신 커밋 주소를 쓰려면 저장소 첫 화면의 SHA를 붙여 넣어도 됩니다.
 
 ## ②-1 데모 영상 공개 URL
 
