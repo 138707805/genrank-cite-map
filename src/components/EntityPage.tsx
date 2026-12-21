@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import type { CategoriesResponse, OverviewResponse } from '../lib/types';
+import { ApiError } from '../lib/api';
+import { exactEntity, SEARCH_LIMIT, slugQuery, type EntitySearchResponse } from '../lib/entitySearch';
 import { useAsync, useClient, type AsyncState } from '../lib/hooks';
 import { grCategoryUrl } from '../lib/genrank';
 import { siteReadiness } from '../lib/gap';
@@ -11,12 +13,19 @@ import { SiteReadinessView } from './BrandGap';
 import { AppLink, BrandName, GrLink } from './Links';
 import { Card, Empty, ErrorView, Loading, StaleNotice } from './States';
 
-/** /e/{slug}: 브랜드 주소. 카테고리 목록의 상위 3개(leaders)에서 id를 찾아 overview를 부른다. */
+/** /e/{slug}: 브랜드 주소. 카테고리 목록의 상위 3개(leaders)에서 먼저 찾고, 없으면 /entities/search(같은 slug 우선)로 찾아 overview를 부른다. */
 export function EntityPage({ slug, categories, onFooter }: { slug: string; categories: AsyncState<CategoriesResponse>; onFooter?: (f: { week?: string; methodology?: string }) => void }) {
   const client = useClient();
   const leader = categories.data?.categories.flatMap((c) => c.leaders ?? []).find((l) => l.slug === slug);
-  const ov = useAsync<OverviewResponse>(leader ? (signal) => client.get(`entities/${leader.id}/overview`, { language: 'ko' }, { signal }) : null, [client, leader?.id]);
-  const name = ov.data?.entity.name ?? leader?.name ?? slug;
+  const listDone = categories.status === 'success' || categories.status === 'error';
+  // /e Pages Function과 같은 질의(slugQuery·SEARCH_LIMIT)라 에지 캐시를 같이 쓴다
+  const search = useAsync<EntitySearchResponse>(
+    listDone && !leader ? (signal) => client.get('entities/search', { language: 'ko', q: slugQuery(slug), limit: SEARCH_LIMIT }, { signal }) : null,
+    [client, slug, listDone, Boolean(leader)],
+  );
+  const hit = leader ?? (search.data ? exactEntity(search.data.entities, slug) : null);
+  const ov = useAsync<OverviewResponse>(hit ? (signal) => client.get(`entities/${hit.id}/overview`, { language: 'ko' }, { signal }) : null, [client, hit?.id]);
+  const name = ov.data?.entity.name ?? hit?.name ?? slug;
   const wk = ov.data?.meta.week_start;
   const mv = ov.data?.meta.methodology_version ?? undefined;
   useEffect(() => onFooter?.({ week: wk ? weekLabel(wk) : undefined, methodology: mv }), [wk, mv, onFooter]);
@@ -26,12 +35,13 @@ export function EntityPage({ slug, categories, onFooter }: { slug: string; categ
     routeHref({ page: 'entity', slug }),
   );
 
-  if (categories.status === 'loading' || categories.status === 'idle') return <Loading />;
-  if (categories.status === 'error') return <ErrorView error={categories.error} onRetry={categories.reload} />;
-  if (!leader)
+  if (!listDone || (!leader && (search.status === 'loading' || search.status === 'idle'))) return <Loading />;
+  if (!hit && search.status === 'error' && !(search.error instanceof ApiError && search.error.status === 404))
+    return <ErrorView error={search.error} onRetry={search.reload} />;
+  if (!hit)
     return (
       <Empty>
-        “{slug}”은(는) 카테고리별 상위 3위 목록에서 찾지 못했습니다. 업종을 고른 뒤 격차 화면에서 브랜드를 선택해 주세요. <AppLink to={{ page: 'home' }}>업종 고르기</AppLink>
+        “{slug}”을(를) GenRank.com 브랜드 검색에서 찾지 못했습니다. 처음 화면의 “내 브랜드 이름 입력”에서 다른 표기(한글·영문)로 찾아보세요. <AppLink to={{ page: 'home' }}>처음으로</AppLink>
       </Empty>
     );
 

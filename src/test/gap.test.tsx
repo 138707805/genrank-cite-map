@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from '../App';
 
 beforeEach(() => {
@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe('격차 진단(예시 데이터)', () => {
   it('기본 1위 vs 2위, 바꾸면 주소에 me·vs가 남고, 출처를 실행 노트에 담고 뺄 수 있다', async () => {
-    window.history.replaceState(null, '', '/c/services-restaurant-brands?view=gap');
+    window.history.replaceState(null, '', '/c/services-restaurant-brands?view=gap&sample=1');
     render(<App />);
     const me = (await screen.findByLabelText('내 브랜드')) as HTMLSelectElement;
     const vs = screen.getByLabelText('경쟁 브랜드') as HTMLSelectElement;
@@ -42,7 +42,7 @@ describe('격차 진단(예시 데이터)', () => {
 
   it('사이트 정보가 없는 브랜드는 "저장된 웹사이트 정보 없음"을 보여 준다', async () => {
     // 예시 데이터에서 3위는 site가 null
-    window.history.replaceState(null, '', '/c/services-restaurant-brands?view=gap');
+    window.history.replaceState(null, '', '/c/services-restaurant-brands?view=gap&sample=1');
     render(<App />);
     const me = (await screen.findByLabelText('내 브랜드')) as HTMLSelectElement;
     const third = [...me.options].find((o) => /^3위/.test(o.textContent!))!;
@@ -51,7 +51,7 @@ describe('격차 진단(예시 데이터)', () => {
   });
 
   it('질문을 눌러도 주소의 me·vs가 유지된다', async () => {
-    window.history.replaceState(null, '', '/c/services-restaurant-brands?view=gap');
+    window.history.replaceState(null, '', '/c/services-restaurant-brands?view=gap&sample=1');
     render(<App />);
     const me = (await screen.findByLabelText('내 브랜드')) as HTMLSelectElement;
     fireEvent.click(screen.getByRole('button', { name: '서로 바꾸기' }));
@@ -66,5 +66,9 @@ describe('격차 진단(예시 데이터)', () => {
     expect(window.location.pathname).toMatch(/^\/c\/services-restaurant-brands\/q\//);
     expect(new URLSearchParams(window.location.search).get('me')).toBe(pair.get('me'));
     expect(new URLSearchParams(window.location.search).get('vs')).toBe(pair.get('vs'));
+    // 질문 주소에서는 문서 제목·canonical이 그 질문 것으로 바뀐다(R4)
+    await waitFor(() => expect(document.title).toMatch(/ — .+ AI 답변·추천 브랜드 · Cite-Map$/));
+    expect(document.title.startsWith(q.textContent!.trim().slice(0, 5))).toBe(true);
+    expect(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).toContain('/c/services-restaurant-brands/q/');
   });
 });

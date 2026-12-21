@@ -1,14 +1,16 @@
-// 빌드 후 정적 HTML 만들기: dist/index.html(홈), dist/c/{key}.html(카테고리 561개), dist/sitemap.xml.
+// 빌드 후 정적 HTML 만들기: dist/index.html(홈), dist/c/{key}.html(카테고리 561개), dist/404.html, dist/sitemap.xml.
 // Cloudflare Pages는 /c/{key} 요청에 c/{key}.html을 리디렉션 없이 돌려준다.
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { applyPage, categoryPage, entitySlugs, homePage, sitemap, type Snapshot } from '../src/lib/seo';
+import { applyPage, categoryPage, entitySlugs, homePage, notFoundPage, sitemap, type Snapshot } from '../src/lib/seo';
 
 const DIST = 'dist';
 const snap = JSON.parse(readFileSync('data/categories-snapshot.json', 'utf8')) as Snapshot;
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 
 writeFileSync(join(DIST, 'index.html'), applyPage(template, homePage(snap)));
+// 404.html이 있으면 Pages가 모르는 주소에 홈(200) 대신 이 파일을 404로 준다(SPA 대체 응답 끔)
+writeFileSync(join(DIST, '404.html'), applyPage(template, notFoundPage('이 주소')));
 mkdirSync(join(DIST, 'c'), { recursive: true });
 for (const c of snap.categories) writeFileSync(join(DIST, 'c', `${c.key}.html`), applyPage(template, categoryPage(c, snap)));
 

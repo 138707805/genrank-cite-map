@@ -52,7 +52,7 @@ export function BrandGap({ options, me, vs, onPair, matrix, citations, meOv, vsO
           <select id={meId} value={me.id} onChange={(e) => onPair(e.target.value, e.target.value === vs.id ? me.id : vs.id)} className="mt-1 block min-h-11 w-full border border-ink-400 bg-paper-light px-2 text-base font-normal">
             {options.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.rank}위 {o.name}
+                {o.rank < 1e9 ? `${o.rank}위` : '순위 밖'} {o.name}
               </option>
             ))}
           </select>
@@ -65,7 +65,7 @@ export function BrandGap({ options, me, vs, onPair, matrix, citations, meOv, vsO
           <select id={vsId} value={vs.id} onChange={(e) => onPair(e.target.value === me.id ? vs.id : me.id, e.target.value)} className="mt-1 block min-h-11 w-full border border-ink-400 bg-paper-light px-2 text-base font-normal">
             {options.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.rank}위 {o.name}
+                {o.rank < 1e9 ? `${o.rank}위` : '순위 밖'} {o.name}
               </option>
             ))}
           </select>

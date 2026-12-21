@@ -4,7 +4,7 @@ import App from '../App';
 
 beforeEach(() => {
   localStorage.clear();
-  window.history.replaceState(null, '', '/?cat=services-restaurant-brands&view=ai');
+  window.history.replaceState(null, '', '/?cat=services-restaurant-brands&view=ai&sample=1');
   vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ok: true, hasKey: false })));
 });
 afterEach(() => {
@@ -35,7 +35,7 @@ describe('탭 키보드·실행 노트', () => {
   });
 
   it('실행 노트: 근거·Cite-Map 해석이 붙은 체크리스트, 체크하면 진행률이 바뀌고 저장된다', async () => {
-    window.history.replaceState(null, '', '/c/services-restaurant-brands');
+    window.history.replaceState(null, '', '/c/services-restaurant-brands?sample=1');
     render(<App />);
     const list = await screen.findByRole('list', { name: '이번 주 할 일 목록' });
     const boxes = await within(list).findAllByRole('checkbox');

@@ -89,7 +89,7 @@ GenRank API는 CORS 헤더가 없고 키가 브라우저에 노출되면 안 되
 - 쿼리 파라미터 화이트리스트(라우트별 허용): `language`, `week`, `limit`, `offset`, `q`, `urls`, `weeks`, `top`, `entity`, `nodes`, `min_answers`, `domains`, `pin`, `region_id`, `scope` — 그 외 파라미터가 오면 400 `{ code: "INVALID_PARAM" }`.
 - `language`는 `ko` 또는 `en`만 허용(없거나 다른 값이면 400 `{ code: "UNSUPPORTED_LANGUAGE" }`). `week`는 `YYYY-MM-DD`, 숫자 파라미터는 범위 검증.
 - 업스트림 호출: `https://www.genrank.com/api/v2/{path}?{query}` + `Authorization: Bearer ${env.GENRANK_API_KEY}`. 응답 상태·JSON 본문 그대로 전달. 다음 응답 헤더를 클라이언트로 전달: `ETag`, `Retry-After`, `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, `X-Quota-Limit`, `X-Quota-Remaining`, `X-Quota-Month-Limit`, `X-Quota-Month-Remaining`, `X-GenRank-Stale`. 응답에 `Cache-Control: public, max-age=60` 정도만 부여(키 관련 헤더·쿠키 금지).
-- **에지 캐시**: `caches.default`에 요청 URL(프록시 기준, Authorization 제외) 키로 **10분** 캐시 → 같은 화면 반복 로드 시 GenRank 호출 절약. 캐시 히트 시 업스트림 호출 안 함. (429/5xx는 캐시하지 않음.)
+- **에지 캐시**: `caches.default`에 요청 URL(프록시 기준, Authorization 제외) 키로 저장. 신선 기간 목록 24시간·그 밖 6시간(저장은 7일, 저장 시각 헤더로 판단). 만료 후 업스트림이 429/5xx/타임아웃이면 저장본을 `X-CiteMap-Cache: STALE`로 대신 돌려줌. (429/5xx 응답 자체는 캐시하지 않음.) — 2026-12 치명 보완에서 10분에서 변경
 - **환경변수 없음**: `env.GENRANK_API_KEY`가 비어 있으면 업스트림 호출 없이 `503 { "error": "GENRANK_API_KEY is not configured", "code": "NO_API_KEY" }`.
 - 업스트림 429는 상태·`Retry-After`·본문 그대로 전달. 5xx 타임아웃은 `503 { code: "UPSTREAM_TIMEOUT" }` (fetch에 10초 타임아웃).
 - 키·Authorization 값은 로그·응답·에러 메시지에 절대 포함하지 않는다.

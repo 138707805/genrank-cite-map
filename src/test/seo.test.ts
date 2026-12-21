@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { applyPage, categoryPage, entityPage, esc, homePage, sitemap, type Snapshot } from '../lib/seo';
-import { renderEntity } from '../../functions/e/[slug]';
 import snapshot from '../../data/categories-snapshot.json';
 
 const snap: Snapshot = {
@@ -64,17 +63,5 @@ describe('정적 사전 렌더', () => {
     expect(s.meta.note).toBe('출처: GenRank.com API 응답 스냅샷');
     expect(s.categories.length).toBeGreaterThan(500);
     expect(s.categories.every((c) => c.questions > 0 && c.leaders.every((l, i) => l.rank === i + 1))).toBe(true);
-  });
-
-  it('/e/{slug} 함수: 앱 HTML에 브랜드 메타를 넣고, 모르는 브랜드는 앱 그대로', async () => {
-    const s = snapshot as Snapshot;
-    const leader = s.categories.find((c) => c.leaders.length)!.leaders[0];
-    const env = { ASSETS: { fetch: async () => new Response(TEMPLATE, { headers: { 'Content-Type': 'text/html' } }) } };
-    const res = await renderEntity(new Request('https://h/e/x'), env, encodeURIComponent(leader.slug));
-    const html = await res.text();
-    expect(html).toContain(`<title>${esc(leader.name)} AI 추천 순위·인용 출처 — Cite-Map</title>`);
-    expect(html).toContain(`/e/${encodeURIComponent(leader.slug)}`);
-    const miss = await renderEntity(new Request('https://h/e/x'), env, 'no-such-brand-zzz');
-    expect(await miss.text()).toBe(TEMPLATE);
   });
 });

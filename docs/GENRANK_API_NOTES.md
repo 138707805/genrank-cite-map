@@ -197,8 +197,9 @@
 허용 파라미터: `language`, `limit`, `offset` (`week`는 400). 화면은 `{ questions: [ { slug, text, intent?, status? } ] }` 형태로 읽고, 실패하면 두 브랜드 overview의 상위 질문으로 대신 보여 줍니다.
 - 이 라우트는 배포 전(현재 운영 프록시에 없음)이라 **실응답 shape는 아직 확인 전**입니다. 위 형태는 API 문서 기준.
 
-### `GET /entities/search?q=…&language=…` (미사용)
-브랜드 검색. 현재 화면은 쓰지 않습니다(브랜드 주소 `/e/{slug}`는 카테고리 목록의 `leaders`에서 id를 찾음).
+### `GET /entities/search?q=…&language=…&limit=…`
+브랜드 검색. 응답 `entities[]`: `id`, `slug`, `name`, `type`, `aliases[]`, `website`, `categories[]`(CategoryRef, 앞쪽이 주 업종 — 순위 없음), `score_summary{inclusion_rate_4w, trials_4w, mentions_4w, questions}`, `match{kind: exact|name…, score}`. 업종이 빈 항목(순위 없는 언급 대상)도 섞여 옵니다.
+쓰는 곳: 첫 화면 "내 브랜드 이름 입력"(`limit=20`, Enter·버튼 때만), 브랜드 주소 `/e/{slug}`에서 스냅샷 상위 3 밖 브랜드 찾기(`q`=slug의 `-`를 띄어쓰기로, `limit=10`, 같은 slug만 인정).
 
 ### GenRank.com 공개 페이지 주소 (링크용)
 - 카테고리 `https://www.genrank.com/ko-kr/c/{key}` · 브랜드 `https://www.genrank.com/ko-kr/e/{encodeURIComponent(slug)}` · 질문 `https://www.genrank.com/ko-kr/q/{slug}`
