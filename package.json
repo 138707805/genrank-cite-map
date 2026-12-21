@@ -3,13 +3,14 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Cite-Map — AI 출처 역산기 (GenRank.com API v2)",
+  "description": "Cite-Map — AI 추천 격차를 이번 주 할 일로 (GenRank.com API v2)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite-node scripts/prerender.ts",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "snapshot": "vite-node scripts/snapshot.ts"
   },
   "dependencies": {
     "react": "^18.3.1",
