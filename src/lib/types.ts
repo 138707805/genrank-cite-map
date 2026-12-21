@@ -168,3 +168,90 @@ export interface ApiErrorBody {
   error: string;
   code: string;
 }
+
+// ── /entities/{id}/overview (브랜드 기준, 최근 4주) ─────────────────────
+export type CrawlerAccess = 'open' | 'partial' | 'closed';
+
+export interface EntitySite {
+  host: string;
+  /** 이번 주 이 사이트 페이지를 인용한 답변 수 */
+  cited_answers: number;
+  reading: {
+    read_at?: string;
+    /** HTTP 상태. 읽지 못하면 -1 */
+    status: number;
+    https?: boolean;
+    robots: string;
+    crawlers: Record<string, CrawlerAccess | string>;
+    sitemap: boolean | null;
+    llms_txt: boolean | null;
+  } | null;
+  links: {
+    release?: string;
+    domain?: string;
+    linking_domains: number;
+    rank?: { harmonic: number; pagerank: number; of: number } | null;
+    top: { domain: string; rank: number }[];
+  } | null;
+  cited_pages: { week: string; pages: number; marked: number; list: { url: string; answers: number; links: number; marked: boolean }[] } | null;
+}
+
+export interface OverviewQuestionModel {
+  model_id: string;
+  trials: number;
+  mentions: number;
+  mean_rank: number | null;
+}
+
+export interface OverviewQuestion {
+  slug: string;
+  text: string;
+  status?: string;
+  from_week?: string;
+  to_week?: string;
+  inclusion_rate_4w: number | null;
+  mean_rank: number | null;
+  models: OverviewQuestionModel[];
+}
+
+export interface OverviewSource {
+  domain: string;
+  type: CitationType | string;
+  /** 이 브랜드를 언급한 답변 중 이 도메인을 인용한 답변 수(최근 4주) */
+  answers: number;
+  questions: number;
+  surfaces: number;
+}
+
+export interface OverviewResponse {
+  meta: Meta;
+  entity: {
+    id: string;
+    slug: string;
+    name: string;
+    aliases?: string[];
+    website?: string | null;
+    description?: string | null;
+    site?: EntitySite | null;
+  };
+  categories: (CategoryRef & { rank: number; total: number; score: number; mentions_4w?: number; questions?: number })[];
+  questions: OverviewQuestion[];
+  co_mentions: { id: string; slug: string; name: string; answers: number; questions: number; surfaces: number }[];
+  sources: OverviewSource[];
+  /** 일부 항목을 계산하지 못했을 때 그 항목 이름 */
+  partial: string[];
+}
+
+// ── /categories/{key}/questions ─────────────────────────────────────
+export interface CategoryQuestion {
+  slug: string;
+  text: string;
+  intent?: string | null;
+  status?: string | null;
+}
+
+export interface QuestionsResponse {
+  meta: Meta;
+  category?: CategoryRef;
+  questions: CategoryQuestion[];
+}

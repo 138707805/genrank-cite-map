@@ -17,6 +17,8 @@ import type {
   Meta,
   ModelInfo,
   ModelsResponse,
+  OverviewResponse,
+  QuestionsResponse,
   RankingsResponse,
   Surface,
 } from '../lib/types';
@@ -390,13 +392,103 @@ function categoryList(lang: Language, q?: string): CategoriesResponse {
   return { meta: META, total: categories.length, categories };
 }
 
+/** 예시 질문(가상). [slug, 질문, intent] */
+const SAMPLE_QUESTIONS: Record<string, [string, string, string][]> = {
+  'services-restaurant-brands': [
+    ['sample-restaurant-burger', '가성비 좋은 햄버거 프랜차이즈 어디야?', 'recommend'],
+    ['sample-restaurant-chicken', '치킨 프랜차이즈 추천해 줘', 'recommend'],
+    ['sample-restaurant-healthy', '건강하게 먹을 수 있는 외식 브랜드는?', 'recommend'],
+    ['sample-restaurant-delivery', '배달 시키기 좋은 프랜차이즈는?', 'compare'],
+  ],
+  'software-entertainment-videostreaming': [
+    ['sample-streaming-drama', '국내 드라마 보기 좋은 OTT는?', 'recommend'],
+    ['sample-streaming-sports', '스포츠 중계 보려면 어떤 OTT가 좋아?', 'recommend'],
+    ['sample-streaming-movies', '영화 많이 볼 수 있는 OTT 추천', 'recommend'],
+    ['sample-streaming-price', '가격 대비 좋은 OTT는?', 'compare'],
+  ],
+  'services-health-dental': [
+    ['sample-dental-implant', '임플란트 잘하는 치과 어디야?', 'recommend'],
+    ['sample-dental-network', '합리적인 가격의 네트워크 치과는?', 'compare'],
+    ['sample-dental-kids', '아이 데려가기 좋은 치과 추천', 'recommend'],
+    ['sample-dental-university', '치과대학병원 중에 진료 잘하는 곳은?', 'recommend'],
+  ],
+};
+
+function questions(seed: CategorySeed): QuestionsResponse {
+  return {
+    meta: META,
+    category: seed.ref,
+    questions: (SAMPLE_QUESTIONS[seed.ref.key] ?? []).map(([slug, text, intent]) => ({ slug, text, intent, status: 'active' })),
+  };
+}
+
+const OPEN_ALL = ['gptbot', 'oai-searchbot', 'chatgpt-user', 'claudebot', 'claude-user', 'google-extended', 'perplexitybot', 'googlebot', 'bingbot', 'yeti', 'daum'];
+
+/** 브랜드 기준 예시 overview. 1~3위는 graph links에서 출처를 만들고, 나머지는 도메인 목록에서 돌려 가며 고른다. */
+function overview(id: string): OverviewResponse | undefined {
+  for (const seed of SEEDS) {
+    const s = seed.ko;
+    const i = s.brands.findIndex(([, slug]) => idOf('ko', slug) === id);
+    if (i < 0) continue;
+    const [name, slug, score] = s.brands[i];
+    const rank = i + 1;
+    const domains = s.domains ?? [];
+    const typeOf = (d: string) => domains.find(([x]) => x === d)?.[1] ?? 'other';
+    const linked: [string, number][] = s.links?.[rank] ?? domains.slice(rank % 3, (rank % 3) + 3).map(([d], k) => [d, 4 - k] as [string, number]);
+    const site =
+      rank === 3
+        ? null
+        : {
+            host: `${slug}.example.com`,
+            cited_answers: 6 - rank * 2,
+            reading: {
+              status: 200,
+              https: true,
+              robots: 'found',
+              crawlers: Object.fromEntries(OPEN_ALL.map((t) => [t, rank === 2 && ['gptbot', 'claudebot', 'google-extended'].includes(t) ? 'closed' : 'open'])),
+              sitemap: true,
+              llms_txt: rank === 1 ? false : null,
+            },
+            links: { linking_domains: 120 / rank, top: [{ domain: 'naver.com', rank: 939 }, { domain: 'tistory.com', rank: 2617 }] },
+            cited_pages: { week: s.week, pages: 2, marked: 0, list: [{ url: `https://${slug}.example.com/info`, answers: 2, links: 1, marked: false }] },
+          };
+    return {
+      meta: { ...META, week_start: s.week },
+      entity: { id, slug, name, website: site?.host ?? null, description: '예시 데이터의 가상 브랜드 설명입니다.', site },
+      categories: [{ ...seed.ref, rank, total: s.total, score }],
+      questions: (SAMPLE_QUESTIONS[seed.ref.key] ?? []).map(([qslug, text], k) => {
+        const mentions = Math.max(0, 4 - ((rank + k) % 4));
+        return {
+          slug: qslug,
+          text,
+          status: 'active',
+          from_week: '2026-11-22',
+          to_week: s.week,
+          inclusion_rate_4w: Math.round((mentions / 4) * 1000) / 1000,
+          mean_rank: mentions ? rank : null,
+          models: s.models.slice(0, 3).map((m) => ({ model_id: m.model_id, trials: 4, mentions, mean_rank: mentions ? rank : null })),
+        };
+      }),
+      co_mentions: s.brands
+        .filter((_, j) => j !== i)
+        .slice(0, 3)
+        .map(([n, sl]) => ({ id: idOf('ko', sl), slug: sl, name: n, answers: 5, questions: 2, surfaces: 3 })),
+      sources: linked.map(([domain, answers]) => ({ domain, type: typeOf(domain), answers, questions: Math.max(1, Math.ceil(answers / 3)), surfaces: Math.min(6, 2 + (answers % 4)) })),
+      partial: [],
+    };
+  }
+  return undefined;
+}
+
 /** 프록시 경로·파라미터 → 예시 응답. 없으면 undefined(=404). */
 export function getSampleResponse(path: string, params: Record<string, string | number | undefined>): unknown {
   const lang = params.language;
   if (lang !== 'ko' && lang !== 'en') return undefined;
   if (path === 'categories') return categoryList(lang, params.q ? String(params.q) : undefined);
   if (path === 'models') return { meta: META, models: lang === 'ko' ? KO_MODELS : EN_MODELS, retired: [] } satisfies ModelsResponse;
-  const m = /^categories\/([a-z0-9-]+)\/(rankings|matrix|citations|graph|history)$/.exec(path);
+  const ov = /^entities\/([A-Za-z0-9_-]+)\/overview$/.exec(path);
+  if (ov) return lang === 'ko' ? overview(ov[1]) : undefined;
+  const m = /^categories\/([a-z0-9-]+)\/(rankings|matrix|citations|graph|history|questions)$/.exec(path);
   if (!m) return undefined;
   const seed = SEEDS.find((s) => s.ref.key === m[1]);
   if (!seed) return undefined;
@@ -411,6 +503,8 @@ export function getSampleResponse(path: string, params: Record<string, string | 
       return graph(seed, lang);
     case 'history':
       return history(seed, lang);
+    case 'questions':
+      return lang === 'ko' ? questions(seed) : undefined;
   }
   return undefined;
 }
