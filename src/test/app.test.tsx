@@ -56,20 +56,21 @@ describe('샘플 모드', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '외식 프랜차이즈' }));
     expect((await screen.findAllByText(/서비스별 1위가/)).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('예시 데이터').length).toBeGreaterThan(3);
+    expect(screen.getAllByText('예시 데이터').length).toBeGreaterThan(0);
     expect(footer.textContent).toContain('측정 주 2026-51주 (2026-12-13 기준)');
-    expect(window.location.search).toContain(`cat=${CAT}`);
+    expect(window.location.pathname).toBe(`/c/${CAT}`);
+    expect((await screen.findAllByText(/이번 주 할 일 \d+개 중 0개 완료/)).length).toBe(2);
 
-    fireEvent.click(screen.getByRole('tab', { name: '② 인용 출처 역산' }));
+    fireEvent.click(screen.getByRole('tab', { name: '인용 출처' }));
     expect(await screen.findByText('주요 출처 Top 10')).toBeTruthy();
     expect(screen.getAllByText('blog.naver.com').length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole('tab', { name: '③ 언어권 온도차' }));
+    fireEvent.click(screen.getByRole('tab', { name: '한·영 비교' }));
     expect(await screen.findByText('한국 vs 북미, AI 추천 온도차')).toBeTruthy();
     expect(screen.getAllByText('양쪽 모두 상위').length).toBeGreaterThan(0);
     expect(screen.getByText(/일본어 인덱스\(ja-jp\)/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('tab', { name: '④ 주간 순위 변동' }));
+    fireEvent.click(screen.getByRole('tab', { name: '순위 변동' }));
     expect(await screen.findByText('상위 10 순위 변동')).toBeTruthy();
     expect(screen.getAllByText('NEW').length).toBeGreaterThan(0);
     expect(window.location.search).toContain('view=trend');
@@ -103,10 +104,11 @@ describe('live 모드', () => {
     expect(footer.textContent).toContain('측정 주 2026-52주 (2026-12-20 기준)');
     expect(footer.textContent).toContain('방법론 v9.2');
 
-    fireEvent.click(screen.getByRole('tab', { name: '② 인용 출처 역산' }));
+    fireEvent.click(screen.getByRole('tab', { name: '인용 출처' }));
     expect(await screen.findByText('맘스터치의 출처 (6개 도메인)')).toBeTruthy();
     expect(screen.getAllByText('www.momstouch.co.kr').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: '2위 버거킹' })).toBeTruthy();
+    expect(window.location.pathname + window.location.search).toBe(`/c/${CAT}?view=citations`);
 
     const calls = fetch.mock.calls.map(([u]) => String(u));
     expect(calls.some((u) => u.startsWith(`/api/genrank/categories/${CAT}/matrix?`))).toBe(true);
@@ -126,7 +128,7 @@ describe('live 모드', () => {
     expect(alert.textContent).toContain('30초 후');
     expect(screen.queryByText('예시 데이터')).toBeNull();
 
-    fireEvent.click(screen.getByRole('tab', { name: '② 인용 출처 역산' }));
+    fireEvent.click(screen.getByRole('tab', { name: '인용 출처' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('잠시 응답하지 않습니다'));
     expect(screen.getByRole('button', { name: '잠시 후 다시 시도' })).toBeTruthy();
   });

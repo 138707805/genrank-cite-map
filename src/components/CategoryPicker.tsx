@@ -11,7 +11,18 @@ export const SUGGESTED = [
 
 const matches = (c: CategoryListItem, q: string) => [c.key, c.name_ko, c.name_en].some((v) => v?.toLowerCase().includes(q));
 
-export function CategoryPicker({ categories, onSelect, selected }: { categories: CategoryListItem[]; onSelect: (key: string) => void; selected: string | null }) {
+export function CategoryPicker({
+  categories,
+  onSelect,
+  selected,
+  compact = false,
+}: {
+  categories: CategoryListItem[];
+  onSelect: (key: string) => void;
+  selected: string | null;
+  /** 업종 화면: 검색창만 작게 */
+  compact?: boolean;
+}) {
   const client = useClient();
   const inputId = useId();
   const [query, setQuery] = useState('');
@@ -51,8 +62,8 @@ export function CategoryPicker({ categories, onSelect, selected }: { categories:
           else if (q.length >= 1) void searchRemote();
         }}
       >
-        <label htmlFor={inputId} className="mb-1 block text-sm font-semibold text-slate-800">
-          업종(카테고리) 검색
+        <label htmlFor={inputId} className="mb-1 block text-sm font-semibold text-ink-800">
+          {compact ? '다른 업종 찾기' : '업종(카테고리) 검색'}
         </label>
         <input
           id={inputId}
@@ -61,30 +72,30 @@ export function CategoryPicker({ categories, onSelect, selected }: { categories:
           onChange={(e) => setQuery(e.target.value)}
           placeholder="예: 치킨, 스트리밍, 치과"
           autoComplete="off"
-          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="min-h-11 w-full border-0 border-b-2 border-ink-900 bg-paper-light px-3 text-base focus:border-accent-700 focus:outline-none"
         />
       </form>
 
       {q && (
         <div aria-live="polite">
           {results.length > 0 ? (
-            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white" aria-label="검색 결과">
+            <ul className="divide-y divide-ink-200 border border-ink-300 bg-paper-light" aria-label="검색 결과">
               {results.slice(0, 8).map((c) => (
                 <li key={c.key}>
-                  <button type="button" onClick={() => pick(c.key)} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-indigo-50 focus:bg-indigo-50">
+                  <button type="button" onClick={() => pick(c.key)} className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-accent-50 focus:bg-accent-50">
                     <span className="min-w-0">
-                      <span className="font-medium">{c.name_ko}</span> <span className="break-all text-xs text-slate-600">{c.key}</span>
+                      <span className="font-medium">{c.name_ko}</span> <span className="break-all text-xs text-ink-600">{c.key}</span>
                     </span>
-                    {c.brands !== undefined && <span className="shrink-0 text-xs text-slate-600">브랜드 {c.brands}개</span>}
+                    {c.brands !== undefined && <span className="shrink-0 text-xs text-ink-600">브랜드 {c.brands}개</span>}
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="rounded-lg border border-dashed border-slate-300 bg-white p-3 text-sm text-slate-700">
+            <div className="border border-dashed border-ink-400 bg-paper-light p-3 text-sm text-ink-700">
               <p>목록에서 "{query.trim()}"와 일치하는 업종을 찾지 못했습니다.</p>
               {remote?.q !== q && (
-                <button type="button" onClick={() => void searchRemote()} className="mt-2 min-h-11 rounded-lg border border-indigo-300 px-3 font-medium text-indigo-800 hover:bg-indigo-50">
+                <button type="button" onClick={() => void searchRemote()} className="mt-2 min-h-11 border border-accent-700 px-3 font-medium text-accent-800 hover:bg-accent-50">
                   GenRank.com 카테고리에서 검색
                 </button>
               )}
@@ -94,8 +105,9 @@ export function CategoryPicker({ categories, onSelect, selected }: { categories:
         </div>
       )}
 
+      {!compact && (
       <div>
-        <p className="mb-2 text-sm font-semibold text-slate-800">추천 업종</p>
+        <p className="mb-2 text-sm font-semibold text-ink-800">바로 보기</p>
         <div className="flex flex-wrap gap-2">
           {SUGGESTED.map((s) => (
             <button
@@ -103,13 +115,14 @@ export function CategoryPicker({ categories, onSelect, selected }: { categories:
               type="button"
               onClick={() => pick(s.key)}
               aria-pressed={selected === s.key}
-              className={`min-h-11 rounded-full border px-4 text-sm font-medium ${selected === s.key ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:border-indigo-400'}`}
+              className={`min-h-11 border px-4 text-sm font-medium ${selected === s.key ? 'border-ink-900 bg-ink-900 text-paper-light' : 'border-ink-400 bg-paper-light text-ink-900 hover:border-ink-900'}`}
             >
               {s.label}
             </button>
           ))}
         </div>
       </div>
+      )}
     </div>
   );
 }
