@@ -77,6 +77,10 @@ export function createLiveClient(fetchImpl: typeof fetch = (...a) => fetch(...a)
 
       if (res.ok) {
         const data = (await res.json()) as T;
+        if (res.headers.get('X-CiteMap-Stale') === '1') {
+          // 서버(에지)가 업스트림 장애·한도로 저장본을 대신 줬다: 화면에 "잠시 전 데이터"로 알리고, 새 값처럼 저장하지 않는다
+          return { data, staleBecause: new ApiError(200, 'SERVER_STALE', 'GenRank.com API 대신 서버에 저장된 응답') };
+        }
         writeCache(key, { savedAt: Date.now(), etag: res.headers.get('ETag') ?? undefined, data });
         return { data };
       }

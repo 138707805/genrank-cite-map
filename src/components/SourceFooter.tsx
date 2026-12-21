@@ -11,7 +11,7 @@ export function SourceFooter({ mode, week, methodology }: { mode: DataMode | nul
             GenRank.com
           </a>
         </span>
-        {mode === 'sample' && <span className="font-semibold text-amber-800">예시 데이터 (API 미연결)</span>}
+        {mode === 'sample' && <span className="font-semibold text-amber-800">예시 데이터 (?sample=1)</span>}
         <span>측정 주 {week ?? '— (업종 선택 시 표시)'}</span>
         {methodology && <span>방법론 v{methodology}</span>}
       </p>

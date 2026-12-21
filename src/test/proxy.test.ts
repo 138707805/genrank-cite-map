@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import { handleProxy, UPSTREAM_BASE } from '../../functions/api/genrank/[[path]]';
+import { freshSeconds, handleProxy, UPSTREAM_BASE } from '../../functions/api/genrank/[[path]]';
 import { handleHealth } from '../../functions/api/health';
 
 const KEY = 'test-key-not-real';
@@ -130,6 +130,68 @@ describe('GenRank 프록시', () => {
     const text = await res.text();
     expect(JSON.parse(text).code).toBe('UPSTREAM_TIMEOUT');
     expect(text).not.toContain(KEY);
+  });
+});
+
+describe('프록시 에지 캐시 — 신선 기간과 STALE', () => {
+  const T0 = 1_800_000_000_000;
+  const H = 3_600_000;
+
+  it('업종 목록은 24시간, 업종 데이터는 6시간 동안 HIT', async () => {
+    const cache = memoryCache();
+    const fetch = upstream(200, { n: 1 });
+    await handleProxy(req('categories?language=ko'), env, { fetch, cache, now: () => T0 });
+    await handleProxy(req('categories/x/rankings?language=ko'), env, { fetch, cache, now: () => T0 });
+    const list = await handleProxy(req('categories?language=ko'), env, { fetch, cache, now: () => T0 + 23 * H });
+    const data = await handleProxy(req('categories/x/rankings?language=ko'), env, { fetch, cache, now: () => T0 + 5 * H });
+    expect([list.headers.get('X-CiteMap-Cache'), data.headers.get('X-CiteMap-Cache')]).toEqual(['HIT', 'HIT']);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(freshSeconds('categories')).toBe(86_400);
+    expect(freshSeconds('categories/x/rankings')).toBe(21_600);
+  });
+
+  it.each([
+    ['429', () => upstream(429, { error: 'Too many', code: 'RATE_LIMITED' }, { 'Retry-After': '30' })],
+    ['503', () => upstream(503, { error: 'down', code: 'UNAVAILABLE' })],
+    ['502 HTML', () => vi.fn(async () => new Response('<html>bad gateway</html>', { status: 502, headers: { 'Content-Type': 'text/html' } }))],
+    ['네트워크 오류', () => vi.fn().mockRejectedValue(new Error('reset'))],
+  ])('만료된 저장본이 있으면 업스트림 %s 때 STALE로 돌려준다', async (_n, failing) => {
+    const cache = memoryCache();
+    await handleProxy(req('categories/x/rankings?language=ko'), env, { fetch: upstream(200, { v: 'old' }, { ETag: '"o"' }), cache, now: () => T0 });
+    const fetch = failing();
+    const res = await handleProxy(req('categories/x/rankings?language=ko'), env, { fetch, cache, now: () => T0 + 7 * H });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ v: 'old' });
+    expect(res.headers.get('X-CiteMap-Stale')).toBe('1');
+    expect(res.headers.get('X-CiteMap-Cache')).toBe('STALE');
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    expect(res.headers.get('X-CiteMap-Stored-At')).toBeNull();
+  });
+
+  it('저장본이 없으면 429는 그대로 전달, 만료 후 성공하면 새 값으로 MISS', async () => {
+    const cache = memoryCache();
+    const r429 = await handleProxy(req('categories/x/matrix?language=ko'), env, { fetch: upstream(429, { code: 'RATE_LIMITED' }), cache, now: () => T0 });
+    expect(r429.status).toBe(429);
+    expect(r429.headers.get('X-CiteMap-Stale')).toBeNull();
+    await handleProxy(req('categories/x/matrix?language=ko'), env, { fetch: upstream(200, { v: 1 }), cache, now: () => T0 });
+    const fresh = await handleProxy(req('categories/x/matrix?language=ko'), env, { fetch: upstream(200, { v: 2 }), cache, now: () => T0 + 7 * H });
+    expect(fresh.headers.get('X-CiteMap-Cache')).toBe('MISS');
+    expect(await fresh.json()).toEqual({ v: 2 });
+  });
+
+  it('만료 후 저장본 ETag로 다시 묻고, 304면 저장본을 HIT로 돌려주며 신선 기간을 다시 시작한다', async () => {
+    const cache = memoryCache();
+    await handleProxy(req('categories/x/graph?language=ko'), env, { fetch: upstream(200, { v: 1 }, { ETag: '"g1"' }), cache, now: () => T0 });
+    const revalidate = upstream(304, null, { ETag: '"g1"' });
+    const res = await handleProxy(req('categories/x/graph?language=ko'), env, { fetch: revalidate, cache, now: () => T0 + 7 * H });
+    expect((revalidate.mock.calls[0][1]!.headers as Record<string, string>)['If-None-Match']).toBe('"g1"');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ v: 1 });
+    const none = upstream(200, {});
+    const again = await handleProxy(req('categories/x/graph?language=ko'), env, { fetch: none, cache, now: () => T0 + 12 * H });
+    expect(again.headers.get('X-CiteMap-Cache')).toBe('HIT');
+    expect(none).not.toHaveBeenCalled();
   });
 });
 

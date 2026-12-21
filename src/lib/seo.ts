@@ -1,6 +1,6 @@
 // 검색·공유용 정적 HTML 조각(빌드 후 사전 렌더와 Pages Function이 같이 쓴다).
 // 숫자는 스냅샷(GenRank.com API 응답) 그대로 쓰고, 측정 주·출처를 옆에 적는다.
-import { grCategoryUrl, grEntityUrl } from './genrank';
+import { grCategoryUrl, grEntityUrl, grQuestionUrl } from './genrank';
 import { fmt } from './palette';
 import { weekLabel } from './week';
 
@@ -40,10 +40,13 @@ export interface PageParts {
   title: string;
   description: string;
   body: string;
+  /** 404 등: 색인 제외, canonical 없음 */
+  noindex?: boolean;
 }
 
-export function headTags(p: Pick<PageParts, 'path' | 'title' | 'description'>): string {
+export function headTags(p: Pick<PageParts, 'path' | 'title' | 'description' | 'noindex'>): string {
   const url = `${SITE}${p.path}`;
+  if (p.noindex) return [`<title>${esc(p.title)}</title>`, `<meta name="description" content="${esc(p.description)}" />`, `<meta name="robots" content="noindex" />`].join('\n    ');
   return [
     `<title>${esc(p.title)}</title>`,
     `<meta name="description" content="${esc(p.description)}" />`,
@@ -158,3 +161,84 @@ export function sitemap(paths: string[], lastmod: string): string {
 }
 
 export const entitySlugs = (s: Snapshot) => [...new Set(s.categories.flatMap((c) => c.leaders.map((l) => l.slug)))];
+
+// ── Pages Function이 API 응답(에지 캐시)으로 만드는 페이지 ─────────────────────
+
+const liveSource = (week: string | null | undefined) =>
+  `<p class="mt-6 border-t border-ink-300 pt-2 text-sm text-ink-700">출처: ${gr('https://www.genrank.com', 'GenRank.com')} API 응답 · 측정 주 ${esc(weekLabel(week ?? null))}. 실시간 값은 분석 화면에서 다시 불러옵니다.</p>`;
+
+export interface QuestionInfo {
+  slug: string;
+  text: string;
+  intent?: string | null;
+}
+
+export const questionTitle = (text: string, categoryName: string) => `${text} — ${categoryName} AI 답변·추천 브랜드 · Cite-Map`;
+
+/** /c/{key}/q/{slug}: 질문 하나의 주소 */
+export function questionPage(cat: { key: string; name_ko: string }, q: QuestionInfo, all: QuestionInfo[], week: string | null | undefined): PageParts {
+  const path = `/c/${cat.key}/q/${encodeURIComponent(q.slug)}`;
+  const description = `GenRank.com이 AI 서비스에 매주 묻는 ${cat.name_ko} 질문 “${q.text}”. AI 답변에 오른 브랜드와 인용 출처, 1·2위 브랜드의 격차와 이번 주 할 일을 Cite-Map에서 봅니다.${
+    week ? ` 측정 주 ${week}.` : ''
+  }`;
+  const others = all.filter((x) => x.slug !== q.slug).slice(0, 12);
+  const body = wrap(
+    [
+      `<p class="text-sm text-ink-600">${app('/', 'Cite-Map')} · ${app(`/c/${cat.key}`, cat.name_ko)} · 질문</p>`,
+      `<h1 class="mt-2 font-serif text-3xl font-bold">${esc(q.text)}</h1>`,
+      `<p class="mt-2">${esc(cat.name_ko)} 업종에서 GenRank.com이 AI 서비스에 반복해 묻는 질문입니다. 답변에 나온 브랜드와 출처를 세어 순위와 인용 출처를 만듭니다.</p>`,
+      `<p class="mt-2 text-sm">${gr(grQuestionUrl(q.slug), 'GenRank.com 질문 페이지')} · ${gr(grCategoryUrl(cat.key), 'GenRank.com 카테고리 페이지')}</p>`,
+      `<p class="mt-6 font-semibold">${app(`/c/${cat.key}?view=gap`, `${cat.name_ko} 격차 진단·이번 주 할 일 열기`)}</p>`,
+      others.length
+        ? `<h2 class="mt-6 border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">${esc(cat.name_ko)}의 다른 질문</h2><ul class="divide-y divide-ink-200">${others
+            .map((x) => `<li class="py-2">${app(`/c/${cat.key}/q/${encodeURIComponent(x.slug)}`, x.text)}</li>`)
+            .join('')}</ul>`
+        : '',
+      liveSource(week),
+    ].join(''),
+  );
+  return { path, title: questionTitle(q.text, cat.name_ko), description, body };
+}
+
+export interface EntityCategoryInfo {
+  key: string;
+  name_ko: string;
+  rank?: number;
+  total?: number;
+}
+
+/** /e/{slug}: 스냅샷 상위 3 밖 브랜드. 검색·overview 응답으로 만든다 */
+export function entityLivePage(e: { slug: string; name: string; description?: string | null }, cats: EntityCategoryInfo[], week: string | null | undefined): PageParts {
+  const ranked = [...cats].sort((a, b) => (a.rank && a.total && b.rank && b.total ? a.rank / a.total - b.rank / b.total : 0)).slice(0, 12);
+  const label = (c: EntityCategoryInfo) => (c.rank ? `${c.name_ko} ${c.rank}위${c.total ? `/${fmt(c.total)}` : ''}` : c.name_ko);
+  const description = `${e.name}: ${ranked.length ? ranked.slice(0, 3).map(label).join(', ') : '아직 순위에 오른 업종 없음'} — GenRank.com${
+    week ? ` 측정 주 ${week}` : ''
+  }. AI가 인용한 출처, 사이트의 AI 크롤러 접근 상태, 경쟁 브랜드와의 출처 격차를 봅니다.`;
+  const body = wrap(
+    [
+      `<p class="text-sm text-ink-600">${app('/', 'Cite-Map')} · 브랜드</p>`,
+      `<h1 class="mt-2 font-serif text-3xl font-bold">${esc(e.name)} AI 추천 순위·인용 출처</h1>`,
+      e.description ? `<p class="mt-2">${esc(e.description)}</p>` : '',
+      `<p class="mt-2 text-sm">${gr(grEntityUrl(e.slug), 'GenRank.com 브랜드 페이지')}</p>`,
+      ranked.length
+        ? `<h2 class="mt-6 border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">순위에 오른 업종</h2><ul class="divide-y divide-ink-200">${ranked
+            .map((c) => `<li class="py-2">${app(`/c/${c.key}?view=gap`, label(c))} · ${gr(grCategoryUrl(c.key), 'GenRank.com')}</li>`)
+            .join('')}</ul>`
+        : '',
+      liveSource(week),
+    ].join(''),
+  );
+  return { path: `/e/${encodeURIComponent(e.slug)}`, title: categoryTitle(e.name), description, body };
+}
+
+export function notFoundPage(what: string): PageParts {
+  return {
+    path: '/404',
+    title: '찾을 수 없는 주소 — Cite-Map',
+    description: `${what}을(를) 찾지 못했습니다.`,
+    noindex: true,
+    body: wrap(
+      `<h1 class="font-serif text-3xl font-bold">${esc(what)}을(를) 찾지 못했습니다</h1><p class="mt-2">주소가 바뀌었거나 GenRank.com 데이터에 없는 항목입니다.</p><p class="mt-4 font-semibold">${app('/', '처음으로 — 내 브랜드·업종 찾기')}</p>`,
+    ),
+  };
+}

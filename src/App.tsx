@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ApiError, createLiveClient, createSampleClient, type Client } from './lib/api';
+import { ApiError, createLiveClient, createSampleClient, type Client, type Params } from './lib/api';
+import { CORE, markWarmed, shouldWarm, warmCategories } from './lib/warm';
 import { clearCache } from './lib/cache';
 import { DataContext, useAsync, useClient, type AsyncState } from './lib/hooks';
 import { detectMode } from './lib/sampleMode';
@@ -8,7 +9,7 @@ import { pickPair, sourceGap, surfaceGaps } from './lib/gap';
 import { buildNotes, loadNoteState, loadPair, savedNotes, saveNoteState, savePair, updateSeenWeek, type ExportContext, type NoteState } from './lib/notes';
 import { grCategoryUrl } from './lib/genrank';
 import { useDocumentMeta } from './lib/meta';
-import { HOME_DESCRIPTION, HOME_TITLE } from './lib/seo';
+import { HOME_DESCRIPTION, HOME_TITLE, questionTitle } from './lib/seo';
 import { categoryRoute, RouteContext, routeHref, useRoute, useRouteApi, type Route, type View } from './lib/route';
 import { weekLabel } from './lib/week';
 import type {
@@ -35,6 +36,7 @@ import { BrandGap, type BrandOption } from './components/BrandGap';
 import { ActionNotes } from './components/ActionNotes';
 import { Questions } from './components/Questions';
 import { EntityPage } from './components/EntityPage';
+import { BrandSearch } from './components/BrandSearch';
 import { AppLink, GrLink } from './components/Links';
 import { Empty, ErrorBoundary, ErrorView, Loading, StaleNotice } from './components/States';
 
@@ -50,15 +52,20 @@ const TABS: { view: View; label: string }[] = [
 
 
 export default function App() {
-  const [client, setClient] = useState<Client | null>(null);
+  const [client, setClient] = useState<Client | 'unavailable' | null>(null);
+  // ?sample=1은 첫 주소에서만 읽는다(useRoute가 주소를 정리하기 전에)
+  const [search] = useState(() => window.location.search);
   const routeApi = useRoute();
-  useEffect(() => {
-    void detectMode().then((m) => setClient(m === 'live' ? createLiveClient() : createSampleClient()));
-  }, []);
+  const connect = () => {
+    setClient(null);
+    void detectMode(fetch, { search }).then((m) => setClient(m === 'unavailable' ? m : m === 'live' ? createLiveClient() : createSampleClient()));
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(connect, []);
 
   return (
     <RouteContext.Provider value={routeApi}>
-      {client ? (
+      {client && client !== 'unavailable' ? (
         <DataContext.Provider value={client}>
           <ErrorBoundary>
             <Main />
@@ -68,7 +75,17 @@ export default function App() {
         <div className="min-h-screen pb-16">
           <Header mode={null} />
           <main className="mx-auto max-w-5xl px-4 py-6">
-            <Loading label="데이터 연결 확인 중" />
+            {client === 'unavailable' ? (
+              <div role="alert" className="border border-accent-300 bg-accent-50 p-4 text-sm text-accent-900">
+                <p className="font-semibold">연결 실패 · GenRank.com 데이터 서버에 연결하지 못했습니다.</p>
+                <p className="mt-1">잠시 후 다시 시도해 주세요. 예시 데이터로 대신 보여 주지 않습니다.</p>
+                <button type="button" onClick={connect} className="mt-3 min-h-11 bg-ink-900 px-4 text-sm font-semibold text-paper-light">
+                  다시 시도
+                </button>
+              </div>
+            ) : (
+              <Loading label="데이터 연결 확인 중" />
+            )}
           </main>
           <SourceFooter mode={null} />
         </div>
@@ -84,12 +101,8 @@ function Resource<T>({ state, empty, children }: { state: AsyncState<T>; empty: 
     if (state.error instanceof ApiError && state.error.status === 404) return <Empty>{empty}</Empty>;
     return <ErrorView error={state.error} onRetry={state.reload} />;
   }
-  return (
-    <>
-      <StaleNotice error={state.staleBecause} />
-      {children(state.data as T)}
-    </>
-  );
+  // 저장본 안내는 업종 머리글에서 한 번만 보여 준다(CategoryView)
+  return <>{children(state.data as T)}</>;
 }
 
 export interface FooterInfo {
@@ -111,6 +124,7 @@ function Main() {
       {client.mode === 'sample' && <ModeBanner />}
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-6">
+        {route.page === 'home' && <BrandSearch />}
         {route.page !== 'entity' && (
           <CategoryPicker
             categories={categories.data?.categories ?? []}
@@ -141,12 +155,12 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
   const { cat, view } = route;
   const [refresh, setRefresh] = useState(0);
 
-  const load = <T,>(sub: string, params: Record<string, string | number>, enabled = true) =>
+  const load = <T,>(sub: string, params: Params, enabled = true) =>
     useAsync<T>(enabled ? (signal) => client.get<T>(`categories/${cat}/${sub}`, { language: 'ko', ...params }, { signal }) : null, [client, cat, refresh, enabled]);
-  const rankings = load<RankingsResponse>('rankings', { limit: 20 });
-  const matrix = load<MatrixResponse>('matrix', { limit: 50 });
-  const citations = load<CitationsResponse>('citations', { limit: 30, urls: 3 });
-  const graph = load<GraphResponse>('graph', { nodes: 30, min_answers: 2, domains: 15 });
+  const rankings = load<RankingsResponse>('rankings', CORE.rankings);
+  const matrix = load<MatrixResponse>('matrix', CORE.matrix);
+  const citations = load<CitationsResponse>('citations', CORE.citations);
+  const graph = load<GraphResponse>('graph', CORE.graph);
   // 필요할 때만 부른다(호출 수 절약)
   const [historyOn, setHistoryOn] = useState(view === 'trend');
   const [questionsOn, setQuestionsOn] = useState(view === 'questions');
@@ -166,15 +180,25 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
   useEffect(() => onFooter({ week, methodology }), [week, methodology, onFooter]);
 
   // 비교 브랜드: 순위 20 + matrix 50
-  const options = useMemo<BrandOption[]>(() => {
+  const listed = useMemo<BrandOption[]>(() => {
     const m = new Map<string, BrandOption>();
     for (const x of r?.rankings ?? []) m.set(x.id, { id: x.id, slug: x.slug, name: x.name, rank: x.rank });
     for (const x of matrix.data?.rows ?? []) if (!m.has(x.id)) m.set(x.id, { id: x.id, slug: x.slug, name: x.name, rank: x.rank });
     return [...m.values()].sort((a, b) => a.rank - b.rank);
   }, [r, matrix.data]);
+  // 홈 "내 브랜드" 검색으로 온 브랜드가 상위 50 밖이면 overview(어차피 격차 진단에 쓰는 같은 요청)로 선택지에 넣는다
+  const outside = route.me && rankings.status !== 'loading' && matrix.status !== 'loading' && !listed.some((o) => o.id === route.me) ? route.me : null;
+  const outsideOv = useAsync<OverviewResponse>(outside ? (signal) => client.get(`entities/${outside}/overview`, { language: 'ko' }, { signal }) : null, [client, outside, refresh]);
+  const options = useMemo<BrandOption[]>(() => {
+    const o = outsideOv.data;
+    if (!outside || !o || o.entity.id !== outside) return listed;
+    const rank = o.categories.find((c) => c.key === cat)?.rank ?? Number.MAX_SAFE_INTEGER;
+    return [...listed, { id: o.entity.id, slug: o.entity.slug, name: o.entity.name, rank }].sort((a, b) => a.rank - b.rank);
+  }, [listed, outside, outsideOv.data, cat]);
   const stored = useMemo(() => loadPair(cat), [cat]);
   const pair = pickPair(
-    options.map((o) => o.id),
+    // 바깥 브랜드를 확인하는 동안은 고르지 않는다(1위로 잠깐 바뀌며 불필요한 요청이 나가지 않게)
+    outside && outsideOv.status === 'loading' ? [] : options.map((o) => o.id),
     route.me ?? stored.me,
     route.vs ?? stored.vs,
   );
@@ -254,9 +278,13 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
     done: noteState?.done ?? [],
   };
 
+  // 질문 주소(/c/{key}/q/{slug})는 그 질문의 제목·설명으로(Pages Function이 첫 HTML에 넣는 것과 같은 문구)
+  const question = route.q ? questions.data?.questions.find((x) => x.slug === route.q) : undefined;
   useDocumentMeta(
-    `${name} AI 추천 순위·인용 출처 — Cite-Map`,
-    `${name}: AI 서비스별 추천 순위, 1·2위 브랜드의 출처 격차, 이번 주 할 일 체크리스트${week ? ` (측정 주 ${week})` : ''}. 출처: GenRank.com`,
+    question ? questionTitle(question.text, name) : `${name} AI 추천 순위·인용 출처 — Cite-Map`,
+    question
+      ? `GenRank.com이 AI 서비스에 매주 묻는 ${name} 질문 “${question.text}”. AI 답변에 오른 브랜드와 인용 출처, 1·2위 브랜드의 격차와 이번 주 할 일을 Cite-Map에서 봅니다.${week ? ` 측정 주 ${weekStart}.` : ''}`
+      : `${name}: AI 서비스별 추천 순위, 1·2위 브랜드의 출처 격차, 이번 주 할 일 체크리스트${week ? ` (측정 주 ${week})` : ''}. 출처: GenRank.com`,
     routeHref(categoryRoute(cat, { view: route.view === 'questions' ? 'questions' : undefined, q: route.q })),
   );
 
@@ -305,6 +333,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
             이 카테고리는 현재 GenRank.com 주간 측정 대상이 아닙니다. 아래 값은 마지막 측정 주인 {weekLabel(r!.week_start)} 기준이며, AI별 세부·인용 출처 데이터는 비어 있거나 오래된 값일 수 있습니다.
           </p>
         )}
+        <StaleNotice error={[rankings, matrix, citations, graph, history].find((x) => x.staleBecause)?.staleBecause} />
         {rankings.status === 'error' && view !== 'compare' && view !== 'trend' && !(rankings.error instanceof ApiError && rankings.error.status === 404) && <ErrorView error={rankings.error} onRetry={rankings.reload} />}
 
         <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -489,6 +518,21 @@ function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFoo
     .filter((c) => (c.questions ?? 0) > 0 && !parents.has(c.key))
     .sort((a, b) => (b.questions ?? 0) - (a.questions ?? 0))
     .slice(0, 12);
+  // 질문 많은 업종 상위 3개를 한가할 때 미리 불러 둔다(src/lib/warm.ts 주석 참고). 다른 화면으로 가면 멈춘다.
+  const client = useClient();
+  const warmKeys = busiest.slice(0, 3).map((c) => c.key).join(',');
+  useEffect(() => {
+    if (!warmKeys || !shouldWarm(client)) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      markWarmed();
+      void warmCategories(client, warmKeys.split(','), ctrl.signal);
+    }, 4000);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [client, warmKeys]);
   return (
     <div className="space-y-10">
       {saved.length > 0 && (
@@ -517,7 +561,7 @@ function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFoo
         </h2>
         <ol className="mt-3 space-y-3 text-ink-800">
           <li>
-            <strong>1. 진단</strong> — 업종을 고르면 내 브랜드(기본: 1위)와 경쟁 브랜드(기본: 2위)를 AI 서비스별 언급 수, 인용 출처, 웹사이트의 AI 크롤러 허용 여부로 나란히
+            <strong>1. 진단</strong> — 위에서 내 브랜드 이름을 찾으면 그 브랜드가 순위에 오른 업종에서, 업종만 고르면 1위 브랜드를 기준으로, 경쟁 브랜드(기본: 1위 또는 2위)와 AI 서비스별 언급 수, 인용 출처, 웹사이트의 AI 크롤러 허용 여부로 나란히
             비교합니다.
           </li>
           <li>

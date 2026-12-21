@@ -63,7 +63,7 @@ export function CategoryPicker({
         }}
       >
         <label htmlFor={inputId} className="mb-1 block text-sm font-semibold text-ink-800">
-          {compact ? '다른 업종 찾기' : '업종(카테고리) 검색'}
+          {compact ? '다른 업종 찾기' : '또는 업종부터 찾기'}
         </label>
         <input
           id={inputId}

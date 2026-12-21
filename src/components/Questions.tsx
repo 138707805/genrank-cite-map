@@ -29,7 +29,7 @@ export function Questions({ cat, selected, pair, state, me, vs, matrix }: Props)
   const list: CategoryQuestion[] | null = state.status === 'success' ? state.data!.questions : state.status === 'error' && fallback.length ? fallback : null;
 
   useEffect(() => {
-    if (selected) document.getElementById(`q-${selected}`)?.scrollIntoView({ block: 'center' });
+    if (selected) document.getElementById(`q-${selected}`)?.scrollIntoView?.({ block: 'center' });
   }, [selected, list?.length]);
 
   if (state.status === 'loading' || state.status === 'idle') return <Loading />;

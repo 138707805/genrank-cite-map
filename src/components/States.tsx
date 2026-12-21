@@ -81,11 +81,13 @@ export function ErrorView({ error, onRetry }: { error: unknown; onRetry?: () => 
   );
 }
 
+/** 최신 응답 대신 저장본을 보여 줄 때(브라우저 저장본이든 서버 에지 저장본이든) 같은 말로 알린다 */
 export function StaleNotice({ error }: { error?: ApiError }) {
   if (!error) return null;
+  const why = error.code === 'SERVER_STALE' ? 'GenRank.com API가 잠시 응답하지 않거나 호출 한도에 걸렸습니다.' : errorMessage(error);
   return (
     <p role="status" className="mb-3 border border-amber-400 bg-amber-50 p-2 text-xs text-amber-900">
-      {errorMessage(error)} 이전에 저장한 GenRank.com 응답을 표시합니다.
+      <strong>잠시 전 데이터</strong> — {why} 최신 응답 대신 이전에 저장한 GenRank.com 응답을 표시합니다. 숫자는 저장 당시 그대로입니다.
     </p>
   );
 }
