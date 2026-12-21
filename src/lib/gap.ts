@@ -74,7 +74,12 @@ export function ownedBy(domain: string, ov: OverviewResponse | null): boolean {
   const hosts = [ov.entity.website, ov.entity.site?.host].filter((h): h is string => !!h).map(bareHost);
   if (hosts.some((h) => d === h || d.endsWith(`.${h}`))) return true;
   const tokens = new Set([ov.entity.name, ...(ov.entity.aliases ?? [])].flatMap((a) => a.toLowerCase().match(/[a-z0-9]{2,}/g) ?? []).filter((t) => !GENERIC.has(t)));
-  return d.split('.').slice(0, -1).flatMap((l) => l.split('-')).some((l) => tokens.has(l));
+  // 같은 낱말, 또는 낱말로 시작하되 2자 이하만 긴 라벨(udc-bg.kr의 udc ← UD). 3자 이상 길면 오탐이 많아 제외
+  return d
+    .split('.')
+    .slice(0, -1)
+    .flatMap((l) => l.split('-'))
+    .some((l) => [...tokens].some((t) => l.startsWith(t) && l.length - t.length <= 2));
 }
 
 export function sourceGap(me: OverviewResponse | null, vs: OverviewResponse | null, citations: CitationsResponse | null): SourceGap {
@@ -130,18 +135,23 @@ export interface CrawlerRow {
 
 export interface SiteReadiness {
   host: string;
-  readOk: boolean;
+  /** 사이트 읽기 결과: ok(2xx·3xx) · failed(그 밖의 숫자, -1 포함) · unknown(값 없음) */
+  read: 'ok' | 'failed' | 'unknown';
   robots: string | null;
   sitemap: boolean | null;
   llmsTxt: boolean | null;
   crawlers: CrawlerRow[];
   closed: CrawlerRow[];
   partial: CrawlerRow[];
+  /** 최근 4주 이 사이트 페이지를 인용한 답변 수 */
   citedAnswers: number;
   linkingDomains: number | null;
   topLinks: string[];
   citedPages: { week: string; pages: number; list: { url: string; answers: number }[] } | null;
 }
+
+// true/false만 믿고, -1 같은 다른 값은 확인 못 함(null)
+const bool = (v: unknown): boolean | null => (typeof v === 'boolean' ? v : null);
 
 const ACCESS_ORDER: Record<string, number> = { closed: 0, partial: 1, open: 2 };
 
@@ -153,10 +163,10 @@ export function siteReadiness(site: EntitySite | null | undefined): SiteReadines
     .sort((a, b) => (ACCESS_ORDER[a.access] ?? 3) - (ACCESS_ORDER[b.access] ?? 3) || Number(b.ai) - Number(a.ai) || a.name.localeCompare(b.name));
   return {
     host: site.host,
-    readOk: !!r && r.status >= 200 && r.status < 400,
+    read: typeof r?.status !== 'number' ? 'unknown' : r.status >= 200 && r.status < 400 ? 'ok' : 'failed',
     robots: r?.robots ?? null,
-    sitemap: r?.sitemap ?? null,
-    llmsTxt: r?.llms_txt ?? null,
+    sitemap: bool(r?.sitemap),
+    llmsTxt: bool(r?.llms_txt),
     crawlers,
     closed: crawlers.filter((c) => c.access === 'closed'),
     partial: crawlers.filter((c) => c.access === 'partial'),

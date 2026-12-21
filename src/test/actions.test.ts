@@ -53,8 +53,17 @@ describe('격차 계산', () => {
     });
     expect(r?.crawlers[0].name).toBe('GPTBot');
     expect(r?.closed.map((c) => c.token)).toEqual(['gptbot']);
-    expect(r?.readOk).toBe(true);
+    expect(r?.read).toBe('ok');
     expect(siteReadiness(null)).toBeNull();
+  });
+
+  it('사이트 판독 값이 boolean·숫자가 아니면(-1, null) "확인 못 함"으로 둔다', () => {
+    const site = (reading: unknown) => ({ host: 'x.com', cited_answers: 0, reading, links: null, cited_pages: null }) as unknown as EntitySite;
+    const r = siteReadiness(site({ status: -1, robots: 'found', crawlers: {}, sitemap: -1, llms_txt: -1 }))!;
+    expect([r.read, r.sitemap, r.llmsTxt]).toEqual(['failed', null, null]);
+    const u = siteReadiness(site({ status: null, robots: 'found', crawlers: {}, sitemap: false, llms_txt: true }))!;
+    expect([u.read, u.sitemap, u.llmsTxt]).toEqual(['unknown', false, true]);
+    expect(siteReadiness(site(null))!.read).toBe('unknown');
   });
 
   it('자체 사이트 판별: 웹사이트·하위 도메인·영문 별칭 낱말, 흔한 낱말은 제외', () => {
@@ -62,13 +71,19 @@ describe('격차 계산', () => {
     expect(ownedBy('udh.co.kr', ud)).toBe(true);
     expect(ownedBy('www.udh.co.kr', ud)).toBe(true);
     expect(ownedBy('guro-ud.co.kr', ud)).toBe(true);
+    // 별칭 토큰으로 시작하는 라벨(2자 이하 더 긴 것)도 자체 사이트: udc-bg.kr(범계유디치과)
+    expect(ownedBy('udc-bg.kr', { entity: { name: '유디치과', aliases: ['UD'] } } as unknown as OverviewResponse)).toBe(true);
+    expect(ownedBy('udc-bg.kr', ud)).toBe(true);
+    // 토큰보다 3자 이상 긴 라벨은 제외(오탐 방지)
+    expect(ownedBy('udemy.com', ud)).toBe(false);
+    expect(ownedBy('udacity.kr', ud)).toBe(false);
     expect(ownedBy('dental.severance.healthcare', ud)).toBe(false);
     expect(ownedBy('blog.naver.com', ud)).toBe(false);
     expect(ownedBy('udh.co.kr', null)).toBe(false);
     const me = ov([]);
-    const vs = { ...ov([['guro-ud.co.kr', 'other', 9], ['hira.or.kr', 'public', 5]]), entity: ud.entity } as OverviewResponse;
+    const vs = { ...ov([['guro-ud.co.kr', 'other', 9], ['udc-bg.kr', 'other', 7], ['hira.or.kr', 'public', 5]]), entity: ud.entity } as OverviewResponse;
     const g = sourceGap(me, vs, null);
-    expect(g.gap.map((r) => r.owner)).toEqual(['vs', undefined]);
+    expect(g.gap.map((r) => r.owner)).toEqual(['vs', 'vs', undefined]);
     expect(buildNotes({ priorities: [], gap: g, citations: null, meName: 'A', vsName: 'B' }).map((i) => i.domain)).toEqual(['hira.or.kr']);
   });
 

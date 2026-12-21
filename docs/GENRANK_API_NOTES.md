@@ -171,11 +171,11 @@
     "id": "…", "slug": "…", "name": "유디치과", "aliases": ["UD치과", …], "description": "…", "type": "…", "website": "udh.co.kr",
     "site": {                                   // 없으면 null (예: 서울대학교치과병원)
       "host": "udh.co.kr",
-      "cited_answers": 7,                       // 이번 주 이 사이트 페이지를 인용한 답변 수
+      "cited_answers": 7,                       // 최근 4주 이 사이트 페이지를 인용한 답변 수(문서: latest four-week window)
       "cited_pages": { "week": "2026-12-20", "pages": 2, "marked": 0, "list": [ { "url", "answers", "links", "marked" } ] },
       "links": { "release", "domain", "linking_domains": 119713, "rank": { "harmonic", "pagerank", "of" }, "top": [ { "domain", "rank" } ], "cited": { … } },  // Common Crawl
       "reading": { "read_at", "status": 200,     // 읽지 못하면 -1
-                   "https": true, "robots": "found", "sitemap": true, "llms_txt": true | false | null,
+                   "https": true, "robots": "found", "sitemap": true, "llms_txt": true | false | null,   // boolean이 아닌 값(-1 등)은 "확인 못 함"으로 표시
                    "crawlers": { "gptbot": "open" | "closed", "claudebot": …, … 19종 } }
     }
   },

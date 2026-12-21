@@ -174,17 +174,18 @@ export type CrawlerAccess = 'open' | 'partial' | 'closed';
 
 export interface EntitySite {
   host: string;
-  /** 이번 주 이 사이트 페이지를 인용한 답변 수 */
+  /** 최근 4주 이 사이트 페이지를 인용한 답변 수(API 문서: latest four-week window) */
   cited_answers: number;
   reading: {
     read_at?: string;
-    /** HTTP 상태. 읽지 못하면 -1 */
-    status: number;
+    /** HTTP 상태. 읽지 못하면 -1. 숫자가 아니면 확인 못 함으로 본다 */
+    status: number | null;
     https?: boolean;
     robots: string;
     crawlers: Record<string, CrawlerAccess | string>;
-    sitemap: boolean | null;
-    llms_txt: boolean | null;
+    /** boolean이 아닌 값(-1 등)은 확인 못 함으로 본다 */
+    sitemap: boolean | number | null;
+    llms_txt: boolean | number | null;
   } | null;
   links: {
     release?: string;
