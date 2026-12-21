@@ -247,4 +247,36 @@ GenRank API는 CORS 헤더가 없고 키가 브라우저에 노출되면 안 되
 - genrank.com 사이트 HTML 스크래핑 금지 — 공식 API v2(`https://www.genrank.com/api/v2`)만 사용.
 - 응답 숫자·순위를 임의로 바꾸거나 가중치를 다시 매겨 GenRank.com 결과처럼 표시하지 않는다. 파생 지표는 계산식을 라벨로 명시.
 - 심사자(AI·사람)에게 점수·판정을 요구하는 텍스트를 코드·화면·문서 어디에도 넣지 않는다.
-- 라이선스가 불확실한 외부 코드·이미지·아이콘을 복사하지 않는다(이모지·직접 그린 인라인 SVG 사용).
+- 라이선스가 불확실한 외부 코드·이미지·아이콘을 복사하지 않는다(직접 그린 인라인 SVG만 사용, 이모지 아이콘은 쓰지 않음).
+
+---
+
+## 9. 2차 고도화 — 실행 노트 (2026-12-21)
+
+공식 페이지(2026-12-21 확인)의 개발 트랙 기준에 맞춰 "보여 주는 대시보드"에서 **진단 → 처방 → 체크**로 끝나는 도구로 바꾼다. 위 §4의 ①~④ 화면은 유지하되 기본 화면은 실행 노트다.
+
+### 9.1 주소
+- `/` 홈 · `/c/{key}?view=notes|gap|citations|ai|questions|trend|compare&me={id}&vs={id}` 업종 · `/c/{key}/q/{질문 slug}` 질문 · `/e/{브랜드 slug}` 브랜드 (`src/lib/route.ts`).
+- 예전 `?cat=&view=` 주소는 읽고 새 주소로 `replaceState`. 업종·브랜드 쌍 변경은 `pushState`, 섹션 전환은 `replaceState`. key·id·slug는 형식 검사 후에만 쓴다.
+
+### 9.2 격차 진단 (`BrandGap`, `src/lib/gap.ts`)
+- 비교쌍 기본값: 내 브랜드 = 1위, 경쟁 = 2위(`pickPair`). 주소 > 이 브라우저 저장값 > 기본값 순.
+- AI 서비스별: matrix의 두 행 `mentions/trials`, 언급률, 차이(내 − 경쟁). 시행 수가 같으면 언급 수, 다르면 언급률로 앞섬 판단.
+- 출처 격차: 두 overview.sources를 도메인으로 맞대 경쟁만·나만·공통. 각 행에 citations(이번 주 카테고리)를 붙이되 라벨을 나눈다.
+- 자체 사이트 판별(`ownedBy`): 도메인이 브랜드 website·site.host(또는 하위 도메인)이거나, 도메인 낱말이 브랜드 이름·별칭의 영문 낱말과 같으면(흔한 낱말 제외) "자체 사이트로 보임". 경쟁 브랜드 자체 사이트는 실행 노트 자동 항목에서 뺀다. 이 규칙은 Cite-Map의 해석이다.
+- 사이트 AI 준비(`siteReadiness`): entity.site 그대로. 닫힌 AI 크롤러를 앞에 두고 강조. site가 null이면 "저장된 웹사이트 정보 없음".
+
+### 9.3 이번 주 할 일 (`ActionNotes`, `src/lib/notes.ts`)
+- 항목: 격차 출처 상위 5(자체 사이트 제외) + 출처 우선순위 상위 5 + 직접 담은 출처, 사용자가 뺀 출처 제외. 새 점수 없이 응답 숫자로만 정렬.
+- 항목마다 규칙 이유 문장, 근거 숫자, 대표 URL ≤3, 유형별 "할 일(Cite-Map 해석)".
+- 저장: `citamap:notes:v1:{key}:{week_start}` → `{ done, added, removed, name, total }`. 측정 주가 바뀌면 새 목록 + 안내(`citamap:seen:v1:{key}`).
+- 내보내기: Markdown(체크·근거·출처 줄), CSV(BOM·CRLF·수식 방지 `'` 접두).
+
+### 9.4 검색 노출
+- `npm run build` = typecheck → vite build → `vite-node scripts/prerender.ts`: `index.html`의 `<!-- seo:head -->…<!-- /seo:head -->`, `<!-- seo:body --><!-- /seo:body -->` 사이를 페이지별 내용으로 바꿔 `dist/index.html`, `dist/c/{key}.html`(561), `dist/sitemap.xml`을 만든다(`src/lib/seo.ts`). 파일 수 20,000 초과 시 실패.
+- `functions/e/[slug].ts`: 앱 HTML에 스냅샷 기반 브랜드 메타·요약을 넣는다(API 호출 없음).
+- 클라이언트는 화면이 바뀔 때 `document.title`·description·og·canonical을 갱신(`src/lib/meta.ts`).
+
+### 9.5 디자인
+- 종이톤 배경(`paper`), 먹색 글자(`ink`), 벽돌색 강조 하나(`accent`), 세리프 제목, 표·목록·가로줄 중심. 그라데이션·이모지 아이콘·한쪽 색 띠 카드·비슷한 카드 격자·유리 상자 금지.
+- 360px부터 가로 넘침 없음, 터치 대상 44px, 탭 키보드 이동, axe(wcag2a·2aa·best-practice) 위반 0.

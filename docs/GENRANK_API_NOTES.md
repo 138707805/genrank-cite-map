@@ -25,7 +25,7 @@
 ## 사용 라우트·응답 형태 (구현에 필요한 필드만)
 
 ### `GET /categories?language=ko|en&q=…&limit=&offset=`
-카테고리 평면 목록(검색어 `q`: key·이름·질문 문구).
+카테고리 평면 목록(검색어 `q`: key·이름·질문 문구). 2026-12-21 실응답: `limit` 없이 부르면 622개 전부(약 334KB), 그중 `questions > 0`은 561개, `meta.week_start`는 null(측정 주는 rankings에서 확인), `methodology_version` 7.2. 정적 사전 렌더용 스냅샷(`data/categories-snapshot.json`)은 이 응답에서 만듭니다.
 
 ```jsonc
 {
@@ -161,8 +161,47 @@
 ### `GET /regions?language=ko` (선택)
 한국 지역 인덱스: `regions[] { id, slug, level, parent_id, name_ko, name_en, leaves: [{ key, published, weeks_measured }] }`. 지역 질문 슬러그는 `{leaf}--{region}`, 질의는 `region_id`로 스코프. 카테고리 rankings/history/graph/matrix는 national 전용(region_id 거부).
 
-### `GET /entities/search?q=…&language=…` / `GET /entities/{id}/overview?language=…` (선택)
-브랜드 검색·개요(카테고리 순위, 상위 질문, 공동언급, 출처, 지역 순위, 4주 추세). 브랜드 상세 드릴다운을 넣을 때 사용.
+### `GET /entities/{id}/overview?language=ko` — 격차 진단·실행 노트에서 사용 (2026-12-21 실응답 확인)
+`id`는 UUID(rankings·matrix·categories.leaders의 `id`). 브랜드 하나의 개요.
+
+```jsonc
+{
+  "meta": { "week_start": "2026-12-20", "methodology_version": "7.2", … },
+  "entity": {
+    "id": "…", "slug": "…", "name": "유디치과", "aliases": ["UD치과", …], "description": "…", "type": "…", "website": "udh.co.kr",
+    "site": {                                   // 없으면 null (예: 서울대학교치과병원)
+      "host": "udh.co.kr",
+      "cited_answers": 7,                       // 이번 주 이 사이트 페이지를 인용한 답변 수
+      "cited_pages": { "week": "2026-12-20", "pages": 2, "marked": 0, "list": [ { "url", "answers", "links", "marked" } ] },
+      "links": { "release", "domain", "linking_domains": 119713, "rank": { "harmonic", "pagerank", "of" }, "top": [ { "domain", "rank" } ], "cited": { … } },  // Common Crawl
+      "reading": { "read_at", "status": 200,     // 읽지 못하면 -1
+                   "https": true, "robots": "found", "sitemap": true, "llms_txt": true | false | null,
+                   "crawlers": { "gptbot": "open" | "closed", "claudebot": …, … 19종 } }
+    }
+  },
+  "categories": [ { "key", "name_ko", …, "rank", "total", "score", "mentions_4w", "questions" } ],
+  "questions": [ { "slug", "text", "status", "from_week", "to_week", "inclusion_rate_4w", "mean_rank",
+                   "models": [ { "model_id", "trials", "mentions", "mean_rank", "cited" } ] } ],   // 상위 10
+  "co_mentions": [ … ],                          // 상위 10
+  "sources": [ { "domain", "type", "answers", "questions", "surfaces" } ],                 // 최근 4주, 상위 10
+  "trend": [ … ], "runs": [ … ], "regions": [ … ],
+  "partial": []                                   // 계산하지 못한 항목 이름
+}
+```
+
+- `sources[].answers`는 "이 브랜드를 언급한 답변 중 이 도메인을 인용한 답변 수(최근 4주)". 브랜드끼리 비교할 때는 같은 4주 창이지만, 브랜드별 상위 10개만 오므로 "목록에 없음 = 인용 0"은 아닐 수 있음 → 화면에 "브랜드별 상위 출처만 제공됨"을 적음.
+- 카테고리 `citations`(이번 주)와 기간·기준이 다르므로 "브랜드 기준 최근 4주" / "카테고리 기준 이번 주" 라벨을 나눠 표시.
+- `crawlers` 값은 robots.txt 규칙 판독 결과이며 실제 수집 여부가 아님.
+
+### `GET /categories/{key}/questions?language=ko` — 질문 탭 (이번에 프록시 허용 목록에 추가)
+허용 파라미터: `language`, `limit`, `offset` (`week`는 400). 화면은 `{ questions: [ { slug, text, intent?, status? } ] }` 형태로 읽고, 실패하면 두 브랜드 overview의 상위 질문으로 대신 보여 줍니다.
+- 이 라우트는 배포 전(현재 운영 프록시에 없음)이라 **실응답 shape는 아직 확인 전**입니다. 위 형태는 API 문서 기준.
+
+### `GET /entities/search?q=…&language=…` (미사용)
+브랜드 검색. 현재 화면은 쓰지 않습니다(브랜드 주소 `/e/{slug}`는 카테고리 목록의 `leaders`에서 id를 찾음).
+
+### GenRank.com 공개 페이지 주소 (링크용)
+- 카테고리 `https://www.genrank.com/ko-kr/c/{key}` · 브랜드 `https://www.genrank.com/ko-kr/e/{encodeURIComponent(slug)}` · 질문 `https://www.genrank.com/ko-kr/q/{slug}`
 
 ### `GET /questions/{slug}/results?language=…&week=&region_id=` (선택 · 한도 주의)
 질문별 모델 응답 원문·엔티티·인용. **질문 1개당 하루 한도 1회 소모** → 꼭 필요할 때만, 캐시와 함께.
