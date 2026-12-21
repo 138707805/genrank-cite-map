@@ -17,14 +17,24 @@ https://genrank-cite-map.pages.dev
 
 저장소: <https://github.com/138707805/genrank-cite-map> (public)
 
-제출 형식(최종 `main` 커밋으로 교체):
+제출 커밋 주소(치명적 5건 수정 PR #5 머지 커밋):
 
 ```
-https://github.com/138707805/genrank-cite-map/commit/<최종 main 커밋 SHA>
+https://github.com/138707805/genrank-cite-map/commit/2d8686974b420a1d28436a3eb89b93fc5bde80af
 ```
 
-- 최종 SHA 확인: 저장소 첫 화면의 최신 커밋, 또는 `git rev-parse origin/main`.
-- 이 PR이 병합되면 그 병합 커밋이 최신 `main` 커밋이 됩니다. 제출 후에 커밋을 더 올리면 제출한 주소와 달라지므로, 마지막 병합 뒤에 주소를 적습니다.
+- 최신 `main` SHA 확인: 저장소 첫 화면의 최신 커밋, 또는 `git rev-parse origin/main`.
+- 위 커밋은 `fix: 자체 점검 치명 5건` PR #5의 머지 커밋입니다. 그 뒤 `docs/` 커밋은 데모 영상·스크린샷·README·문서만 추가하며, `main`의 최신 커밋 주소를 쓰려면 저장소 첫 화면의 SHA를 붙여 넣어도 됩니다.
+
+## ②-1 데모 영상 공개 URL
+
+```
+https://github.com/138707805/genrank-cite-map/blob/main/docs/cite-map-demo.mp4
+https://github.com/138707805/genrank-cite-map/releases/download/v1.0.0/cite-map-demo.mp4
+```
+
+- 약 92초, 1920×1080, H.264/AAC, 한국어 나레이션·자막 포함. `downloads/cite-map-demo.mp4`와 같은 파일.
+- 라이브(`https://genrank-cite-map.pages.dev`) 화면을 실제 GenRank.com API v2 데이터로 녹화: 내 브랜드 검색 → 격차 진단 → 이번 주 할 일 → 체크.
 
 ## ③ 작품 이름과 설명
 
@@ -62,7 +72,8 @@ AI 코딩 도구: Claude Code로 코드 대부분을 작성했고, 저장소 소
 
 - [ ] 배포 주소가 시크릿 창에서 열림, 「예시 데이터」 배너 없음
 - [ ] 하단에 `출처: GenRank.com` + 측정 주 + 방법론 표시
-- [ ] 커밋 주소가 최신 `main` 커밋을 가리키고 로그인 없이 열림
+- [x] 커밋 주소가 실제 `main` 커밋을 가리키고 로그인 없이 열림 (`2d8686974b420a1d28436a3eb89b93fc5bde80af`)
+- [x] 공개 데모 영상 URL이 로그인 없이 열림 (`docs/cite-map-demo.mp4` 및 Release `v1.0.0` 첨부)
 - [ ] 저장소·README·코드에 API 키 없음
 - [ ] README에 AI 코딩 도구 사용 범위 명시
 - [ ] 질문 탭이 실제 `/categories/{key}/questions` 응답으로 열림(이 라우트는 이번 배포에서 처음 켜짐)

@@ -1,5 +1,4 @@
 <!-- 소개글 초안(블로그·커뮤니티용). 저장소 소유자가 검토·수정 후 직접 게시합니다. 이 파일 자체는 외부에 게시하지 않았습니다. -->
-<!-- TODO(저장소 소유자): 데모 영상 URL, 스크린샷, 게시 채널에 맞는 제목 길이를 채워 주세요. -->
 
 # AI가 경쟁사만 추천하는 이유, "출처"에 있었습니다 — GenRank.com API로 만든 Cite-Map
 
@@ -9,7 +8,7 @@ AI 답변은 웹 문서를 읽고 인용합니다. 그렇다면 **AI가 경쟁 �
 
 - 써 보기: https://genrank-cite-map.pages.dev
 - 소스 코드(MIT): https://github.com/138707805/genrank-cite-map
-- 데모 영상: TODO — 영상 URL
+- 데모 영상(약 92초): https://github.com/138707805/genrank-cite-map/blob/main/docs/cite-map-demo.mp4
 
 ## 어떻게 쓰나요
 

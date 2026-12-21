@@ -14,15 +14,16 @@
 
 ### 데모 영상
 
-<!-- TODO(저장소 소유자): 공개 데모 영상 URL이 나오면 아래 줄의 TODO를 링크로 바꿔 주세요. -->
-- **데모 영상: TODO — 공개 URL 준비 중** (내 브랜드 검색 → 격차 진단 → 이번 주 할 일 → 체크, 약 90초)
+**▶ [Cite-Map 데모 영상 보기 (약 92초, 1080p MP4)](docs/cite-map-demo.mp4)** — 내 브랜드 검색 → 격차 진단 → 이번 주 할 일 → 체크. 라이브 화면을 실제 GenRank.com API v2 데이터로 녹화했고, 한국어 나레이션과 자막이 들어 있습니다.
+
+- 파일 직접 링크: <https://github.com/138707805/genrank-cite-map/blob/main/docs/cite-map-demo.mp4>
+- 같은 영상의 GitHub Release 첨부: <https://github.com/138707805/genrank-cite-map/releases/download/v1.0.0/cite-map-demo.mp4>
 
 ### 스크린샷
 
-<!-- TODO(저장소 소유자): docs/screenshots/ 에 이미지를 넣고 아래 자리 표시를 이미지 링크로 바꿔 주세요. -->
-| 내 브랜드 검색 → 격차 진단 | 이번 주 할 일 체크리스트 |
-| --- | --- |
-| (스크린샷 자리: `docs/screenshots/brand-search.png`) | (스크린샷 자리: `docs/screenshots/action-notes.png`) |
+| 내 브랜드 검색 | 격차 진단 — 출처 격차 | 이번 주 할 일 체크리스트 |
+| --- | --- | --- |
+| ![내 브랜드 이름 입력과 검색 결과 — 동명 브랜드를 업종으로 구분](docs/screenshots/brand-search.png) | ![경쟁 브랜드만 인용된 출처와 브랜드별 근거 숫자](docs/screenshots/gap.png) | ![체크박스·진행률·Markdown/CSV 내보내기](docs/screenshots/action-notes.png) |
 
 **써 보셨다면 GitHub Star를 눌러 주세요.** 다른 업종·브랜드에서 써 본 결과나 고칠 점은 Issue로 알려 주시면 반영합니다.
 
