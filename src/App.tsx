@@ -406,7 +406,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
               {(c) => (graph.status === 'loading' ? <Loading /> : <CitationMap category={cat} citations={c} graph={graph.data} rankings={rankings.data} matrix={matrix.data} />)}
             </Resource>
           )}
-          {view === 'questions' && <Questions cat={cat} selected={route.q} state={questions} me={meOv.data} vs={vsOv.data} matrix={matrix.data} />}
+          {view === 'questions' && <Questions cat={cat} selected={route.q} pair={{ me: route.me, vs: route.vs }} state={questions} me={meOv.data} vs={vsOv.data} matrix={matrix.data} />}
           {view === 'compare' && (
             <Resource state={rankings} empty="이 카테고리는 한국어 인덱스 순위 데이터가 없어 비교할 수 없습니다.">
               {(ko) => <LanguageCompare ko={ko} />}

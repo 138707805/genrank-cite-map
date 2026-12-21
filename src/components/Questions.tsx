@@ -11,6 +11,8 @@ import { Card, Empty, ErrorView, Loading, StaleNotice } from './States';
 interface Props {
   cat: string;
   selected: string | null;
+  /** 질문을 눌러도 비교 브랜드 선택(me·vs)을 주소에 유지 */
+  pair?: { me: string | null; vs: string | null };
   state: AsyncState<QuestionsResponse>;
   me?: OverviewResponse;
   vs?: OverviewResponse;
@@ -20,7 +22,7 @@ interface Props {
 const rate = (q?: OverviewQuestion) => (q?.inclusion_rate_4w == null ? null : Math.round(q.inclusion_rate_4w * 1000) / 10);
 
 /** AI가 이 업종에 묻는 질문. 질문마다 GenRank.com 질문 페이지와 이 앱의 질문 주소를 준다. */
-export function Questions({ cat, selected, state, me, vs, matrix }: Props) {
+export function Questions({ cat, selected, pair, state, me, vs, matrix }: Props) {
   const { mode } = useClient();
   // 질문 목록 API가 없거나 실패하면 두 브랜드 overview의 질문(상위 10)으로 대신한다
   const fallback: CategoryQuestion[] = [...new Map([...(me?.questions ?? []), ...(vs?.questions ?? [])].map((q) => [q.slug, { slug: q.slug, text: q.text }])).values()];
@@ -50,7 +52,7 @@ export function Questions({ cat, selected, state, me, vs, matrix }: Props) {
             <li key={q.slug} id={`q-${q.slug}`} className={`py-3 ${on ? 'bg-paper-dark px-3' : ''}`}>
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <span className="font-serif text-sm font-bold text-ink-500">{i + 1}</span>
-                <AppLink to={categoryRoute(cat, { view: 'questions', q: q.slug })} className={`min-w-0 flex-1 text-base font-semibold underline decoration-ink-300 hover:text-accent-800 ${on ? 'text-accent-800' : ''}`}>
+                <AppLink to={categoryRoute(cat, { view: 'questions', q: q.slug, me: pair?.me, vs: pair?.vs })} className={`min-w-0 flex-1 text-base font-semibold underline decoration-ink-300 hover:text-accent-800 ${on ? 'text-accent-800' : ''}`}>
                   {q.text}
                 </AppLink>
                 {mode === 'live' && (

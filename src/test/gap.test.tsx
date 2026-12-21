@@ -49,4 +49,22 @@ describe('격차 진단(예시 데이터)', () => {
     fireEvent.change(me, { target: { value: third.value } });
     expect((await screen.findAllByText(/웹사이트 정보가 저장돼 있지 않습니다/)).length).toBeGreaterThan(0);
   });
+
+  it('질문을 눌러도 주소의 me·vs가 유지된다', async () => {
+    window.history.replaceState(null, '', '/c/services-restaurant-brands?view=gap');
+    render(<App />);
+    const me = (await screen.findByLabelText('내 브랜드')) as HTMLSelectElement;
+    fireEvent.click(screen.getByRole('button', { name: '서로 바꾸기' }));
+    const pair = new URLSearchParams(window.location.search);
+    expect(pair.get('me')).toBeTruthy();
+    expect(me).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '질문' }));
+    const links = await screen.findAllByRole('link', { name: /\?|요|은/ });
+    const q = links.find((a) => a.getAttribute('href')?.includes('/q/'))!;
+    expect(q.getAttribute('href')).toContain(`me=${pair.get('me')}`);
+    fireEvent.click(q);
+    expect(window.location.pathname).toMatch(/^\/c\/services-restaurant-brands\/q\//);
+    expect(new URLSearchParams(window.location.search).get('me')).toBe(pair.get('me'));
+    expect(new URLSearchParams(window.location.search).get('vs')).toBe(pair.get('vs'));
+  });
 });
