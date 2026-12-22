@@ -17,14 +17,15 @@ https://genrank-cite-map.pages.dev
 
 저장소: <https://github.com/138707805/genrank-cite-map> (public)
 
-제출 커밋 주소(최종 콘텐츠 커밋 — 치명적 5건 수정 코드 + 데모 영상 + 스크린샷 + 문서):
+제출 커밋 주소(3차 고도화 머지 커밋 — 우선 공략 3곳·브리프·robots.txt 패치·4주 추세/쏠림·인쇄용 진단 리포트):
 
 ```
-https://github.com/138707805/genrank-cite-map/commit/949c1b2327efe811ad265bcfd275af924f56b671
+https://github.com/138707805/genrank-cite-map/commit/4d96f80861076d5dd0d1c571e4e54a140ccfc6da
 ```
 
-- 치명적 5건 수정 PR #5 머지 커밋: <https://github.com/138707805/genrank-cite-map/commit/2d8686974b420a1d28436a3eb89b93fc5bde80af>
-- `949c1b2`는 `2d86869` 위에 데모 영상·스크린샷·README·문서를 올린 커밋입니다. 이 문서의 커밋 주소 갱신만 담은 후속 커밋이 하나 더 있을 수 있으며, 제출 양식에는 저장소 첫 화면의 최신 `main` SHA(또는 위 `949c1b2`)를 적어도 됩니다.
+- 3차 고도화 PR #6: <https://github.com/138707805/genrank-cite-map/pull/6> (기능 커밋 `4a9c5773e1371c1f127b03cd1999ab93c07f96f3`)
+- 이전 단계(치명적 5건 수정 PR #5 머지 커밋): <https://github.com/138707805/genrank-cite-map/commit/2d8686974b420a1d28436a3eb89b93fc5bde80af>
+- `4d96f80`은 `6454fe6` 위에 PR #6을 머지한 커밋입니다. 이 문서의 커밋 주소 갱신만 담은 후속 커밋이 하나 더 있을 수 있으며, 제출 양식에는 저장소 첫 화면의 최신 `main` SHA(또는 위 `4d96f80`)를 적어도 됩니다.
 - 최신 `main` SHA 확인: 저장소 첫 화면의 최신 커밋, 또는 `git rev-parse origin/main`.
 
 ## ②-1 데모 영상 공개 URL
@@ -73,9 +74,10 @@ AI 코딩 도구: Claude Code로 코드 대부분을 작성했고, 저장소 소
 
 - [ ] 배포 주소가 시크릿 창에서 열림, 「예시 데이터」 배너 없음
 - [ ] 하단에 `출처: GenRank.com` + 측정 주 + 방법론 표시
-- [x] 커밋 주소가 실제 `main` 커밋을 가리키고 로그인 없이 열림 (`2d8686974b420a1d28436a3eb89b93fc5bde80af`)
+- [x] 커밋 주소가 실제 `main` 커밋을 가리키고 로그인 없이 열림 (`4d96f80861076d5dd0d1c571e4e54a140ccfc6da`)
 - [x] 공개 데모 영상 URL이 로그인 없이 열림 (`docs/cite-map-demo.mp4` 및 Release `v1.0.0` 첨부)
-- [ ] 3차 고도화(`feat/award-polish`)를 머지·배포했다면 ②의 제출 커밋 주소를 새 `main` 커밋으로 바꾸고, 데모 영상의 격차 진단 장면이 새 화면과 다른 점을 확인
+- [x] 3차 고도화(`feat/award-polish`, PR #6) 머지·배포 완료 — ②의 제출 커밋 주소를 새 `main` 커밋으로 교체
+- [ ] 데모 영상은 치명적 5건 버전 화면 기준이라 새 격차 진단 장면(우선 공략 3곳·1:1 역산표·인쇄 리포트)과 다릅니다. 마감 전 여유가 있으면 재촬영 권장
 - [ ] 저장소·README·코드에 API 키 없음
 - [ ] README에 AI 코딩 도구 사용 범위 명시
 - [ ] 질문 탭이 실제 `/categories/{key}/questions` 응답으로 열림(이 라우트는 이번 배포에서 처음 켜짐)
