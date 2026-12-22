@@ -3,13 +3,16 @@
 import { grCategoryUrl, grEntityUrl, grQuestionUrl } from './genrank';
 import { fmt } from './palette';
 import { weekLabel } from './week';
+import { agreementLabel, splitHeadline, splitReason, type SplitCategory, type SplitsFile } from './splits';
 
 export const SITE = 'https://genrank-cite-map.pages.dev';
 /** 고정 사용자·순간: 매주 월요일 출근 직후 동네 병원·매장 담당자가 10초 만에 확인하는 순간 */
-export const POSITIONING = '매주 월요일 출근 직후, 1인 창업자·동네 병원/매장 담당자가 지난주 AI 추천 변동과 막힌 크롤러·보완할 출처 1곳을 10초 안에 확인하고 캘린더 알림까지 챙기는 도구';
-export const TAGLINE = '한국어 AI 6곳이 어디서 정반대로 추천하는지, 공식 사이트를 열어 두고도 왜 빠지는지 GenRank.com 실제 데이터로 밝혀 이번 주에 할 일 1곳으로 바꿉니다.';
-export const HOME_TITLE = 'Cite-Map — AI 의견 충돌·사각지대 레이더와 다음 주 자동 대조';
-export const HOME_DESCRIPTION = `${POSITIONING}. GenRank.com이 매주 측정한 한국어 AI 6곳의 추천·인용 출처로 의견이 갈리는 곳과 사각지대를 찾아, 이번 주에 보완할 출처 1곳과 다음 주 자동 대조·캘린더 알림까지 줍니다.`;
+export const POSITIONING = '매주 월요일 출근 직후, 1인 창업자·동네 병원/매장 담당자가 AI 6곳의 딴소리와 막힌 크롤러·보완할 출처 1곳을 10초 안에 확인하고 캘린더 알림까지 챙기는 도구';
+export const TAGLINE = '한국어 AI 6곳이 같은 질문에 서로 다른 1위를 꼽는 곳과 그 이유를 GenRank.com 실제 데이터로 그립니다.';
+/** 첫 화면 맨 위 한 줄 소개 */
+export const HOME_LEAD = '한국어 AI 6곳에 같은 질문을 매주 묻고, 1위가 갈리는 업종과 갈린 이유(인용 출처 차이), 이번 주에 고칠 1곳을 10초 안에 보여 줍니다.';
+export const HOME_TITLE = 'Cite-Map — AI 6곳 딴소리 지도 (합의 vs 충돌)';
+export const HOME_DESCRIPTION = `AI 6곳 딴소리 지도 — 같은 질문에 한국어 AI 6곳이 서로 다른 1위를 꼽는 업종과 갈린 이유(인용 출처 차이)를 GenRank.com 실제 데이터로 보여 줍니다. 이번 주에 고칠 출처 1곳, robots.txt AI 크롤러 차단 점검, 다음 주 자동 대조와 매주 월요일 9시 캘린더 알림(.ics)까지.`;
 
 export interface FindingLink {
   label: string;
@@ -138,7 +141,7 @@ export function categoryPage(c: SnapshotCategory, s: Snapshot): PageParts {
   return { path: `/c/${c.key}`, title: categoryTitle(c.name_ko), description, body };
 }
 
-export function homePage(s: Snapshot, findingsFile?: FindingsFile): PageParts {
+export function homePage(s: Snapshot, findingsFile?: FindingsFile, splitsFile?: SplitsFile): PageParts {
   const busiest = [...s.categories].sort((a, b) => b.questions - a.questions || a.name_ko.localeCompare(b.name_ko));
   const f = findingsFile?.findings ?? [];
   const fw = findingsFile?.meta.week_start ?? s.meta.week_start;
@@ -165,10 +168,15 @@ export function homePage(s: Snapshot, findingsFile?: FindingsFile): PageParts {
     : '';
   const body = wrap(
     [
-      `<h1 class="font-serif text-3xl font-bold leading-tight">${esc(TAGLINE)}</h1>`,
+      `<h1 class="font-serif text-3xl font-bold leading-tight">같은 질문, AI 6곳의 1위가 갈리는 곳 — 딴소리 지도</h1>`,
+      `<p class="mt-2 text-base text-ink-800">${esc(HOME_LEAD)}</p>`,
+      splitsFile ? splitMapHtml(splitsFile) : '',
+      `<section aria-labelledby="first-actions" class="mt-8"><h2 id="first-actions" class="font-serif text-xl font-bold">첫 화면 바로 쓰기</h2>` +
+        `<h3 class="mt-3 font-serif text-lg font-bold">① 30초 점검 — 내 사이트, AI 크롤러가 들어올 수 있나</h3>` +
+        `<p class="mt-1 text-sm">브랜드 이름을 넣으면 GenRank.com이 판독한 robots.txt에서 닫힌 AI 크롤러를 찾고, 붙일 Allow 줄(robots.txt Allow 패치)을 바로 만들어 복사하게 합니다. 이미 차단 사례: 공임나라(자동차 정비소 2위)는 robots.txt가 AI 크롤러 7개를 막고 있습니다.</p>` +
+        `<h3 class="mt-3 font-serif text-lg font-bold">② 다음 주 자동 대조 — 이번 주에 고칠 1곳을 북마크하면 다음 주에 자동으로 대조합니다</h3>` +
+        `<p class="mt-1 text-sm">격차 진단에서 우선 공략 3곳을 저장하면 측정 주와 함께 이 브라우저에 북마크되고, 다음 측정 주가 들어오면 실제 GenRank.com 응답으로 반영 여부를 판정합니다. 매주 월요일 오전 9시 캘린더 알림(.ics, 8주 반복)도 받습니다.</p></section>`,
       `<p class="mt-2 text-sm font-semibold text-ink-800">${esc(POSITIONING)}.</p>`,
-      `<p class="mt-2 text-ink-800">업종을 고르면 1위와 2위 브랜드를 AI 서비스별 언급 수·인용 출처·웹사이트 AI 크롤러 허용 여부로 비교하고, 경쟁 브랜드만 인용된 출처(타 브랜드 공식 사이트는 참고로 분리)를 근거 숫자와 함께 이번 주 할 일 1곳으로 만듭니다. 실행한 출처는 측정 주와 함께 저장해 다음 주에 자동 대조하고, 매주 월요일 오전 9시 캘린더 알림(.ics)을 받을 수 있습니다.</p>`,
-      `<p class="mt-2 text-sm text-ink-700">측정 주: ${esc(weekLabel(s.meta.week_start))}${s.meta.methodology_version ? ` · 방법론 v${esc(s.meta.methodology_version)}` : ''} · 출처: ${gr('https://www.genrank.com', 'GenRank.com')} API v2</p>`,
       findingsHtml,
       `<h2 class="mt-8 border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">업종 ${s.categories.length}개 (질문 많은 순)</h2>`,
       `<ul class="columns-1 sm:columns-2">${busiest.map((c) => `<li class="py-1">${app(`/c/${c.key}`, c.name_ko)} <span class="text-xs text-ink-600">질문 ${c.questions}</span> · ${gr(grCategoryUrl(c.key), 'GenRank.com')}</span></li>`).join('')}</ul>`,
@@ -176,6 +184,51 @@ export function homePage(s: Snapshot, findingsFile?: FindingsFile): PageParts {
     ].join(''),
   );
   return { path: '/', title: HOME_TITLE, description: HOME_DESCRIPTION, body };
+}
+
+/** 「AI 6곳 딴소리 지도」 정적 HTML — 첫 카드 + 업종 칩 + 나머지 업종 <details> */
+function splitMapHtml(sf: SplitsFile): string {
+  const list = sf.categories;
+  if (!list.length) return '';
+  const week = weekLabel(sf.meta.week_start);
+  const meth = sf.meta.methodology_version ? ` · 방법론 v${esc(sf.meta.methodology_version)}` : '';
+  const card = (c: SplitCategory, primary: boolean) => {
+    const rows = c.surfaces
+      .map((x, i) => {
+        const tops = x.tops.length
+          ? `${x.tops.map((t) => `${esc(t.name)} <span class="text-xs text-ink-600">${t.mentions}회</span>`).join(' · ')}${x.tops.length > 1 ? ' (공동 1위)' : ''}`
+          : '<span class="text-ink-600">이번 주 1위 없음 — 브랜드 언급·인용 0건</span>';
+        const src = x.sources.length ? `<span class="font-semibold">${esc(x.sources[0].domain)}</span> ${x.sources[0].responses}건` : '인용 출처 없음';
+        return `<li class="py-1">${i + 1}. <strong>${esc(x.name)}</strong> → ${tops} <span class="text-xs text-ink-600">| 인용 출처</span> ${src}</li>`;
+      })
+      .join('');
+    const tag = primary ? 'h2' : 'h3';
+    return (
+      `<${tag} class="mt-2 font-serif text-xl font-bold">${esc(splitHeadline(c))}</${tag}>` +
+      `<p class="mt-1 font-semibold">합의 ${esc(agreementLabel(c))} — 같은 1위를 꼽은 AI ${c.agreement}곳 (데이터 있는 AI ${c.counted}곳 기준) · 서로 다른 1위 ${c.distinct_leaders}곳 · 1위를 가른 인용 출처 ${c.distinct_sources}곳 · 서로 다른 1위 묶음 ${c.distinct_sets}가지</p>` +
+      `<ol class="mt-2 text-sm">${rows}</ol>` +
+      `<p class="mt-2 text-sm"><strong>왜 갈렸나</strong> — ${esc(splitReason(c))}</p>` +
+      `<p class="mt-1 text-xs text-ink-600">측정 주 ${esc(week)}${meth} · matrix ${esc(c.window_from ?? '')}~${esc(c.window_to ?? '')} · 출처: GenRank.com API v2 응답</p>` +
+      `<p class="mt-1 text-sm">${app(c.app_href, '이 업종 AI별 언급 비교')} · ${gr(c.genrank_href, `${c.name_ko} 원본 데이터`)}</p>`
+    );
+  };
+  const first = list[0];
+  const chips = list
+    .map((c, i) => `<a class="${i === 0 ? 'font-semibold' : ''}" href="/?split=${esc(c.key)}">${esc(c.name_ko)} ${esc(agreementLabel(c))}</a>`)
+    .join(' · ');
+  const rest = list
+    .slice(1)
+    .map((c) => `<details class="mt-3 border-t border-ink-300 pt-2"><summary class="cursor-pointer font-semibold">${esc(c.name_ko)} — 합의 ${esc(agreementLabel(c))} (${esc(splitHeadline(c))})</summary>${card(c, false)}</details>`)
+    .join('');
+  return (
+    `<section aria-labelledby="splitmap-title" id="splitmap" class="mt-4 border-2 border-ink-900 bg-paper-light p-4">` +
+    `<p class="text-xs font-semibold text-accent-800">AI 6곳 딴소리 지도 · 측정 주 ${esc(week)}${meth}</p>` +
+    card(first, true) +
+    `<p class="mt-3 text-sm"><strong>다른 충돌 업종 보기</strong> — 업종 칩: ${chips}</p>` +
+    `<p class="mt-1 text-xs text-ink-600">합의율 n/counted = 데이터가 있는 AI 중 같은 1위 묶음(공동 1위 포함)을 꼽은 최대 AI 수. 업종을 누르면 그 업종의 6곳 합의율과 갈린 이유가 열립니다(JavaScript). 아래에는 같은 내용을 업종별로 모두 적어 두었습니다.</p>` +
+    rest +
+    '</section>'
+  );
 }
 
 /** /e/{slug}: 스냅샷의 카테고리 상위 3에 든 브랜드만 정적 내용을 만든다 */

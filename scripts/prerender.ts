@@ -3,13 +3,15 @@
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { applyPage, categoryPage, entitySlugs, homePage, notFoundPage, sitemap, type FindingsFile, type Snapshot } from '../src/lib/seo';
+import type { SplitsFile } from '../src/lib/splits';
 
 const DIST = 'dist';
 const snap = JSON.parse(readFileSync('data/categories-snapshot.json', 'utf8')) as Snapshot;
 const findings = JSON.parse(readFileSync('src/data/findings.json', 'utf8')) as FindingsFile;
+const splits = JSON.parse(readFileSync('src/data/splits.json', 'utf8')) as SplitsFile;
 const template = readFileSync(join(DIST, 'index.html'), 'utf8');
 
-writeFileSync(join(DIST, 'index.html'), applyPage(template, homePage(snap, findings)));
+writeFileSync(join(DIST, 'index.html'), applyPage(template, homePage(snap, findings, splits)));
 // 404.html이 있으면 Pages가 모르는 주소에 홈(200) 대신 이 파일을 404로 준다(SPA 대체 응답 끔)
 writeFileSync(join(DIST, '404.html'), applyPage(template, notFoundPage('이 주소')));
 mkdirSync(join(DIST, 'c'), { recursive: true });

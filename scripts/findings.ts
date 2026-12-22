@@ -13,6 +13,7 @@ import type {
 import { typeMeta } from '../src/lib/palette';
 import { grCategoryUrl, grEntityUrl } from '../src/lib/genrank';
 import { weekLabel } from '../src/lib/week';
+import { agreementLabel, buildSplit, sortSplits, type SplitsFile } from '../src/lib/splits';
 
 const args = process.argv.slice(2);
 const opt = (k: string) => {
@@ -21,6 +22,7 @@ const opt = (k: string) => {
 };
 const BASE = opt('--base') ?? 'https://genrank-cite-map.pages.dev/api/genrank';
 const OUT = opt('--out') ?? 'src/data/findings.json';
+const SPLITS_OUT = opt('--splits-out') ?? 'src/data/splits.json';
 const CACHE_DIR = '.scratch/findings-cache';
 const FRESH = args.includes('--fresh');
 
@@ -322,6 +324,22 @@ async function main() {
   writeFileSync(OUT, `${JSON.stringify(file, null, 2)}\n`);
   console.log(`발견 ${findings.length}건 → ${OUT} (${weekLabel(weekRef)})`);
   for (const f of findings) console.log(`- [${f.kind}] ${f.headline} | ${f.stat}`);
+
+  // 「AI 6곳 딴소리 지도」: 같은 16개 업종의 matrix·citations 응답만으로 6곳 합의율과 갈린 이유(인용 출처)를 계산
+  const splits: SplitsFile = {
+    meta: {
+      week_start: weekRef,
+      methodology_version: methodology,
+      generated_at: new Date().toISOString(),
+      scope_categories: rows.map((r) => r.cat.key),
+      scope_note: `업종 ${rows.length}개의 matrix(6개 AI 서비스별 브랜드 언급)와 citations(AI별 인용 출처) 응답으로 계산`,
+      note: '출처: GenRank.com API v2 응답 스냅샷 (지어낸 수치 없음)',
+    },
+    categories: sortSplits(rows.map((r) => buildSplit({ key: r.cat.key, name_ko: r.cat.name_ko }, r.matrix, r.citations, r.rankings.week_start ?? weekRef))),
+  };
+  writeFileSync(SPLITS_OUT, `${JSON.stringify(splits, null, 2)}\n`);
+  console.log(`딴소리 지도 ${splits.categories.length}개 업종 → ${SPLITS_OUT}`);
+  for (const c of splits.categories) console.log(`- ${c.name_ko}: 합의 ${agreementLabel(c)} · 다른 1위 ${c.distinct_leaders}곳 · 다른 1위 묶음 ${c.distinct_sets} · 1위 인용 출처 ${c.distinct_sources}곳`);
 }
 
 main().catch((e) => {

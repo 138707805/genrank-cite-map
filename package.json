@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "description": "Cite-Map — AI 추천 격차를 이번 주 할 일로 (GenRank.com API v2)",
+  "description": "Cite-Map — AI 6곳 딴소리 지도 (합의 vs 충돌) · GenRank.com API v2",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && vite-node scripts/prerender.ts",

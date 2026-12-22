@@ -1,46 +1,44 @@
-# Cite-Map — AI 의견 충돌·사각지대 레이더 & 다음 주 자동 대조 (GenRank 2027 개발 트랙 0037)
+# Cite-Map — AI 6곳 딴소리 지도 (합의 vs 충돌) · GenRank 2027 개발 트랙 0037
 
 [![라이브](https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EB%B8%8C-genrank--cite--map.pages.dev-9a3412)](https://genrank-cite-map.pages.dev) [![CI](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml/badge.svg)](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-374151)](LICENSE) [![Data: GenRank.com API v2](https://img.shields.io/badge/data-GenRank.com%20API%20v2-374151)](https://www.genrank.com/api/v2/docs.md)
 
-**매주 월요일 출근 직후, 1인 창업자·동네 병원/매장 담당자가 지난주 AI 추천 변동과 막힌 크롤러·보완할 출처 1곳을 10초 안에 확인하고 캘린더 알림(.ics)까지 챙기는 도구입니다.**
+**같은 질문에 한국어 AI 6곳이 서로 다른 1위를 꼽는 업종과 갈린 이유(인용 출처 차이)를 GenRank.com 실제 API 응답으로 보여 주는 「AI 6곳 딴소리 지도」입니다.** 매주 월요일 출근 직후 10초 안에 ① 6곳 합의율(1/6~5/6)과 갈린 이유 ② 내 사이트를 막은 AI 크롤러 점검 + `robots.txt` Allow 패치 복사 ③ 이번 주에 고칠 출처 1곳 저장 → 다음 주 자동 대조·매주 월요일 9시 `.ics` 알림까지 챙깁니다. 흔한 "브랜드 AI 노출 진단 리포트"가 아니라 16개 업종 × 6개 AI의 1위와 인용 출처를 매주 대조하는 지도입니다.
 
-**한국어 AI 6곳이 어디서 정반대로 추천하는지, 공식 사이트를 열어 두고도 왜 빠지는지 GenRank.com 실제 데이터로 밝혀 이번 주에 할 일 1곳으로 바꾸고, 실행한 출처를 다음 주에 자동 대조합니다.** 흔한 "내 브랜드 AI 노출 진단 리포트"가 아니라, 실제 API 응답에서 계산한 **이번 주 발견 TOP 5**(AI 의견 충돌 · 1·2위 격차 · 막힌 AI 크롤러 · 1위만 읽는 출처 · 최대 상승 브랜드)를 첫 HTML에 그대로 싣고, 타 브랜드·기관 공식 사이트는 **타 브랜드 공식(참고)**로 분리합니다.
+**실행 3줄** — Node.js 20+ · `npm ci` · `npm run dev` (또는 라이브 <https://genrank-cite-map.pages.dev>) · `npm run build` = 정적 사전 렌더(홈 1 + 업종 561, sitemap 1,958 URL, dist 569파일) · **테스트 14 files · 132 tests passed** · GitHub Actions CI success
 
-| 데스크톱 1440px — 이번 주 발견 TOP 5 | 모바일 390px |
+**실제 화면 (1440px·390px, Playwright 검증: 콘솔 오류 0 · 페이지 오류 0 · 가로 넘침 0)** — 휴대폰 390px은 1열 스택(딴소리 카드 6행 세로), 데스크톱 1440px은 2열(크롤러 점검·다음 주 자동 대조 나란히). 종이톤(`#f6f1e6`) 바탕·먹색 글자·벽돌색 강조 하나, 명조 제목, 터치 대상 44px 이상.
+
+| 데스크톱 1440px — AI 6곳 딴소리 지도 | 모바일 390px — 같은 화면 |
 | --- | --- |
-| ![데스크톱 1440px 홈: 고정 사용자 문구와 이번 주 발견 TOP 5 실제 응답 카드](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/home-desktop-1440.png) | ![모바일 390px 홈: 반응형 한 줄 소개와 인기 업종 칩](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/home-mobile-390.png) |
-| ![격차 진단 1440px: 타 브랜드 공식(참고) 분리와 다음 주 자동 대조](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/gap-desktop-1440.png) | ![격차 진단 390px: 우선 공략 3곳과 다음 주 자동 대조](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/gap-mobile-390.png) |
+| ![AI 6곳 딴소리 지도: 스낵 및 과자 합의 1/6, 6곳의 1위 브랜드와 인용 출처](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter2-splitmap-desktop-1440.png) | ![모바일 390px 딴소리 지도](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter2-splitmap-mobile-390.png) |
+| ![첫 화면: 내 사이트 AI 크롤러 차단 점검과 다음 주 자동 대조 카드](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter2-actions-desktop-1440.png) | ![격차 진단 모바일 390px](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter2-gap-mobile-390.png) |
 
-- **실행 방법 3줄** — Node.js 20+ · `npm ci` · `npm run dev` (또는 라이브 <https://genrank-cite-map.pages.dev>)
-- **테스트·빌드** — `npm test` **13 files · 124 tests passed** · `npm run build` 통과 (홈 1 + 업종 561개 정적 사전 렌더, sitemap 1,958 URL) · GitHub Actions CI success
-- **이번 주 실제 발견 TOP 3** (측정 주 2026-52주, 2026-12-20 기준 · 방법론 v7.2 · [`src/data/findings.json`](src/data/findings.json), [`scripts/findings.ts`](scripts/findings.ts)가 실제 API 응답으로만 계산)
-  1. **스낵 및 과자 — AI 6곳 중 6곳이 서로 다른 브랜드를 1위로 꼽음**: GPT-6 Luna → 새우깡·Orion Pocachip Original / Naver AI Briefing → 해태 허니버터칩 청양트러플 / Claude Haiku 5.5 → 허니버터칩 … ([GenRank 카테고리](https://www.genrank.com/ko-kr/c/products-food-snacks))
-  2. **공임나라 — 자동차 정비소 2위인데 robots.txt가 AI 크롤러 7개를 막아 둠** (CCBot·GPTBot·Amazonbot·ClaudeBot·Bytespider·Google-Extended 외 1개): 상위 3위 브랜드 48곳 중 사이트 판독 정보가 있는 33곳을 보니 1곳이 닫힘 ([GenRank 브랜드](https://www.genrank.com/ko-kr/e/%EA%B3%B5%EC%9E%84%EB%82%98%EB%9D%BC))
-  3. **치아교정 — 서울바른교정치과 네트워크 20위 → 4위 (16계단 상승)**: 이번 주 상위 20위 안에서 가장 크게 오른 브랜드 ([GenRank 카테고리](https://www.genrank.com/ko-kr/c/services-health-orthodontics))
-- **라이브**: <https://genrank-cite-map.pages.dev> — GenRank.com API v2 실데이터, Cloudflare Pages + Pages Functions(서버 Secret `GENRANK_API_KEY`, 브라우저로 키가 내려가지 않음) · 공식 페이지 [GenRank 2027 공모전](https://www.genrank.com/ko-kr/contest) · 마감 2027-01-11 23:59 KST
+**API 프록시 경로 (전부 GET · 브라우저는 `/api/genrank/*`만 호출하고 API 키는 Cloudflare Pages Secret `GENRANK_API_KEY`에만)**
+| 프록시 경로 | 쓰는 곳 |
+| --- | --- |
+| `/api/health` | 연결 확인 (`{"ok":true,"hasKey":true}`) |
+| `/api/genrank/categories?language=ko` | 업종 목록·스냅샷 |
+| `/api/genrank/models?language=ko` | AI 6곳 이름 |
+| `/api/genrank/entities/search?language=ko&q=…&limit=10` | 홈 내 브랜드 검색·크롤러 차단 점검 |
+| `/api/genrank/entities/{id}/overview?language=ko` | 사이트 AI 크롤러 판독·출처·최근 4주 |
+| `/api/genrank/categories/{key}/rankings?language=ko&limit=20` | 순위·측정 주 |
+| `/api/genrank/categories/{key}/matrix?language=ko&limit=50` | 딴소리 지도(6곳 1위)·AI별 언급 |
+| `/api/genrank/categories/{key}/citations?language=ko&limit=30&urls=3` | 1위를 고른 인용 출처 |
+| `/api/genrank/categories/{key}/graph?language=ko&nodes=30&min_answers=2&domains=15` | 출처 역산 |
+| `/api/genrank/categories/{key}/questions?language=ko` | 질문 목록 |
+| `/api/genrank/categories/{key}/history?language=ko&weeks=8&top=10` | 순위 추세 |
 
-**한 줄 개요** — 내 브랜드 이름을 넣으면, AI 답변이 경쟁 브랜드에만 인용하는 출처를 GenRank.com 데이터로 찾아 "이번 주 할 일" 1곳으로 바꾸고, 저장한 출처를 다음 주 측정이 들어오면 실제 API 응답으로 반영 여부를 자동 판정합니다(매주 월요일 오전 9시 `.ics` 캘린더 알림).
-
-### 데모 영상
-
-**▶ [Cite-Map 데모 영상 보기 (약 92초, 1080p MP4)](docs/cite-map-demo.mp4)** — 내 브랜드 검색 → 격차 진단 → 이번 주 할 일 → 체크. 라이브 화면을 실제 GenRank.com API v2 데이터로 녹화했고, 한국어 나레이션과 자막이 들어 있습니다.
-
-- 파일 직접 링크: <https://github.com/138707805/genrank-cite-map/blob/main/docs/cite-map-demo.mp4>
-- 같은 영상의 GitHub Release 첨부: <https://github.com/138707805/genrank-cite-map/releases/download/v1.0.0/cite-map-demo.mp4>
-
-### 스크린샷
-
-| 내 브랜드 검색 | 격차 진단 — 이번 주 우선 공략 3곳 | 이번 주 할 일 체크리스트 |
-| --- | --- | --- |
-| ![내 브랜드 이름 입력과 검색 결과 — 동명 브랜드를 업종으로 구분](docs/screenshots/brand-search.png) | ![이번 주 우선 공략 3곳과 조건별 근거 숫자, 할 일](docs/screenshots/gap.png) | ![체크박스·진행률·Markdown/CSV 내보내기](docs/screenshots/action-notes.png) |
-
-**써 보셨다면 GitHub Star를 눌러 주세요.** 다른 업종·브랜드에서 써 본 결과나 고칠 점은 Issue로 알려 주시면 반영합니다.
-
-> **In English** — Cite-Map is a disagreement-and-blind-spot radar for Korean AI recommendations, with next-week auto-verification. Every Monday morning right after arriving at work, a solo founder or a local clinic/shop owner sees in 10 seconds where the six Korean AI assistants recommend in opposite directions, which top-ranked site blocks AI crawlers, and which one source to fix this week — then saves it and gets an automatic check next week plus a Monday 9 a.m. `.ics` calendar reminder.
-> Type your brand name, and it finds the sources AI answers cite for your competitor but not for you, with the raw numbers from GenRank.com next to each one.
-> Check items off week by week; everything runs on the official GET API through a server-side proxy, and the API key never reaches the browser.
+**빈 결과·느린 응답·오류 안내** — 빈 결과: "찾지 못했습니다/데이터 없음" 안내 + 인기 업종 대안 링크(`Empty`) · 느린 응답: 로딩 1.5초 초과 시 "응답이 평소보다 늦습니다(1.5초 이상)" 배너(`Loading`) · 429·5xx·타임아웃: 에지/브라우저 저장본을 「잠시 전 데이터」로 표시하고 재시도 버튼, 저장본이 없으면 오류 안내(샘플로 바꾸지 않음) · 400·401·404·쿼터 초과는 문구별 안내
 
 ---
+
+## Iteration 2 (2026-12-23) — AI 6곳 딴소리 지도 (합의 vs 충돌)
+
+- **프레임 전환: 「AI 6곳 딴소리 지도」** — 작품 이름을 `Cite-Map — AI 6곳 딴소리 지도 (합의 vs 충돌)`으로 바꾸고, 첫 화면 맨 위에 설명 한 줄과 함께 **바로 조작하는 인터랙티브 딴소리 카드**(`src/components/SplitMap.tsx`, `src/data/splits.json`)를 배치했습니다. 16개 업종 × 6개 AI의 `matrix`(서비스별 브랜드 언급)와 `citations`(AI별 인용 출처) 응답만으로 **합의율(같은 1위 묶음을 꼽은 최대 AI 수 / 데이터 있는 AI 수, 1/6~5/6)** · **서로 다른 1위 브랜드 수** · **1위를 가른 인용 출처 수**를 계산해 **6곳의 1위 브랜드·언급 수와 1위를 고른 인용 출처**를 한 카드에 보여 줍니다. `다른 충돌 업종 보기 →` 버튼과 **업종 칩 1클릭**으로 카드가 바로 바뀌고, 왜 갈렸는지(AI별 1위 인용 출처가 몇 곳으로 갈렸는지)를 문장으로 적습니다. 지어낸 수치 없음 — `scripts/findings.ts`가 실제 응답으로 `src/data/splits.json`을 만듭니다.
+- **첫 화면 바로 쓰기 2카드** — ① `내 사이트, AI 크롤러가 들어올 수 있나`(`src/components/CrawlerCheck.tsx`): 브랜드 이름을 넣으면 `/entities/search` → `/entities/{id}/overview`의 `entity.site.reading.crawlers`로 닫힌 AI 크롤러를 찾고 **`robots.txt Allow 패치 복사`** 버튼을 바로 띄웁니다(이미 차단 사례: 공임나라, AI 크롤러 7개 닫힘). ② `다음 주 자동 대조`: 이번 주 고칠 1곳을 저장하면 이 브라우저에 북마크되고 다음 측정 주에 반영 여부를 자동 판정 — 첫 화면에 **`매주 월요일 9시 알림 (.ics) 받기`** 버튼(8주 반복, 월요일 09:00 KST)과 북마크 목록을 선명하게 배치했습니다. 저장 없이도 받는 주간 `.ics`를 추가했습니다(`weeklyReminderIcs`).
+- **첫 HTML 정적 렌더** — `homePage`가 딴소리 지도 첫 카드 + 업종 칩 16개 + 나머지 15개 업종 `<details>`(각 6곳 1위·인용 출처·갈린 이유) + 발견 TOP 5 + 업종 561개를 첫 HTML에 그대로 담습니다(GenRank.com 카테고리 링크 587개·브랜드 링크 10개, 측정 주 2026-52주·방법론 v7.2).
+- **README 최상단 35줄 재구성** — 한 줄 요약, 실행 3줄, 테스트·빌드 수치, 실제 화면 스크린샷(1440·390), **API 프록시 경로 11개 표**, 빈 결과·느린 응답(1.5초↑)·오류 안내를 맨 앞에 압축했습니다.
+- **검증** — `npm run typecheck` 통과, `npm test` **14 files · 132 tests passed**(기존 124 + 딴소리 지도·크롤러 점검·주간 `.ics` 8), `npm run build` 통과(홈 1 + 업종 561, sitemap 1,958, dist 569파일), 라이브 Playwright 1440·390 검증(콘솔 오류 0·페이지 오류 0·가로 넘침 0).
 
 ## Iteration 1 (2026-12-23) — AI 의견 충돌·사각지대 레이더 & 다음 주 자동 대조
 
@@ -109,7 +107,7 @@
 
 ## 사용한 GenRank.com API
 
-- Base URL: `https://www.genrank.com/api/v2` (전부 GET) · 인증 `Authorization: Bearer $GENRANK_API_KEY` — **서버(Cloudflare Pages Functions)에서만 사용**
+- Base URL: `https://www.genrank.com/api/v2` (전부 GET) · 인증 `Authorization: Bearer $GENRANK_API_KEY` — **서버(Cloudflare Pages Functions)에서만 사용** · 브라우저는 프록시 `/api/genrank/*`로만 호출(맨 위 표에 전체 경로)
 - 인덱스: `language=ko`(한국어, 주간), `language=en`(북미/영어, 월간) · 측정 주: 일요일 00:00 KST 시작
 - 화면이 부르는 라우트
 
@@ -174,10 +172,10 @@ npx wrangler pages dev dist
 
 | 심사 기준 | 이 작품의 대응 |
 | --- | --- |
-| 독창성 | 순위·브랜드 확인 대시보드가 아니라 **진단 → 처방(이번 주 할 일) → 체크(주 단위 진행률·내보내기)** 로 끝나는 도구. 경쟁 브랜드에만 인용된 출처에서 거꾸로 "이번 주 우선 공략 3곳"을 공개된 규칙으로 고르고, 근거 숫자가 붙은 브리프로 바로 복사. |
-| 데이터의 새 쓰임 | 두 브랜드의 overview.sources를 맞대어 "경쟁 브랜드에만 인용되는 출처"를 찾고, entity.site로 닫힌 AI 크롤러를 찾음 — GenRank.com 응답 없이는 알 수 없는 사실. 근거 숫자는 응답 그대로. |
-| 사용자와 문제 | 첫 화면 한 줄 설명(h1) + 바로 보이는 업종 선택. 설명 없이 체크리스트로 시작. 새 측정 주마다 새 목록 → 다시 올 이유. |
-| 핵심 기능 | 다음 행동(체크할 항목)이 화면 맨 앞, 진행률·저장·Markdown/CSV, 공략 브리프·robots.txt 줄 복사, A4 진단 리포트 인쇄로 화면 밖 실행까지 이어 감. |
+| 독창성 | 「AI 6곳 딴소리 지도」 — 16개 업종 × 6개 AI가 같은 질문에 서로 다른 1위를 꼽는 곳, 합의율(1/6~5/6), AI별 1위 브랜드와 1위를 고른 인용 출처 차이를 한 카드로 추적·시각화. 브랜드 진단 리포트가 아니라 **매주 대조하는 지도**이며, 업종 칩 1클릭으로 다른 충돌 업종이 열림. |
+| 데이터의 새 쓰임 | `matrix`의 서비스별 최다 언급 브랜드와 `citations`의 AI별 인용 출처를 교차해 "왜 갈렸나"를 계산하고, `entity.site.reading.crawlers`로 닫힌 AI 크롤러를 찾아 robots.txt Allow 패치를 만듦 — GenRank.com 응답 없이는 알 수 없는 사실. 근거 숫자는 응답 그대로. |
+| 사용자와 문제 | 첫 화면 맨 위 한 줄 설명 + 바로 조작하는 딴소리 카드(업종 칩·다른 충돌 업종 보기) + 브랜드 이름 입력(크롤러 차단 점검·내 브랜드 검색). 매주 월요일 9시 `.ics` 알림과 다음 주 자동 대조로 다시 찾아올 이유. |
+| 핵심 기능 | 입력·선택(브랜드 이름, 업종 칩, 다른 업종 보기)에 맞춰 결과가 바뀌고, 6곳 1위·인용 출처·닫힌 크롤러·우선 공략 3곳·저장·Markdown/CSV·A4 리포트까지 화면에서 이어서 실행. |
 | 디자인 | 종이톤 배경·먹색 글자·벽돌색 강조 하나, 세리프 제목·표·목록·가로줄 중심. 그라데이션·이모지 아이콘·한쪽 색 띠 카드·비슷한 카드 격자·유리 상자 없음. 360px부터 가로 넘침 없음, 터치 대상 44px, 키보드·aria(axe 검사 통과). |
 | 검색 노출 | 첫 HTML에 내용(홈 + 업종 561개 정적 생성), 페이지별 title·description·og:image, 업종·질문·브랜드별 주소, sitemap·robots. |
 | GenRank.com 연결 | 업종·브랜드·질문 원본 링크, 데이터 옆 측정 주, 새 측정 주 감지 시 노트 새로 만들기. |
@@ -209,18 +207,19 @@ functions/
 src/
   App.tsx                   주소 → 홈/업종/브랜드 화면, 업종 화면 조립(요약·탭·실행 노트 상태)
   server/genrank.ts         Pages Function용: 프록시 처리기로 API 호출, 앱 HTML 응답, 업종 확인 (브라우저 번들에 들어가지 않음)
-  components/               BrandSearch(내 브랜드 검색), ActionNotes(실행 노트), BrandGap(격차 진단 조립·사이트 AI 준비), PriorityTargets(우선 공략 3곳),
+  components/               SplitMap(AI 6곳 딴소리 지도), CrawlerCheck(첫 화면 AI 크롤러 차단 점검), BrandSearch(내 브랜드 검색), ActionNotes(실행 노트), BrandGap(격차 진단 조립·사이트 AI 준비), PriorityTargets(우선 공략 3곳),
                             SourceLedger(1:1 역산표), TrendFocus(추세·쏠림), PrintReport(인쇄 리포트), CopyButton, Questions, EntityPage, Links(GenRank 링크),
                             CategoryPicker, SurfaceSplit, CitationMap, LanguageCompare, RankMovement, Header, SourceFooter, States
-  lib/                      gap.ts(격차·자체 사이트·크롤러), diagnosis.ts(우선 공략·쏠림·추세·robots.txt·브리프), popular.ts(첫 화면 업종), notes.ts(노트·저장·Markdown/CSV), route.ts(주소), seo.ts(정적 HTML),
+  lib/                      splits.ts(딴소리 지도 계산), gap.ts(격차·자체 사이트·크롤러), diagnosis.ts(우선 공략·쏠림·추세·robots.txt·브리프), popular.ts(첫 화면 업종), notes.ts(노트·저장·Markdown/CSV), route.ts(주소), seo.ts(정적 HTML),
                             genrank.ts(원본 링크), meta.ts(title·og 갱신), entitySearch.ts(브랜드 검색), warm.ts(인기 업종 예열),
-                            sampleMode.ts(연결 확인), api.ts, cache.ts, transform.ts, week.ts, types.ts, palette.ts
+                            sampleMode.ts(연결 확인), api.ts, cache.ts, transform.ts, verify.ts(다음 주 대조·.ics), week.ts, types.ts, palette.ts
   data/popular.json         첫 화면 업종 버튼(스냅샷에서 생성)
   data/sample.ts            "예시 데이터" (실제 API 응답과 같은 shape, meta.sample = true)
   test/                     격차·노트·내보내기·주소 / 사전 렌더·/e 함수 / 프록시 / 화면(샘플·live·오류·격차·노트·탭)
 scripts/
-  snapshot.ts               카테고리 스냅샷 만들기    prerender.ts  빌드 후 정적 HTML·sitemap    make-og.py  og.png 생성
+  findings.ts               발견 TOP 5(findings.json) + 딴소리 지도(splits.json) 계산    snapshot.ts  카테고리 스냅샷    prerender.ts  정적 HTML·sitemap    make-og.py  og.png
 data/categories-snapshot.json   GenRank.com API 응답 스냅샷(업종 561개)
+src/data/splits.json      딴소리 지도 16개 업종 데이터(matrix·citations 응답만으로 계산)
 public/                     _headers(보안 헤더), robots.txt, og.png
 docs/                       SPEC.md(설계), GENRANK_API_NOTES.md(API 노트), SUBMISSION.md(제출 초안)
 ```

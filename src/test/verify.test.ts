@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { checkWatch, loadWatch, loadWatches, nextMondayNine, removeWatch, saveWatch, verifySummary, watchIcs, watchId, type WatchEntry } from '../lib/verify';
+import { checkWatch, loadWatch, loadWatches, nextMondayNine, nextMondayNineFrom, removeWatch, saveWatch, verifySummary, watchIcs, watchId, weeklyReminderIcs, type WatchEntry } from '../lib/verify';
 import { otherOrgSite } from '../lib/gap';
 import { homePage } from '../lib/seo';
 import type { OverviewResponse } from '../lib/types';
@@ -55,6 +55,18 @@ describe('다음 주 자동 대조', () => {
     expect(ics).toContain('URL:https://genrank-cite-map.pages.dev/c/services-health-dental?view=gap&me=me&vs=vs');
     expect(ics).toContain('BEGIN:VALARM');
     expect(ics).toContain('goodhosrank.com\\, unni.app');
+  });
+
+  it('저장 없이도 받는 매주 월요일 9시 주간 .ics: 다음 월요일 09:00 KST·8주 반복·홈 주소', () => {
+    const now = new Date('2026-12-23T01:00:00+09:00');
+    expect(nextMondayNineFrom(now).toISOString()).toBe('2026-12-28T00:00:00.000Z');
+    expect(nextMondayNineFrom(new Date('2026-12-28T00:00:00Z')).toISOString()).toBe('2027-01-04T00:00:00.000Z');
+    const ics = weeklyReminderIcs('https://genrank-cite-map.pages.dev', now);
+    expect(ics).toContain('DTSTART;TZID=Asia/Seoul:20261228T090000');
+    expect(ics).toContain('RRULE:FREQ=WEEKLY;COUNT=8');
+    expect(ics).toContain('SUMMARY:Cite-Map 주간 확인 — AI 6곳 딴소리 지도');
+    expect(ics).toContain('URL:https://genrank-cite-map.pages.dev/');
+    expect(ics).toContain('BEGIN:VALARM');
   });
 });
 

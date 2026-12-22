@@ -165,3 +165,64 @@ export function downloadIcs(entry: WatchEntry, origin: string): void {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/** 다가오는 월요일 오전 9시 KST(월요일 00:00 UTC). 이미 지난 날이면 다음 주 */
+export function nextMondayNineFrom(now: Date): Date {
+  const d = new Date(now.getTime());
+  d.setUTCHours(0, 0, 0, 0);
+  while (d.getUTCDay() !== 1 || d.getTime() <= now.getTime()) d.setUTCDate(d.getUTCDate() + 1);
+  return d;
+}
+
+/** 저장한 대조가 없어도 받을 수 있는 「매주 월요일 9시」 주간 확인 .ics (8주 반복) */
+export function weeklyReminderIcs(origin: string, now: Date = new Date()): string {
+  const start = nextMondayNineFrom(now);
+  const end = new Date(start.getTime() + 10 * 60_000);
+  const url = `${origin}/`;
+  const title = 'Cite-Map 주간 확인 — AI 6곳 딴소리 지도';
+  const desc = `매주 월요일 오전 9시, 한국어 AI 6곳이 서로 다른 1위를 꼽는 업종과 이번 주에 고칠 출처 1곳을 확인합니다.\\n${url}`;
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Cite-Map//Weekly SplitMap//KO',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VTIMEZONE',
+    'TZID:Asia/Seoul',
+    'BEGIN:STANDARD',
+    'DTSTART:19700101T000000',
+    'TZOFFSETFROM:+0900',
+    'TZOFFSETTO:+0900',
+    'TZNAME:KST',
+    'END:STANDARD',
+    'END:VTIMEZONE',
+    'BEGIN:VEVENT',
+    'UID:cite-map-weekly@genrank-cite-map.pages.dev',
+    `DTSTAMP:${stamp(now)}`,
+    'DTSTART;TZID=Asia/Seoul:' + `${start.getUTCFullYear()}${pad(start.getUTCMonth() + 1)}${pad(start.getUTCDate())}T090000`,
+    'DTEND;TZID=Asia/Seoul:' + `${end.getUTCFullYear()}${pad(end.getUTCMonth() + 1)}${pad(end.getUTCDate())}T091000`,
+    'RRULE:FREQ=WEEKLY;COUNT=8',
+    `SUMMARY:${icsEsc(title)}`,
+    `DESCRIPTION:${icsEsc(desc)}`,
+    `URL:${url}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT0M',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${icsEsc(title)}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+    '',
+  ].join('\r\n');
+}
+
+export function downloadWeeklyReminder(origin: string): void {
+  const blob = new Blob([weeklyReminderIcs(origin)], { type: 'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'cite-map-weekly-reminder.ics';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

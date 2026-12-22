@@ -1,0 +1,2973 @@
+{
+  "meta": {
+    "week_start": "2026-12-20",
+    "methodology_version": "7.2",
+    "generated_at": "2026-12-22T16:12:00.948Z",
+    "scope_categories": [
+      "services-health-dental",
+      "services-health-implant",
+      "services-health-orthodontics",
+      "services-health-oriental",
+      "services-pets-vets",
+      "services-beauty-hair",
+      "services-beauty-nails",
+      "services-beauty-skincare",
+      "services-beauty-spa",
+      "services-auto-repair",
+      "services-home-cleaning",
+      "services-restaurant-brands",
+      "products-food-coffee",
+      "products-baby-dolls",
+      "products-food-snacks",
+      "software-ecommerce"
+    ],
+    "scope_note": "업종 16개의 matrix(6개 AI 서비스별 브랜드 언급)와 citations(AI별 인용 출처) 응답으로 계산",
+    "note": "출처: GenRank.com API v2 응답 스냅샷 (지어낸 수치 없음)"
+  },
+  "categories": [
+    {
+      "key": "products-food-snacks",
+      "name_ko": "스낵 및 과자",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "새우깡",
+              "mentions": 7
+            },
+            {
+              "name": "Orion Pocachip Original",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "newsis.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "orionworld.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "해태 허니버터칩 청양트러플",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 7,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "허니버터칩",
+              "mentions": 8
+            }
+          ],
+          "top_mentions": 8,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "a-ha.io",
+              "responses": 4,
+              "answers": 8
+            },
+            {
+              "domain": "picjjang.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "포테이토 크리스프",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "a-ha.io",
+              "responses": 4,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "Orion Pocachip Original",
+              "mentions": 3
+            },
+            {
+              "name": "쿠크다스",
+              "mentions": 3
+            },
+            {
+              "name": "오리온 비쵸비 딸기맛",
+              "mentions": 3
+            },
+            {
+              "name": "마가렛트",
+              "mentions": 3
+            }
+          ],
+          "top_mentions": 3,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 5,
+              "answers": 8
+            },
+            {
+              "domain": "instagram.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "오리온 무뚝뚝감자칩",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "product.shopping.naver.com",
+              "responses": 8,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 1,
+      "agree_with": null,
+      "top_brand": {
+        "name": "Orion Pocachip Original",
+        "ai": 2
+      },
+      "distinct_leaders": 9,
+      "distinct_sets": 6,
+      "distinct_sources": 5,
+      "source_domains": [
+        "blog.naver.com",
+        "a-ha.io",
+        "newsis.com",
+        "product.shopping.naver.com",
+        "youtube.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/products-food-snacks",
+      "app_href": "/c/products-food-snacks?view=ai"
+    },
+    {
+      "key": "services-health-oriental",
+      "name_ko": "한의원",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "강동경희대학교한방병원",
+              "mentions": 3
+            }
+          ],
+          "top_mentions": 3,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "nikom.or.kr",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "자생한방병원",
+              "mentions": 5
+            },
+            {
+              "name": "자연과한의원",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 5,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "자생한방병원",
+              "mentions": 4
+            },
+            {
+              "name": "공명한의원",
+              "mentions": 4
+            },
+            {
+              "name": "대자인한의원",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "daezain.com",
+              "responses": 1,
+              "answers": 8
+            },
+            {
+              "domain": "jaseng.co.kr",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "아이누리한의원",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "koreanmedicine.org",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "경희류한의원",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "youtube.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "공명한의원",
+              "mentions": 4
+            },
+            {
+              "name": "라경찬한의원",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "map.naver.com",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "blog.naver.com",
+              "responses": 5,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 1,
+      "agree_with": null,
+      "top_brand": {
+        "name": "공명한의원",
+        "ai": 2
+      },
+      "distinct_leaders": 8,
+      "distinct_sets": 6,
+      "distinct_sources": 5,
+      "source_domains": [
+        "blog.naver.com",
+        "daezain.com",
+        "map.naver.com",
+        "nikom.or.kr",
+        "youtube.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-health-oriental",
+      "app_href": "/c/services-health-oriental?view=ai"
+    },
+    {
+      "key": "services-health-orthodontics",
+      "name_ko": "치아교정",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "아이디치과",
+              "mentions": 8
+            }
+          ],
+          "top_mentions": 8,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "iddental.co.kr",
+              "responses": 2,
+              "answers": 4
+            },
+            {
+              "domain": "seoulbarun.co.kr",
+              "responses": 1,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "워싱턴치과교정과치과의원",
+              "mentions": 5
+            },
+            {
+              "name": "서울더자연치과(명일역)",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 4
+            },
+            {
+              "domain": "central28.com",
+              "responses": 3,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "인비절라인",
+              "mentions": 3
+            },
+            {
+              "name": "더뉴치과의원",
+              "mentions": 3
+            }
+          ],
+          "top_mentions": 3,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "dentstat.com",
+              "responses": 3,
+              "answers": 4
+            },
+            {
+              "domain": "bdbddc.com",
+              "responses": 2,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "인비절라인",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 2,
+              "answers": 4
+            },
+            {
+              "domain": "kimparkortho.com",
+              "responses": 1,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "서울바른교정치과 네트워크",
+              "mentions": 5
+            },
+            {
+              "name": "서울바른치과교정과치과의원 (조근철 원장)",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 2,
+              "answers": 4
+            },
+            {
+              "domain": "gooddaysmile.com",
+              "responses": 2,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "그랑치과교정과치과의원",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 4
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 2,
+              "answers": 4
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 1,
+      "agree_with": null,
+      "top_brand": {
+        "name": "인비절라인",
+        "ai": 2
+      },
+      "distinct_leaders": 8,
+      "distinct_sets": 6,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "dentstat.com",
+        "iddental.co.kr",
+        "youtube.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-health-orthodontics",
+      "app_href": "/c/services-health-orthodontics?view=ai"
+    },
+    {
+      "key": "software-ecommerce",
+      "name_ko": "이커머스 및 쇼핑",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "Cafe24",
+              "mentions": 29
+            }
+          ],
+          "top_mentions": 29,
+          "trials": 136,
+          "sources": [
+            {
+              "domain": "play.google.com",
+              "responses": 7,
+              "answers": 34
+            },
+            {
+              "domain": "cafe24.com",
+              "responses": 6,
+              "answers": 34
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "쿠팡",
+              "mentions": 20
+            }
+          ],
+          "top_mentions": 20,
+          "trials": 136,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 23,
+              "answers": 34
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 19,
+              "answers": 34
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "Shopify",
+              "mentions": 31
+            }
+          ],
+          "top_mentions": 31,
+          "trials": 136,
+          "sources": [
+            {
+              "domain": "apps.apple.com",
+              "responses": 6,
+              "answers": 34
+            },
+            {
+              "domain": "shopify.com",
+              "responses": 4,
+              "answers": 34
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "아임웹",
+              "mentions": 29
+            }
+          ],
+          "top_mentions": 29,
+          "trials": 136,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 9,
+              "answers": 34
+            },
+            {
+              "domain": "shopify.com",
+              "responses": 7,
+              "answers": 34
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "Cafe24",
+              "mentions": 22
+            },
+            {
+              "name": "스마트스토어",
+              "mentions": 22
+            }
+          ],
+          "top_mentions": 22,
+          "trials": 136,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 17,
+              "answers": 34
+            },
+            {
+              "domain": "blog.naver.com",
+              "responses": 14,
+              "answers": 34
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "쿠팡",
+              "mentions": 21
+            },
+            {
+              "name": "아임웹",
+              "mentions": 21
+            }
+          ],
+          "top_mentions": 21,
+          "trials": 136,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 28,
+              "answers": 34
+            },
+            {
+              "domain": "shopify.com",
+              "responses": 3,
+              "answers": 34
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 1,
+      "agree_with": null,
+      "top_brand": {
+        "name": "Cafe24",
+        "ai": 2
+      },
+      "distinct_leaders": 5,
+      "distinct_sets": 6,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "youtube.com",
+        "apps.apple.com",
+        "play.google.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/software-ecommerce",
+      "app_href": "/c/software-ecommerce?view=ai"
+    },
+    {
+      "key": "services-pets-vets",
+      "name_ko": "동물병원",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [],
+          "top_mentions": 0,
+          "trials": 32,
+          "sources": []
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "강남예치과동물병원",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 7,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 7,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "예은동물의료센터",
+              "mentions": 11
+            }
+          ],
+          "top_mentions": 11,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "bemypet.kr",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "dailygaewon.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "VIP동물의료센터",
+              "mentions": 10
+            },
+            {
+              "name": "24시수동물메디컬센터",
+              "mentions": 10
+            }
+          ],
+          "top_mentions": 10,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "24worldpet.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "24yedamamc.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "월드펫동물메디컬센터",
+              "mentions": 13
+            }
+          ],
+          "top_mentions": 13,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "24worldpet.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "웨스턴동물의료센터",
+              "mentions": 3
+            },
+            {
+              "name": "24 시센트럴동물메디컬센터",
+              "mentions": 3
+            }
+          ],
+          "top_mentions": 3,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "map.naver.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "place.naver.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 5,
+      "agreement": 1,
+      "agree_with": null,
+      "top_brand": {
+        "name": "24 시센트럴동물메디컬센터",
+        "ai": 1
+      },
+      "distinct_leaders": 7,
+      "distinct_sets": 5,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "24worldpet.com",
+        "bemypet.kr",
+        "map.naver.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-pets-vets",
+      "app_href": "/c/services-pets-vets?view=ai"
+    },
+    {
+      "key": "services-health-dental",
+      "name_ko": "치과",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "서울대학교치과병원",
+              "mentions": 4
+            },
+            {
+              "name": "유디치과",
+              "mentions": 4
+            },
+            {
+              "name": "경희대학교치과병원",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 20,
+          "sources": [
+            {
+              "domain": "alioplus.go.kr",
+              "responses": 1,
+              "answers": 5
+            },
+            {
+              "domain": "udc-bg.kr",
+              "responses": 1,
+              "answers": 5
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "서울대학교치과병원",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 20,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 5
+            },
+            {
+              "domain": "dentstat.com",
+              "responses": 2,
+              "answers": 5
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "유디치과",
+              "mentions": 4
+            },
+            {
+              "name": "연세대학교 치과대학병원",
+              "mentions": 4
+            },
+            {
+              "name": "루시드 치과의원",
+              "mentions": 4
+            },
+            {
+              "name": "연세힐 치과의원",
+              "mentions": 4
+            },
+            {
+              "name": "룡플란트 치과",
+              "mentions": 4
+            },
+            {
+              "name": "유펜바른치과의원",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 20,
+          "sources": [
+            {
+              "domain": "dentstat.com",
+              "responses": 3,
+              "answers": 5
+            },
+            {
+              "domain": "gangnam.dentist",
+              "responses": 1,
+              "answers": 5
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "서울대학교치과병원",
+              "mentions": 5
+            },
+            {
+              "name": "연세대학교 치과대학병원",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 20,
+          "sources": [
+            {
+              "domain": "cheongdamskinclinic.com",
+              "responses": 1,
+              "answers": 5
+            },
+            {
+              "domain": "dental.koree.kr",
+              "responses": 1,
+              "answers": 5
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "서울대학교치과병원",
+              "mentions": 4
+            },
+            {
+              "name": "연세대학교 치과대학병원",
+              "mentions": 4
+            },
+            {
+              "name": "블랑쉬치과",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 20,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 1,
+              "answers": 5
+            },
+            {
+              "domain": "byesarange.com",
+              "responses": 1,
+              "answers": 5
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "서울대학교치과병원",
+              "mentions": 4
+            },
+            {
+              "name": "연세대학교 치과대학병원",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 20,
+          "sources": [
+            {
+              "domain": "map.naver.com",
+              "responses": 3,
+              "answers": 5
+            },
+            {
+              "domain": "place.naver.com",
+              "responses": 3,
+              "answers": 5
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 2,
+      "agree_with": [
+        "서울대학교치과병원",
+        "연세대학교 치과대학병원"
+      ],
+      "top_brand": {
+        "name": "서울대학교치과병원",
+        "ai": 5
+      },
+      "distinct_leaders": 9,
+      "distinct_sets": 5,
+      "distinct_sources": 5,
+      "source_domains": [
+        "blog.naver.com",
+        "alioplus.go.kr",
+        "cheongdamskinclinic.com",
+        "dentstat.com",
+        "map.naver.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-health-dental",
+      "app_href": "/c/services-health-dental?view=ai"
+    },
+    {
+      "key": "services-beauty-skincare",
+      "name_ko": "에스테틱 및 피부관리샵",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "에스테티아",
+              "mentions": 3
+            }
+          ],
+          "top_mentions": 3,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "dr-soo.com",
+              "responses": 1,
+              "answers": 8
+            },
+            {
+              "domain": "esthetia.co.kr",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "라플러스에스떼",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 8,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 6,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "데이뷰의원 강서발산점",
+              "mentions": 4
+            },
+            {
+              "name": "라마르의원 이수점",
+              "mentions": 4
+            },
+            {
+              "name": "앤봄의원 홍대점",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "allurekorea.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "medicalkoreaguide.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "약손명가",
+              "mentions": 17
+            }
+          ],
+          "top_mentions": 17,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "yaksonhouse.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "signaturemg.co.kr",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "약손명가",
+              "mentions": 10
+            }
+          ],
+          "top_mentions": 10,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "esthetia.co.kr",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "라라샵 (1인 뷰티샵 프랜차이즈)",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "map.naver.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "place.naver.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 2,
+      "agree_with": [
+        "약손명가"
+      ],
+      "top_brand": {
+        "name": "약손명가",
+        "ai": 2
+      },
+      "distinct_leaders": 7,
+      "distinct_sets": 5,
+      "distinct_sources": 5,
+      "source_domains": [
+        "blog.naver.com",
+        "allurekorea.com",
+        "dr-soo.com",
+        "map.naver.com",
+        "yaksonhouse.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-beauty-skincare",
+      "app_href": "/c/services-beauty-skincare?view=ai"
+    },
+    {
+      "key": "products-baby-dolls",
+      "name_ko": "인형 및 피규어",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "포켓몬",
+              "mentions": 8
+            }
+          ],
+          "top_mentions": 8,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "shinsegaemall.ssg.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "ilovecharacter.com",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "Sanrio characters",
+              "mentions": 10
+            }
+          ],
+          "top_mentions": 10,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 8,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 6,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "젤리캣",
+              "mentions": 9
+            }
+          ],
+          "top_mentions": 9,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "keyzard.cc",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "lefttable.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "Sanrio characters",
+              "mentions": 11
+            }
+          ],
+          "top_mentions": 11,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 5,
+              "answers": 8
+            },
+            {
+              "domain": "kr.poizon.com",
+              "responses": 4,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "Banpresto",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "shopping.google.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "젤리캣",
+              "mentions": 3
+            },
+            {
+              "name": "포켓몬",
+              "mentions": 3
+            }
+          ],
+          "top_mentions": 3,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "product.shopping.naver.com",
+              "responses": 8,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 2,
+      "agree_with": [
+        "Sanrio characters"
+      ],
+      "top_brand": {
+        "name": "Sanrio characters",
+        "ai": 2
+      },
+      "distinct_leaders": 4,
+      "distinct_sets": 5,
+      "distinct_sources": 5,
+      "source_domains": [
+        "blog.naver.com",
+        "keyzard.cc",
+        "product.shopping.naver.com",
+        "shinsegaemall.ssg.com",
+        "youtube.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/products-baby-dolls",
+      "app_href": "/c/products-baby-dolls?view=ai"
+    },
+    {
+      "key": "services-health-implant",
+      "name_ko": "임플란트",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "오스템임플란트",
+              "mentions": 4
+            },
+            {
+              "name": "스트라우만",
+              "mentions": 4
+            },
+            {
+              "name": "덴티움",
+              "mentions": 4
+            },
+            {
+              "name": "메가젠",
+              "mentions": 4
+            },
+            {
+              "name": "유디치과",
+              "mentions": 4
+            },
+            {
+              "name": "미르치과네트워크",
+              "mentions": 4
+            },
+            {
+              "name": "연세휴치과",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 16,
+          "sources": []
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "하루플란트치과",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 4
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 3,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "하루플란트치과",
+              "mentions": 9
+            }
+          ],
+          "top_mentions": 9,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "seoulorthopedics.com",
+              "responses": 3,
+              "answers": 4
+            },
+            {
+              "domain": "365hyoplant.com",
+              "responses": 1,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "루시드 치과의원",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "blanche.kr",
+              "responses": 2,
+              "answers": 4
+            },
+            {
+              "domain": "creamdental.com",
+              "responses": 2,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "오스템임플란트",
+              "mentions": 4
+            },
+            {
+              "name": "스트라우만",
+              "mentions": 4
+            },
+            {
+              "name": "덴티움",
+              "mentions": 4
+            },
+            {
+              "name": "연세굿데이치과",
+              "mentions": 4
+            },
+            {
+              "name": "유디치과",
+              "mentions": 4
+            },
+            {
+              "name": "플란치과",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 4
+            },
+            {
+              "domain": "brunch.co.kr",
+              "responses": 2,
+              "answers": 4
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "오스템임플란트",
+              "mentions": 2
+            },
+            {
+              "name": "연세힐 치과의원",
+              "mentions": 2
+            },
+            {
+              "name": "루시드 치과의원",
+              "mentions": 2
+            }
+          ],
+          "top_mentions": 2,
+          "trials": 16,
+          "sources": [
+            {
+              "domain": "map.naver.com",
+              "responses": 4,
+              "answers": 4
+            },
+            {
+              "domain": "place.naver.com",
+              "responses": 2,
+              "answers": 4
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 2,
+      "agree_with": [
+        "하루플란트치과"
+      ],
+      "top_brand": {
+        "name": "오스템임플란트",
+        "ai": 3
+      },
+      "distinct_leaders": 12,
+      "distinct_sets": 5,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "blanche.kr",
+        "map.naver.com",
+        "seoulorthopedics.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-health-implant",
+      "app_href": "/c/services-health-implant?view=ai"
+    },
+    {
+      "key": "services-beauty-spa",
+      "name_ko": "스파 및 마사지",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "리트릿 시그니엘 스파",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "fourseasons.com",
+              "responses": 1,
+              "answers": 8
+            },
+            {
+              "domain": "thefootshop.co.kr",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "반얀트리 클럽 앤 스파 서울",
+              "mentions": 9
+            }
+          ],
+          "top_mentions": 9,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 8,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 5,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "마짱",
+              "mentions": 5
+            },
+            {
+              "name": "재춘관 (타이베이 발 마사지샵)",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "kr.trip.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "msgmoa.net",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "반얀트리 클럽 앤 스파 서울",
+              "mentions": 10
+            }
+          ],
+          "top_mentions": 10,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "heally.co.kr",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "kr.trip.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "더풋샵",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "fourseasons.com",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "더 스파 앳 포시즌스 (포시즌스 호텔 서울)",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": []
+        }
+      ],
+      "counted": 6,
+      "agreement": 2,
+      "agree_with": [
+        "반얀트리 클럽 앤 스파 서울"
+      ],
+      "top_brand": {
+        "name": "반얀트리 클럽 앤 스파 서울",
+        "ai": 2
+      },
+      "distinct_leaders": 6,
+      "distinct_sets": 5,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "fourseasons.com",
+        "heally.co.kr",
+        "kr.trip.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-beauty-spa",
+      "app_href": "/c/services-beauty-spa?view=ai"
+    },
+    {
+      "key": "services-beauty-hair",
+      "name_ko": "미용실",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "준오헤어",
+              "mentions": 4
+            },
+            {
+              "name": "리안헤어",
+              "mentions": 4
+            },
+            {
+              "name": "제니하우스",
+              "mentions": 4
+            },
+            {
+              "name": "Lloydbomb",
+              "mentions": 4
+            },
+            {
+              "name": "블루클럽",
+              "mentions": 4
+            },
+            {
+              "name": "에이바헤어",
+              "mentions": 4
+            },
+            {
+              "name": "나이스가이",
+              "mentions": 4
+            },
+            {
+              "name": "토리헤어",
+              "mentions": 4
+            },
+            {
+              "name": "순수 청담본점",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": []
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "준오헤어",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 8,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "Lloydbomb",
+              "mentions": 9
+            }
+          ],
+          "top_mentions": 9,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "myteatime.kr",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "picjjang.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "준오헤어",
+              "mentions": 20
+            }
+          ],
+          "top_mentions": 20,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "mamedene.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "youtube.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "준오헤어",
+              "mentions": 5
+            },
+            {
+              "name": "리안헤어",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 5,
+              "answers": 8
+            },
+            {
+              "domain": "hotel-iu.tistory.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "준오헤어",
+              "mentions": 4
+            },
+            {
+              "name": "리안헤어",
+              "mentions": 4
+            },
+            {
+              "name": "블루클럽",
+              "mentions": 4
+            },
+            {
+              "name": "에이바헤어",
+              "mentions": 4
+            },
+            {
+              "name": "나이스가이",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "map.naver.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 2,
+      "agree_with": [
+        "준오헤어"
+      ],
+      "top_brand": {
+        "name": "준오헤어",
+        "ai": 5
+      },
+      "distinct_leaders": 9,
+      "distinct_sets": 5,
+      "distinct_sources": 3,
+      "source_domains": [
+        "blog.naver.com",
+        "mamedene.com",
+        "myteatime.kr"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-beauty-hair",
+      "app_href": "/c/services-beauty-hair?view=ai"
+    },
+    {
+      "key": "services-auto-repair",
+      "name_ko": "자동차 정비소",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "블루핸즈",
+              "mentions": 13
+            },
+            {
+              "name": "오토큐",
+              "mentions": 13
+            }
+          ],
+          "top_mentions": 13,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "gongim.co.kr",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "hyundai.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "공임나라",
+              "mentions": 11
+            }
+          ],
+          "top_mentions": 11,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 8,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "블루핸즈",
+              "mentions": 14
+            }
+          ],
+          "top_mentions": 14,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "richard100warp.co.kr",
+              "responses": 5,
+              "answers": 8
+            },
+            {
+              "domain": "blogekstra.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "오토큐",
+              "mentions": 24
+            }
+          ],
+          "top_mentions": 24,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 4,
+              "answers": 8
+            },
+            {
+              "domain": "google.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "공임나라",
+              "mentions": 23
+            }
+          ],
+          "top_mentions": 23,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 4,
+              "answers": 8
+            },
+            {
+              "domain": "youtube.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "블루핸즈",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "cafe.naver.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "blog.naver.com",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 2,
+      "agree_with": [
+        "공임나라"
+      ],
+      "top_brand": {
+        "name": "블루핸즈",
+        "ai": 3
+      },
+      "distinct_leaders": 3,
+      "distinct_sets": 4,
+      "distinct_sources": 5,
+      "source_domains": [
+        "blog.naver.com",
+        "cafe.naver.com",
+        "gongim.co.kr",
+        "richard100warp.co.kr",
+        "youtube.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-auto-repair",
+      "app_href": "/c/services-auto-repair?view=ai"
+    },
+    {
+      "key": "products-food-coffee",
+      "name_ko": "커피",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "프릳츠",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "kurly.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "ssg.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "모모스커피",
+              "mentions": 5
+            },
+            {
+              "name": "Bacha Coffee",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 7,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 4,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "스타벅스",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "a-ha.io",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "cafegrade.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "스타벅스",
+              "mentions": 11
+            }
+          ],
+          "top_mentions": 11,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "youtube.com",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "browncherry.co.kr",
+              "responses": 4,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "스타벅스",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 4,
+              "answers": 8
+            },
+            {
+              "domain": "browncherry.co.kr",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "스타벅스",
+              "mentions": 5
+            },
+            {
+              "name": "모모스커피",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "product.shopping.naver.com",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "blog.naver.com",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 3,
+      "agree_with": [
+        "스타벅스"
+      ],
+      "top_brand": {
+        "name": "스타벅스",
+        "ai": 4
+      },
+      "distinct_leaders": 4,
+      "distinct_sets": 4,
+      "distinct_sources": 5,
+      "source_domains": [
+        "blog.naver.com",
+        "a-ha.io",
+        "kurly.com",
+        "product.shopping.naver.com",
+        "youtube.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/products-food-coffee",
+      "app_href": "/c/products-food-coffee?view=ai"
+    },
+    {
+      "key": "services-beauty-nails",
+      "name_ko": "네일샵",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "포쉬네일",
+              "mentions": 13
+            }
+          ],
+          "top_mentions": 13,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "easylaw.go.kr",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "114.co.kr",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "포쉬네일",
+              "mentions": 11
+            },
+            {
+              "name": "반디인하우스",
+              "mentions": 11
+            }
+          ],
+          "top_mentions": 11,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 8,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 5,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "더 네일 바",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "bestrv.co.kr",
+              "responses": 1,
+              "answers": 8
+            },
+            {
+              "domain": "daangn.com",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "반디인하우스",
+              "mentions": 13
+            }
+          ],
+          "top_mentions": 13,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "cosinkorea.com",
+              "responses": 4,
+              "answers": 8
+            },
+            {
+              "domain": "youtube.com",
+              "responses": 4,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "포쉬네일",
+              "mentions": 8
+            }
+          ],
+          "top_mentions": 8,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 5,
+              "answers": 8
+            },
+            {
+              "domain": "instagram.com",
+              "responses": 4,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "포쉬네일",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 3,
+      "agree_with": [
+        "포쉬네일"
+      ],
+      "top_brand": {
+        "name": "포쉬네일",
+        "ai": 4
+      },
+      "distinct_leaders": 3,
+      "distinct_sets": 4,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "bestrv.co.kr",
+        "cosinkorea.com",
+        "easylaw.go.kr"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-beauty-nails",
+      "app_href": "/c/services-beauty-nails?view=ai"
+    },
+    {
+      "key": "services-restaurant-brands",
+      "name_ko": "외식 프랜차이즈",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "맘스터치",
+              "mentions": 6
+            }
+          ],
+          "top_mentions": 6,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "jumpo.shop",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "맘스터치",
+              "mentions": 8
+            }
+          ],
+          "top_mentions": 8,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 7,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 7,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "맘스터치",
+              "mentions": 7
+            },
+            {
+              "name": "교촌치킨",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "news.nate.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "a-ha.io",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "맘스터치",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "fchamall.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "cafe.daum.net",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "맘스터치",
+              "mentions": 7
+            }
+          ],
+          "top_mentions": 7,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 5,
+              "answers": 8
+            },
+            {
+              "domain": "instagram.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "BBQ",
+              "mentions": 5
+            },
+            {
+              "name": "bhc",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 3,
+              "answers": 8
+            },
+            {
+              "domain": "cafe.naver.com",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 4,
+      "agree_with": [
+        "맘스터치"
+      ],
+      "top_brand": {
+        "name": "맘스터치",
+        "ai": 5
+      },
+      "distinct_leaders": 4,
+      "distinct_sets": 3,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "fchamall.com",
+        "jumpo.shop",
+        "news.nate.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-restaurant-brands",
+      "app_href": "/c/services-restaurant-brands?view=ai"
+    },
+    {
+      "key": "services-home-cleaning",
+      "name_ko": "청소업체",
+      "week_start": "2026-12-20",
+      "window_from": "2026-11-29",
+      "window_to": "2026-12-20",
+      "surfaces": [
+        {
+          "model_id": "openai/gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "tops": [
+            {
+              "name": "미소",
+              "mentions": 14
+            }
+          ],
+          "top_mentions": 14,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "chyeon.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "miso.kr",
+              "responses": 2,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-overview",
+          "name": "Naver AI Briefing",
+          "tops": [
+            {
+              "name": "미소",
+              "mentions": 5
+            }
+          ],
+          "top_mentions": 5,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 7,
+              "answers": 8
+            },
+            {
+              "domain": "genrank.com",
+              "responses": 5,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "anthropic/claude-haiku-5.5",
+          "name": "Claude Haiku 5.5",
+          "tops": [
+            {
+              "name": "숨고",
+              "mentions": 16
+            }
+          ],
+          "top_mentions": 16,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "miso.kr",
+              "responses": 4,
+              "answers": 8
+            },
+            {
+              "domain": "soomgo.com",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "google/gemini-3.5-flash-lite",
+          "name": "Gemini 3.5 Flash-Lite",
+          "tops": [
+            {
+              "name": "미소",
+              "mentions": 26
+            }
+          ],
+          "top_mentions": 26,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "miso.kr",
+              "responses": 6,
+              "answers": 8
+            },
+            {
+              "domain": "cleannj.co.kr",
+              "responses": 3,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/google-ai-overview",
+          "name": "Google AI Overviews",
+          "tops": [
+            {
+              "name": "미소",
+              "mentions": 29
+            }
+          ],
+          "top_mentions": 29,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "blog.naver.com",
+              "responses": 7,
+              "answers": 8
+            },
+            {
+              "domain": "miso.kr",
+              "responses": 7,
+              "answers": 8
+            }
+          ]
+        },
+        {
+          "model_id": "serpapi/naver-ai-mode",
+          "name": "Naver AI Tab",
+          "tops": [
+            {
+              "name": "미소",
+              "mentions": 4
+            }
+          ],
+          "top_mentions": 4,
+          "trials": 32,
+          "sources": [
+            {
+              "domain": "cafe.naver.com",
+              "responses": 2,
+              "answers": 8
+            },
+            {
+              "domain": "blog.naver.com",
+              "responses": 1,
+              "answers": 8
+            }
+          ]
+        }
+      ],
+      "counted": 6,
+      "agreement": 5,
+      "agree_with": [
+        "미소"
+      ],
+      "top_brand": {
+        "name": "미소",
+        "ai": 5
+      },
+      "distinct_leaders": 2,
+      "distinct_sets": 2,
+      "distinct_sources": 4,
+      "source_domains": [
+        "blog.naver.com",
+        "miso.kr",
+        "cafe.naver.com",
+        "chyeon.com"
+      ],
+      "genrank_href": "https://www.genrank.com/ko-kr/c/services-home-cleaning",
+      "app_href": "/c/services-home-cleaning?view=ai"
+    }
+  ]
+}
