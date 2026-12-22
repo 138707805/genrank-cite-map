@@ -8,7 +8,7 @@ import { agreementLabel, splitHeadline, splitReason, type SplitCategory, type Sp
 export const SITE = 'https://genrank-cite-map.pages.dev';
 /** 고정 사용자·순간: 매주 월요일 출근 직후 동네 병원·매장 담당자가 10초 만에 확인하는 순간 */
 export const POSITIONING = '매주 월요일 출근 직후, 1인 창업자·동네 병원/매장 담당자가 AI 6곳의 딴소리와 막힌 크롤러·보완할 출처 1곳을 10초 안에 확인하고 캘린더 알림까지 챙기는 도구';
-export const TAGLINE = '한국어 AI 6곳이 같은 질문에 서로 다른 1위를 꼽는 곳과 그 이유를 GenRank.com 실제 데이터로 그립니다.';
+export const TAGLINE = '한국어 AI 6곳이 같은 질문에 서로 다른 1위를 꼽는 곳 — 그 이유까지 GenRank.com 데이터로.';
 /** 첫 화면 맨 위 한 줄 소개 */
 export const HOME_LEAD = '한국어 AI 6곳에 같은 질문을 매주 묻고, 1위가 갈리는 업종과 갈린 이유(인용 출처 차이), 이번 주에 고칠 1곳을 10초 안에 보여 줍니다.';
 export const HOME_TITLE = 'Cite-Map — AI 6곳 딴소리 지도 (합의 vs 충돌)';

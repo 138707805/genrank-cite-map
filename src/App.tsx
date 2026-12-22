@@ -521,7 +521,10 @@ const FINDINGS = findingsJson as FindingsFile;
 const SPLITS = splitsJson as SplitsFile;
 
 function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFooter: (f: FooterInfo) => void }) {
-  useEffect(() => onFooter({}), [onFooter]);
+  useEffect(
+    () => onFooter({ week: weekLabel(SPLITS.meta.week_start), methodology: SPLITS.meta.methodology_version ?? undefined }),
+    [onFooter],
+  );
   useDocumentMeta(HOME_TITLE, HOME_DESCRIPTION, '/');
   const { navigate } = useRouteApi();
   const saved = useMemo(() => savedNotes(), []);
@@ -549,13 +552,8 @@ function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFoo
   const first = SPLITS.categories[0];
   return (
     <div className="space-y-8">
-      {/* 첫 화면: 한 줄 소개 + AI 충돌 카드 */}
-      <section aria-labelledby="lead-title" className="border-b-2 border-ink-900 pb-3">
-        <h2 id="lead-title" className="text-balance font-serif text-2xl font-bold leading-tight sm:text-3xl">
-          같은 질문, AI 6곳의 1위가 갈리는 곳 — 딴소리 지도
-        </h2>
-        <p className="mt-1 text-sm text-ink-800 sm:text-base">{HOME_LEAD}</p>
-      </section>
+      {/* 첫 화면: 설명 한 줄 + 바로 조작하는 AI 충돌 카드 */}
+      <p className="border-l-4 border-accent-700 pl-3 text-balance text-sm font-semibold leading-relaxed text-ink-800 sm:text-base">{HOME_LEAD}</p>
 
       <SplitMap data={SPLITS} />
 
