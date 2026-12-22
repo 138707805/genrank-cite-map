@@ -450,7 +450,7 @@ function overview(id: string): OverviewResponse | undefined {
               llms_txt: rank === 1 ? false : null,
             },
             links: { linking_domains: 120 / rank, top: [{ domain: 'naver.com', rank: 939 }, { domain: 'tistory.com', rank: 2617 }] },
-            cited_pages: { week: s.week, pages: 2, marked: 0, list: [{ url: `https://${slug}.example.com/info`, answers: 2, links: 1, marked: false }] },
+            cited_pages: { week: s.week, pages: 2, marked: 0, list: [{ url: `https://blog.example.com/${slug}`, answers: 2, links: 1, marked: false }] },
           };
     return {
       meta: { ...META, week_start: s.week },
@@ -474,6 +474,17 @@ function overview(id: string): OverviewResponse | undefined {
         .slice(0, 3)
         .map(([n, sl]) => ({ id: idOf('ko', sl), slug: sl, name: n, answers: 5, questions: 2, surfaces: 3 })),
       sources: linked.map(([domain, answers]) => ({ domain, type: typeOf(domain), answers, questions: Math.max(1, Math.ceil(answers / 3)), surfaces: Math.min(6, 2 + (answers % 4)) })),
+      trend: [
+        {
+          category: seed.ref,
+          points: HISTORY_WEEKS.slice(-4).map((week_start, k) => ({
+            week_start,
+            methodology_version: HISTORY_METHOD[HISTORY_WEEKS.length - 4 + k],
+            rank: history(seed, 'ko')!.points.find((p) => p.entity_id === id && p.week_start === week_start)?.rank ?? null,
+            total: s.total,
+          })),
+        },
+      ],
       partial: [],
     };
   }

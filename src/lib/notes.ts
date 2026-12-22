@@ -2,6 +2,7 @@
 import type { SourceGap, SourceRow, SurfaceGap } from './gap';
 import type { Priority } from './transform';
 import type { CitationsResponse, MatrixResponse } from './types';
+import { isGenRank, rankTargets } from './diagnosis';
 import { serviceInfo, TYPE_ACTION, typeMeta } from './palette';
 import { mentionRate } from './transform';
 import { weekLabel } from './week';
@@ -70,13 +71,13 @@ export function buildNotes(input: NotesInput, limits = NOTE_LIMITS): NoteItem[] 
     return it;
   };
 
-  // 경쟁 브랜드 자체 사이트는 내가 인용될 곳이 아니므로 자동 항목에서 뺀다(격차 화면에는 표시)
-  for (const r of (gap?.gap ?? []).filter((x) => !x.owner).slice(0, limits.gap)) {
+  // 격차 진단의 "우선 공략"과 같은 규칙·순서를 쓴다(두 화면이 다른 곳을 권하지 않게). 자체 사이트는 거기서 빠진다
+  for (const { row: r } of gap ? rankTargets(gap, citations).ranked.slice(0, limits.gap) : []) {
     const it = get(r.domain, r.type);
     it.origin.push('gap');
-    it.reasons.push(`${vsName ?? '경쟁 브랜드'}만 연결된 출처 — ${vsName ?? '경쟁 브랜드'} 언급 답변 ${r.vs!.answers}개가 인용(최근 4주), ${meName ?? '내 브랜드'} 답변에는 없음`);
+    it.reasons.push(`${vsName ?? '경쟁 브랜드'}만 연결된 출처 — ${vsName ?? '경쟁 브랜드'} 언급 답변 ${r.vs!.answers}건이 인용(최근 4주), ${meName ?? '내 브랜드'} 상위 출처 목록에는 없음`);
   }
-  for (const p of priorities.slice(0, limits.priority)) {
+  for (const p of priorities.filter((x) => !isGenRank(x.domain)).slice(0, limits.priority)) {
     const it = get(p.domain, p.type);
     it.origin.push('priority');
     it.topBrands = p.brands;
@@ -210,9 +211,9 @@ const mdCell = (s: string | number | null | undefined) => String(s ?? '—').rep
 export function evidenceText(it: NoteItem, meName: string | null, vsName: string | null): string {
   const parts: string[] = [];
   if (it.topBrands.length) parts.push(`연결된 상위 브랜드 ${it.topBrands.length}곳`);
-  if (it.models !== null) parts.push(`이번 주 인용 AI ${it.models}곳 · 인용 답변 ${it.responses}개`);
-  if (it.vsAnswers !== null) parts.push(`${vsName ?? '경쟁'} 언급 답변 중 ${it.vsAnswers}개`);
-  if (it.meAnswers !== null) parts.push(`${meName ?? '내 브랜드'} 언급 답변 중 ${it.meAnswers}개`);
+  if (it.models !== null) parts.push(`이번 주 인용 AI ${it.models}곳 · 인용 답변 ${it.responses}건`);
+  if (it.vsAnswers !== null) parts.push(`${vsName ?? '경쟁'} 언급 답변 중 ${it.vsAnswers}건`);
+  if (it.meAnswers !== null) parts.push(`${meName ?? '내 브랜드'} 언급 답변 중 ${it.meAnswers}건`);
   return parts.join(' · ');
 }
 

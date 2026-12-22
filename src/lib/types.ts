@@ -239,6 +239,8 @@ export interface OverviewResponse {
   questions: OverviewQuestion[];
   co_mentions: { id: string; slug: string; name: string; answers: number; questions: number; surfaces: number }[];
   sources: OverviewSource[];
+  /** 순위에 오른 카테고리별 주간 순위(오래된 주부터). 점수는 오지 않는다(2026-12-22 실응답 확인) */
+  trend?: { category: CategoryRef; points: { week_start: string; methodology_version: string | null; rank: number | null; total: number | null }[] }[];
   /** 일부 항목을 계산하지 못했을 때 그 항목 이름 */
   partial: string[];
 }

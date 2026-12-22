@@ -9,6 +9,9 @@ body {
   font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   font-size: 16px;
   overflow-x: hidden;
+  /* 한국어는 낱말 단위로 줄바꿈 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   background: #f6f1e6;
   color: #1f1b17;
 }
@@ -18,4 +21,37 @@ body {
 }
 a {
   text-underline-offset: 3px;
+}
+
+/* 인쇄: 격차 진단은 PrintReport(A4 1~2장)만, 다른 화면은 버튼·입력·탭을 뺀 본문만 */
+@page {
+  size: A4;
+  margin: 13mm;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    overflow: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  button,
+  form,
+  [role='status'] {
+    display: none !important;
+  }
+  footer.fixed {
+    position: static;
+  }
+  .print-keep,
+  tr,
+  li {
+    break-inside: avoid;
+  }
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
 }

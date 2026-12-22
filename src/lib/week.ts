@@ -21,6 +21,11 @@ export function weekLabel(weekStart: string | null | undefined): string {
   return `${w.year}-${String(w.week).padStart(2, '0')}주 (${weekStart} 기준)`;
 }
 
+/** 데이터 묶음마다 붙이는 출처 표기 한 줄. 예시 데이터는 측정값이 아니라고 적는다 */
+export function sourceLine(week: string | null | undefined, methodology: string | null | undefined, sample = false): string {
+  return `출처: ${sample ? '예시 데이터(가상 숫자)' : 'GenRank.com API 응답'} · 측정 주 ${weekLabel(week)} · 방법론 ${methodology ? `v${methodology}` : '정보 없음'}`;
+}
+
 export function shortWeek(weekStart: string): string {
   const w = isoWeekOfMeasurement(weekStart);
   return w ? `${w.week}주` : weekStart;

@@ -102,7 +102,7 @@ describe('실행 노트', () => {
   it('격차 출처 + 우선순위 출처를 이유·근거와 함께 합치고, 뺀 항목·직접 담은 항목을 반영', () => {
     const items = buildNotes({ priorities, gap: sg, citations, meName: '에이', vsName: '비', added: ['me.com'], removed: [] });
     expect(items.map((i) => i.domain)).toEqual(['blog.naver.com', 'namu.wiki', 'me.com']);
-    expect(items[0].reasons[0]).toBe('비만 연결된 출처 — 비 언급 답변 9개가 인용(최근 4주), 에이 답변에는 없음');
+    expect(items[0].reasons[0]).toBe('비만 연결된 출처 — 비 언급 답변 9건이 인용(최근 4주), 에이 상위 출처 목록에는 없음');
     expect(items[0].urls).toHaveLength(1);
     expect(items[1].reasons).toContain('에이 답변에서도 이미 인용됨 — 정보 최신화');
     expect(items[2].origin).toEqual(['manual']);

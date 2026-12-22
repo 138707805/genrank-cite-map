@@ -1,0 +1,25 @@
+{
+  "week": "2026-12-20",
+  "categories": [
+    {
+      "key": "products-baby-dolls",
+      "name_ko": "인형 및 피규어"
+    },
+    {
+      "key": "products-food-snacks",
+      "name_ko": "스낵 및 과자"
+    },
+    {
+      "key": "places-accommodations",
+      "name_ko": "호텔 및 숙박"
+    },
+    {
+      "key": "products-fashion-bags",
+      "name_ko": "핸드백 및 지갑"
+    },
+    {
+      "key": "products-fashion-shoes",
+      "name_ko": "신발 및 스니커즈"
+    }
+  ]
+}

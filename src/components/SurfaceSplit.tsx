@@ -31,7 +31,7 @@ export function SurfaceSplit({ matrix, rankings, models }: { matrix: MatrixRespo
 
   return (
     <div className="space-y-4">
-      <Card title="한눈에 보기: AI 서비스마다 1위가 같을까?">
+      <Card title="AI 서비스마다 1위가 같을까?">
         <p className="text-base">
           {agreement.consensus ? (
             <>
