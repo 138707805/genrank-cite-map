@@ -17,11 +17,13 @@ https://genrank-cite-map.pages.dev
 
 저장소: <https://github.com/138707805/genrank-cite-map> (public)
 
-제출 커밋 주소(3차 고도화 머지 커밋 — 우선 공략 3곳·브리프·robots.txt 패치·4주 추세/쏠림·인쇄용 진단 리포트):
+제출 커밋 주소(Iteration 1 — AI 의견 충돌·사각지대 레이더, 이번 주 발견 TOP 5, 다음 주 자동 대조):
 
 ```
-https://github.com/138707805/genrank-cite-map/commit/4d96f80861076d5dd0d1c571e4e54a140ccfc6da
+https://github.com/138707805/genrank-cite-map/commit/9984bdad63838df4ea6c39b7ff6a0059cf329776
 ```
+
+- Iteration 1 이전(3차 고도화 머지 커밋): `4d96f80861076d5dd0d1c571e4e54a140ccfc6da` (PR #6)
 
 - 3차 고도화 PR #6: <https://github.com/138707805/genrank-cite-map/pull/6> (기능 커밋 `4a9c5773e1371c1f127b03cd1999ab93c07f96f3`)
 - 이전 단계(치명적 5건 수정 PR #5 머지 커밋): <https://github.com/138707805/genrank-cite-map/commit/2d8686974b420a1d28436a3eb89b93fc5bde80af>
@@ -43,7 +45,7 @@ https://github.com/138707805/genrank-cite-map/releases/download/v1.0.0/cite-map-
 **작품 이름**
 
 ```
-Cite-Map — AI 추천 격차를 이번 주 할 일로
+Cite-Map — AI 의견 충돌·사각지대 레이더와 다음 주 자동 대조
 ```
 
 **한 줄 설명**
