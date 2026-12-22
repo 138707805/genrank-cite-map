@@ -32,17 +32,18 @@ describe('우선 공략 3곳', () => {
   const sg = sourceGap(ov('나', [['blog.naver.com', 'portal', 3, 1, 2]]), ov('경쟁', VS), citations);
   const t = rankTargets(sg, citations);
 
-  it('조건 개수 → 답변 → 질문 → AI → 이번 주 순. GenRank.com은 후보에서 뺀다', () => {
+  it('조건 개수 → 답변 → 질문 → AI → 이번 주 순. GenRank.com과 타 브랜드·기관 공식 사이트(참고)는 후보에서 뺀다', () => {
     expect(t.excluded).toEqual(['genrank.com']);
-    expect(t.median).toBe(4); // 10,7,4,4,4,3
+    expect(t.reference.map((r) => r.domain)).toEqual(['dental.severance.healthcare', 'kuh.ac.kr']);
+    expect(t.median).toBe(4); // 10,7,4,4,4,3 → 참고 분리 후 10,4,4,3 → 중앙값 4
     expect(t.picks.map((p) => [p.row.domain, p.met, p.place])).toEqual([
-      ['dental.severance.healthcare', 4, 1], // 답변·질문·AI·이번 주 5위
-      ['goodhosrank.com', 3, 2], // 질문 1개라 ② 미충족
-      ['kuh.ac.kr', 2, 3],
+      ['goodhosrank.com', 3, 1], // 질문 1개라 ② 미충족
+      ['seoulface21.com', 1, 2],
+      ['unni.app', 1, 2], // 3위 경계에서 seoulface21.com과 숫자가 모두 같아 공동 2위
     ]);
     expect(t.tied).toEqual([]);
-    expect(t.picks[1].checks.map((c) => c.ok)).toEqual([true, false, true, true]);
-    expect(t.picks[1].checks[3].label).toBe('이번 주 카테고리 3위');
+    expect(t.picks[0].checks.map((c) => c.ok)).toEqual([true, false, true, true]);
+    expect(t.picks[0].checks[3].label).toBe('이번 주 카테고리 3위');
   });
 
   it('3위 경계에서 숫자가 모두 같으면 고르지 않고 따로 알린다', () => {
@@ -80,10 +81,11 @@ describe('우선 공략 3곳', () => {
     expect(md).toContain('출처: GenRank.com API 응답 · 측정 주 2026-52주 (2026-12-20 기준) · 방법론 v7.2');
     expect(md).toContain(RULE);
     expect(md).toContain('- [x] **goodhosrank.com** 공략 완료');
-    expect(md).toContain('- [ ] **kuh.ac.kr** 공략 완료');
+    expect(md).toContain('- [ ] **seoulface21.com** 공략 완료');
+    expect(md).not.toContain('kuh.ac.kr'); // 타 브랜드 공식(참고)로 분리
     expect(md).toContain('최근 4주: 경쟁 언급 답변 10건 · 질문 1개 · AI 5곳, 나 상위 출처 목록에는 없음');
     expect(md).toContain('- 대표 페이지: https://goodhosrank.com/a');
-    expect(md).toContain('대표 페이지: 이번 주 카테고리 인용 목록에 주소가 없음'); // kuh.ac.kr
+    expect(md).toContain('대표 페이지: 이번 주 카테고리 인용 목록에 주소가 없음'); // seoulface21.com
     expect(md).toContain('우리 업체가 등록돼 있는지'); // directory 단계
     expect(md).toContain('User-agent: GPTBot\nAllow: /');
     expect(md).toContain('보장은 없습니다');

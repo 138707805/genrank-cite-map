@@ -11,6 +11,7 @@ import { CopyButton } from './CopyButton';
 import { BrandName } from './Links';
 import { PrintReport } from './PrintReport';
 import { PriorityTargets } from './PriorityTargets';
+import { NextWeekVerify } from './NextWeekVerify';
 import { SourceLedger } from './SourceLedger';
 import { ServiceName } from './SurfaceSplit';
 import { TrendFocus } from './TrendFocus';
@@ -43,6 +44,8 @@ interface Props {
   onToggleDone: (domain: string) => void;
   /** 출처 · 측정 주 · 방법론 한 줄 */
   source: string;
+  /** 현재 측정 주(week_start). 다음 주 자동 대조 저장에 쓴다 */
+  weekStart: string | null;
   shareUrl: () => string;
 }
 
@@ -51,7 +54,7 @@ const notFound = (e: unknown) => e instanceof ApiError && e.status === 404;
 
 /** 격차: 내 브랜드 vs 경쟁 브랜드 — 진단 → 우선 공략 → 출처 역산표 → AI별 언급 → 추세·쏠림 → 사이트 */
 export function BrandGap(props: Props) {
-  const { cat, categoryName, options, me, vs, onPair, matrix: matrixState, citations: citationsState, meOv, vsOv, sg, targets, noteDomains, done, onToggleNote, onToggleDone, source, shareUrl } = props;
+  const { cat, categoryName, options, me, vs, onPair, matrix: matrixState, citations: citationsState, meOv, vsOv, sg, targets, noteDomains, done, onToggleNote, onToggleDone, source, weekStart, shareUrl } = props;
   const { mode } = useClient();
   const meId = useId();
   const vsId = useId();
@@ -131,6 +134,21 @@ export function BrandGap(props: Props) {
           ) : (
             <Empty>두 브랜드의 출처를 모두 불러와야 고를 수 있습니다. 한쪽만으로 추정하지 않습니다.</Empty>
           )}
+          {sourceNote}
+        </Card>
+
+        <Card title="실행 → 다음 주 자동 대조">
+          <NextWeekVerify
+            cat={cat}
+            catName={categoryName}
+            me={me}
+            vs={vs}
+            weekStart={weekStart}
+            picks={targets?.picks.map((t) => t.row.domain) ?? []}
+            meOv={meOv.data}
+            vsOv={vsOv.data}
+            citations={citations}
+          />
           {sourceNote}
         </Card>
 

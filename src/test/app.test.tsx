@@ -108,7 +108,7 @@ describe('샘플 모드', () => {
     await screen.findByRole('alert', {}, { timeout: 3000 });
     healthy = true;
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
-    expect(await screen.findByText('이렇게 씁니다')).toBeTruthy();
+    expect(await screen.findByText('매주 월요일 출근 직후, 10초 안에')).toBeTruthy();
     expect(screen.queryByText('예시 데이터')).toBeNull();
   });
 });

@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "week_start": "2026-12-20",
+    "methodology_version": "7.2",
+    "generated_at": "2026-12-22T15:43:46.786Z",
+    "scope_categories": [
+      "services-health-dental",
+      "services-health-implant",
+      "services-health-orthodontics",
+      "services-health-oriental",
+      "services-pets-vets",
+      "services-beauty-hair",
+      "services-beauty-nails",
+      "services-beauty-skincare",
+      "services-beauty-spa",
+      "services-auto-repair",
+      "services-home-cleaning",
+      "services-restaurant-brands",
+      "products-food-coffee",
+      "products-baby-dolls",
+      "products-food-snacks",
+      "software-ecommerce"
+    ],
+    "scope_note": "업종 16개의 업종별 rankings·matrix·citations와 상위 3위 브랜드 48곳의 overview, 그리고 561개 업종 스냅샷 점수로 계산",
+    "note": "출처: GenRank.com API v2 응답 스냅샷 (지어낸 수치 없음)"
+  },
+  "findings": [
+    {
+      "id": "disagreement",
+      "kind": "disagreement",
+      "headline": "스낵 및 과자: AI 6곳 중 6곳이 서로 다른 브랜드를 1위로 꼽음",
+      "stat": "GPT-6 Luna → 새우깡·Orion Pocachip Original / Naver AI Briefing → 해태 허니버터칩 청양트러플 / Claude Haiku 5.5 → 허니버터칩",
+      "detail": "같은 업종·같은 주 질문인데 AI 서비스마다 가장 많이 언급한 브랜드가 다릅니다. GPT-6 Luna → 새우깡·Orion Pocachip Original / Naver AI Briefing → 해태 허니버터칩 청양트러플 / Claude Haiku 5.5 → 허니버터칩 / Gemini 3.5 Flash-Lite → 포테이토 크리스프 / Google AI Overviews → Orion Pocachip Original·쿠크다스·오리온 비쵸비 딸기맛 등 4개(공동 1위) / Naver AI Tab → 오리온 무뚝뚝감자칩 (각 서비스 mentions 최대, 공동 1위는 한 묶음으로 셈).",
+      "cite": "GenRank.com 스낵 및 과자 matrix(2026-11-29~2026-12-20)",
+      "genrank": [
+        {
+          "label": "스낵 및 과자 카테고리",
+          "href": "https://www.genrank.com/ko-kr/c/products-food-snacks"
+        }
+      ],
+      "app": [
+        {
+          "label": "스낵 및 과자 AI별 언급 비교",
+          "href": "/c/products-food-snacks?view=ai"
+        }
+      ]
+    },
+    {
+      "id": "score-gap",
+      "kind": "score-gap",
+      "headline": "1·2위 점수 격차가 가장 큰 업종 — 서비스",
+      "stat": "숨고 2434.4점 vs 서울아산병원 1493.8점 · 격차 940.6점 (1.6배)",
+      "detail": "측정 대상 업종 561개 중 1위와 2위의 GenRank.com 점수 차이가 가장 큽니다. 1위가 같은 업종 AI 답변에서 압도적으로 먼저 언급된다는 뜻이며, 2위 이하 브랜드에게는 이 업종의 격차가 가장 크게 벌어져 있습니다.",
+      "cite": "GenRank.com categories 스냅샷 leaders 점수 (측정 주 2026-12-20)",
+      "genrank": [
+        {
+          "label": "서비스 카테고리",
+          "href": "https://www.genrank.com/ko-kr/c/services"
+        },
+        {
+          "label": "숨고 브랜드",
+          "href": "https://www.genrank.com/ko-kr/e/%EC%88%A8%EA%B3%A0"
+        }
+      ],
+      "app": [
+        {
+          "label": "서비스 격차 진단",
+          "href": "/c/services?view=gap"
+        }
+      ]
+    },
+    {
+      "id": "blocked-crawler",
+      "kind": "blocked-crawler",
+      "headline": "공임나라: 자동차 정비소 2위인데 AI 크롤러 7개를 막아 둠",
+      "stat": "robots.txt 닫힘: CCBot, GPTBot, Amazonbot, ClaudeBot, Bytespider, Google-Extended 외 1개",
+      "detail": "질문·브랜드가 많은 16개 업종의 상위 3위 안 브랜드 48곳 중 사이트 판독 정보가 있는 33곳을 보니, 1곳이 robots.txt에서 AI 크롤러를 하나 이상 닫고 있었습니다. 공임나라(자동차 정비소 2위)은 AI 크롤러 7개를 막고 있습니다(GenRank.com entity.site 판독, 판독 결과는 실제 수집 여부와 다를 수 있음).",
+      "cite": "GenRank.com entity.site.reading.crawlers (측정 주 2026-12-20)",
+      "genrank": [
+        {
+          "label": "공임나라 브랜드",
+          "href": "https://www.genrank.com/ko-kr/e/%EA%B3%B5%EC%9E%84%EB%82%98%EB%9D%BC"
+        },
+        {
+          "label": "자동차 정비소 카테고리",
+          "href": "https://www.genrank.com/ko-kr/c/services-auto-repair"
+        }
+      ],
+      "app": [
+        {
+          "label": "자동차 정비소 사이트 진단",
+          "href": "/c/services-auto-repair?view=gap"
+        },
+        {
+          "label": "공임나라 브랜드",
+          "href": "/e/%EA%B3%B5%EC%9E%84%EB%82%98%EB%9D%BC"
+        }
+      ]
+    },
+    {
+      "id": "blind-spot",
+      "kind": "blind-spot",
+      "headline": "1위만 읽는 출처: kr.trip.com — 스파 및 마사지",
+      "stat": "반얀트리 클럽 앤 스파 서울 언급 답변 15건이 인용 · 더풋샵 상위 출처 10곳에는 없음",
+      "detail": "브랜드 기준 최근 4주 출처(GenRank.com overview.sources)를 1위와 2위로 나란히 본 결과입니다. kr.trip.com(디렉터리)은 반얀트리 클럽 앤 스파 서울을(를) 언급한 답변 중 15건(질문 3개, AI 6곳)에서 인용됐지만 더풋샵의 상위 10곳 목록에는 없습니다. 목록에 없다는 것이 인용 0건을 뜻하진 않습니다(브랜드마다 상위 10곳만 제공).",
+      "cite": "GenRank.com /entities/{id}/overview 소스 (최근 4주)",
+      "genrank": [
+        {
+          "label": "스파 및 마사지 카테고리",
+          "href": "https://www.genrank.com/ko-kr/c/services-beauty-spa"
+        },
+        {
+          "label": "반얀트리 클럽 앤 스파 서울 브랜드",
+          "href": "https://www.genrank.com/ko-kr/e/%EB%B0%98%EC%96%80%ED%8A%B8%EB%A6%AC-%ED%81%B4%EB%9F%BD-%EC%95%A4-%EC%8A%A4%ED%8C%8C-%EC%84%9C%EC%9A%B8"
+        },
+        {
+          "label": "더풋샵 브랜드",
+          "href": "https://www.genrank.com/ko-kr/e/%EB%8D%94%ED%92%8B%EC%83%B5"
+        }
+      ],
+      "app": [
+        {
+          "label": "스파 및 마사지 격차 진단",
+          "href": "/c/services-beauty-spa?view=gap&me=edd6dadd-90ca-425d-a386-40572fc1b51d&vs=6b95ea9f-23ac-4e24-8d34-7d7e4daef941"
+        }
+      ]
+    },
+    {
+      "id": "riser",
+      "kind": "riser",
+      "headline": "치아교정: 서울바른교정치과 네트워크 20위 → 4위 (16계단 상승)",
+      "stat": "이번 주 4위 · 점수 32.6 · 지난주 20위",
+      "detail": "측정 주가 2026-12-20로 넘어가며 상위 20위 안에서 순위가 가장 크게 오른 브랜드입니다(GenRank.com rankings.previous_rank 기준, 16개 업종 상위 20위 비교).",
+      "cite": "GenRank.com rankings.previous_rank (측정 주 2026-12-20)",
+      "genrank": [
+        {
+          "label": "치아교정 카테고리",
+          "href": "https://www.genrank.com/ko-kr/c/services-health-orthodontics"
+        },
+        {
+          "label": "서울바른교정치과 네트워크 브랜드",
+          "href": "https://www.genrank.com/ko-kr/e/%EC%84%9C%EC%9A%B8%EB%B0%94%EB%A5%B8%EA%B5%90%EC%A0%95%EC%B9%98%EA%B3%BC-%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC"
+        }
+      ],
+      "app": [
+        {
+          "label": "치아교정 순위 변동",
+          "href": "/c/services-health-orthodontics?view=trend"
+        }
+      ]
+    }
+  ]
+}

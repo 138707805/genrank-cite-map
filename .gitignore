@@ -31,3 +31,4 @@ Thumbs.db
 # misc
 *.local
 .tsbuildinfo
+.scratch/

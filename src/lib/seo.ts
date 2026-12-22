@@ -5,9 +5,30 @@ import { fmt } from './palette';
 import { weekLabel } from './week';
 
 export const SITE = 'https://genrank-cite-map.pages.dev';
-export const TAGLINE = 'AI가 우리 업종에서 누구를 추천하고 어떤 출처를 읽는지 보고, 이번 주 할 일 체크리스트로 바꿉니다.';
-export const HOME_TITLE = 'Cite-Map — AI 추천 격차를 이번 주 할 일로';
-export const HOME_DESCRIPTION = `${TAGLINE} GenRank.com이 매주 측정한 AI 답변·인용 출처 데이터로 경쟁 브랜드만 인용되는 출처를 찾아 체크리스트로 정리합니다.`;
+/** 고정 사용자·순간: 매주 월요일 출근 직후 동네 병원·매장 담당자가 10초 만에 확인하는 순간 */
+export const POSITIONING = '매주 월요일 출근 직후, 1인 창업자·동네 병원/매장 담당자가 지난주 AI 추천 변동과 막힌 크롤러·보완할 출처 1곳을 10초 안에 확인하고 캘린더 알림까지 챙기는 도구';
+export const TAGLINE = '한국어 AI 6곳이 어디서 정반대로 추천하는지, 공식 사이트를 열어 두고도 왜 빠지는지 GenRank.com 실제 데이터로 밝혀 이번 주에 할 일 1곳으로 바꿉니다.';
+export const HOME_TITLE = 'Cite-Map — AI 의견 충돌·사각지대 레이더와 다음 주 자동 대조';
+export const HOME_DESCRIPTION = `${POSITIONING}. GenRank.com이 매주 측정한 한국어 AI 6곳의 추천·인용 출처로 의견이 갈리는 곳과 사각지대를 찾아, 이번 주에 보완할 출처 1곳과 다음 주 자동 대조·캘린더 알림까지 줍니다.`;
+
+export interface FindingLink {
+  label: string;
+  href: string;
+}
+export interface Finding {
+  id: string;
+  kind: string;
+  headline: string;
+  stat: string;
+  detail: string;
+  cite: string;
+  genrank: FindingLink[];
+  app: FindingLink[];
+}
+export interface FindingsFile {
+  meta: { week_start: string | null; methodology_version: string | null; generated_at: string; scope_categories: string[]; scope_note: string; note: string };
+  findings: Finding[];
+}
 
 export interface SnapshotLeader {
   id: string;
@@ -59,8 +80,12 @@ export function headTags(p: Pick<PageParts, 'path' | 'title' | 'description' | '
     `<meta property="og:image" content="${SITE}/og.png" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(p.title)}" />`,
     `<meta property="og:locale" content="ko_KR" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(p.title)}" />`,
+    `<meta name="twitter:description" content="${esc(p.description)}" />`,
+    `<meta name="twitter:image" content="${SITE}/og.png" />`,
   ].join('\n    ');
 }
 
@@ -113,14 +138,40 @@ export function categoryPage(c: SnapshotCategory, s: Snapshot): PageParts {
   return { path: `/c/${c.key}`, title: categoryTitle(c.name_ko), description, body };
 }
 
-export function homePage(s: Snapshot): PageParts {
+export function homePage(s: Snapshot, findingsFile?: FindingsFile): PageParts {
   const busiest = [...s.categories].sort((a, b) => b.questions - a.questions || a.name_ko.localeCompare(b.name_ko));
+  const f = findingsFile?.findings ?? [];
+  const fw = findingsFile?.meta.week_start ?? s.meta.week_start;
+  const fm = findingsFile?.meta.methodology_version ?? s.meta.methodology_version;
+  const grLinks = [...new Map(f.flatMap((x) => x.genrank).map((l) => [l.href, l])).values()];
+  const findingsHtml = f.length
+    ? `<section aria-labelledby="findings"><h2 id="findings" class="mt-8 border-b-2 border-ink-900 pb-1 font-serif text-2xl font-bold">이번 주 발견 TOP ${f.length} — 실제 GenRank.com 응답에서 계산</h2>` +
+      `<p class="mt-2 text-sm text-ink-700">측정 주: ${esc(weekLabel(fw))}${fm ? ` · 방법론 v${esc(fm)}` : ''} · ${esc(findingsFile!.meta.scope_note)}</p>` +
+      `<ol class="mt-4 space-y-5">${f
+        .map(
+          (x, i) =>
+            `<li class="border-t border-ink-300 pt-3"><p class="text-xs font-semibold text-accent-800">발견 ${i + 1} · 측정 주 ${esc(weekLabel(fw))}</p>` +
+            `<h3 class="mt-1 font-serif text-xl font-bold leading-snug">${esc(x.headline)}</h3>` +
+            `<p class="mt-1 font-semibold tabular-nums">${esc(x.stat)}</p>` +
+            `<p class="mt-1 text-sm text-ink-800">${esc(x.detail)}</p>` +
+            `<p class="mt-1 text-xs text-ink-600">근거: ${esc(x.cite)} · 출처: ${gr('https://www.genrank.com', 'GenRank.com')}</p>` +
+            `<p class="mt-1 text-sm">원본 데이터: ${x.genrank.map((l) => gr(l.href, l.label)).join(' · ')}${x.genrank.length && x.app.length ? ' — ' : ''}${x.app.map((l) => app(l.href, l.label)).join(' · ')}</p></li>`,
+        )
+        .join('')}</ol>` +
+      (grLinks.length
+        ? `<p class="mt-3 text-xs text-ink-700">이 발견들에 쓴 GenRank.com 데이터 페이지: ${grLinks.map((l) => gr(l.href, l.label)).join(' · ')}</p>`
+        : '') +
+      '</section>'
+    : '';
   const body = wrap(
     [
-      `<h1 class="font-serif text-3xl font-bold">${esc(TAGLINE)}</h1>`,
-      `<p class="mt-2 text-ink-800">업종을 고르면 1위와 2위 브랜드를 AI 서비스별 언급 수·인용 출처·웹사이트 AI 크롤러 허용 여부로 비교하고, 경쟁 브랜드만 인용된 출처를 근거 숫자와 함께 이번 주 할 일로 만듭니다.</p>`,
-      `<h2 class="mt-6 border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">업종 ${s.categories.length}개 (질문 많은 순)</h2>`,
-      `<ul class="columns-1 sm:columns-2">${busiest.map((c) => `<li class="py-1">${app(`/c/${c.key}`, c.name_ko)} <span class="text-xs text-ink-600">질문 ${c.questions}</span></li>`).join('')}</ul>`,
+      `<h1 class="font-serif text-3xl font-bold leading-tight">${esc(TAGLINE)}</h1>`,
+      `<p class="mt-2 text-sm font-semibold text-ink-800">${esc(POSITIONING)}.</p>`,
+      `<p class="mt-2 text-ink-800">업종을 고르면 1위와 2위 브랜드를 AI 서비스별 언급 수·인용 출처·웹사이트 AI 크롤러 허용 여부로 비교하고, 경쟁 브랜드만 인용된 출처(타 브랜드 공식 사이트는 참고로 분리)를 근거 숫자와 함께 이번 주 할 일 1곳으로 만듭니다. 실행한 출처는 측정 주와 함께 저장해 다음 주에 자동 대조하고, 매주 월요일 오전 9시 캘린더 알림(.ics)을 받을 수 있습니다.</p>`,
+      `<p class="mt-2 text-sm text-ink-700">측정 주: ${esc(weekLabel(s.meta.week_start))}${s.meta.methodology_version ? ` · 방법론 v${esc(s.meta.methodology_version)}` : ''} · 출처: ${gr('https://www.genrank.com', 'GenRank.com')} API v2</p>`,
+      findingsHtml,
+      `<h2 class="mt-8 border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">업종 ${s.categories.length}개 (질문 많은 순)</h2>`,
+      `<ul class="columns-1 sm:columns-2">${busiest.map((c) => `<li class="py-1">${app(`/c/${c.key}`, c.name_ko)} <span class="text-xs text-ink-600">질문 ${c.questions}</span> · ${gr(grCategoryUrl(c.key), 'GenRank.com')}</span></li>`).join('')}</ul>`,
       sourceLine(s),
     ].join(''),
   );

@@ -1,6 +1,7 @@
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { ApiError } from '../lib/api';
 import { useClient } from '../lib/hooks';
+import popular from '../data/popular.json';
 
 export function SampleBadge() {
   return <span className="inline-flex shrink-0 items-center rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">예시 데이터</span>;
@@ -29,7 +30,7 @@ export function Card({ title, children, aside, className = '' }: { title?: React
 export function Loading({ label = '불러오는 중', shape = 'block' }: { label?: string; shape?: 'block' | 'table' }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
-    const t = setTimeout(() => setSlow(true), 3000);
+    const t = setTimeout(() => setSlow(true), 1500);
     return () => clearTimeout(t);
   }, []);
   return (
@@ -58,13 +59,33 @@ export function Loading({ label = '불러오는 중', shape = 'block' }: { label
           <div className="h-24 w-full animate-pulse bg-ink-100 motion-reduce:animate-none" />
         </>
       )}
-      {slow && <p className="text-sm text-ink-600">GenRank.com API 응답을 기다리는 중입니다…</p>}
+      {slow && (
+        <p role="status" aria-live="polite" className="border border-amber-400 bg-amber-50 p-2 text-sm text-amber-950">
+          응답이 평소보다 늦습니다(1.5초 이상). GenRank.com API를 기다리는 중입니다 — 느리면 저장해 둔 지난 응답을 대신 보여 줍니다. 이 화면은 그대로 둬도 됩니다.
+        </p>
+      )}
     </div>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="border border-dashed border-ink-300 p-4 text-sm text-ink-700">{children}</p>;
+  return (
+    <div className="border border-dashed border-ink-300 p-4 text-sm text-ink-700">
+      <p>{children}</p>
+      <p className="mt-2 text-xs text-ink-600">
+        대신 인기 업종으로 보기:{' '}
+        {popular.categories.map((c, i) => (
+          <span key={c.key}>
+            {i > 0 && ' · '}
+            <a href={`/c/${c.key}`} className="underline decoration-ink-300 underline-offset-2 hover:text-accent-800">
+              {c.name_ko}
+            </a>
+          </span>
+        ))}
+        {' '}· <a href="/" className="underline decoration-ink-300 underline-offset-2 hover:text-accent-800">내 브랜드 검색</a>
+      </p>
+    </div>
+  );
 }
 
 export function errorMessage(error: unknown): string {

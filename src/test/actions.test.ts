@@ -81,10 +81,11 @@ describe('격차 계산', () => {
     expect(ownedBy('blog.naver.com', ud)).toBe(false);
     expect(ownedBy('udh.co.kr', null)).toBe(false);
     const me = ov([]);
-    const vs = { ...ov([['guro-ud.co.kr', 'other', 9], ['udc-bg.kr', 'other', 7], ['hira.or.kr', 'public', 5]]), entity: ud.entity } as OverviewResponse;
+    const vs = { ...ov([['guro-ud.co.kr', 'other', 9], ['udc-bg.kr', 'other', 7], ['hira.or.kr', 'public', 5], ['cafe.naver.com', 'community', 3]]), entity: ud.entity } as OverviewResponse;
     const g = sourceGap(me, vs, null);
-    expect(g.gap.map((r) => r.owner)).toEqual(['vs', 'vs', undefined]);
-    expect(buildNotes({ priorities: [], gap: g, citations: null, meName: 'A', vsName: 'B' }).map((i) => i.domain)).toEqual(['hira.or.kr']);
+    // hira.or.kr은 공공기관 공식 사이트(otherOrgSite)로 "타 브랜드 공식(참고)"로 분류해 자동 항목에서 뺀다
+    expect(g.gap.map((r) => r.owner)).toEqual(['vs', 'vs', 'other', undefined]);
+    expect(buildNotes({ priorities: [], gap: g, citations: null, meName: 'A', vsName: 'B' }).map((i) => i.domain)).toEqual(['cafe.naver.com']);
   });
 
   it('기본 비교쌍은 1위 vs 2위, 목록 밖 id·같은 id는 무시', () => {

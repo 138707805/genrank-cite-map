@@ -11,7 +11,9 @@ import { popularCategories } from './lib/popular';
 import { buildNotes, loadNoteState, loadPair, savedNotes, saveNoteState, savePair, updateSeenWeek, type ExportContext, type NoteState } from './lib/notes';
 import { grCategoryUrl } from './lib/genrank';
 import { useDocumentMeta } from './lib/meta';
-import { HOME_DESCRIPTION, HOME_TITLE, questionTitle } from './lib/seo';
+import { HOME_DESCRIPTION, HOME_TITLE, POSITIONING, questionTitle, type FindingsFile } from './lib/seo';
+import findingsJson from './data/findings.json';
+import { downloadIcs, loadWatches, removeWatch, type WatchEntry } from './lib/verify';
 import { categoryRoute, RouteContext, routeHref, shareUrl, useRoute, useRouteApi, type CategoryRoute, type View } from './lib/route';
 import { sourceLine, weekLabel } from './lib/week';
 import type {
@@ -456,6 +458,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
                 onToggleNote={toggleNote}
                 onToggleDone={toggleDone}
                 source={sourceLine(weekStart, methodology, client.mode === 'sample')}
+                weekStart={weekStart}
                 shareUrl={share}
               />
             ))}
@@ -511,10 +514,17 @@ function Summary({ matrix, citations, gapCount, me, vs, loading }: { matrix?: Ma
   );
 }
 
+const FINDINGS = findingsJson as FindingsFile;
+
 function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFooter: (f: FooterInfo) => void }) {
   useEffect(() => onFooter({}), [onFooter]);
   useDocumentMeta(HOME_TITLE, HOME_DESCRIPTION, '/');
   const saved = useMemo(() => savedNotes(), []);
+  const [watches, setWatches] = useState<WatchEntry[]>(() => loadWatches());
+  const dropWatch = (id: string) => {
+    removeWatch(id);
+    setWatches(loadWatches());
+  };
   const busiest = popularCategories(categories ?? [], 12);
   // 첫 화면 칩에도 있는 상위 3개를 한가할 때 미리 불러 둔다(src/lib/warm.ts 주석 참고). 다른 화면으로 가면 멈춘다.
   const client = useClient();
@@ -533,6 +543,71 @@ function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFoo
   }, [client, warmKeys]);
   return (
     <div className="space-y-10">
+      {watches.length > 0 && (
+        <section aria-labelledby="watches">
+          <h2 id="watches" className="border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">
+            다음 주 자동 대조 <span className="text-sm font-normal text-ink-600">저장한 공략 출처 {watches.length}건</span>
+          </h2>
+          <ul className="divide-y divide-ink-200">
+            {watches.slice(0, 6).map((w) => (
+              <li key={w.id} className="space-y-1 py-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <AppLink to={categoryRoute(w.cat, { view: 'gap', me: w.meId, vs: w.vsId })} className="min-h-11 content-center font-semibold underline decoration-ink-300 hover:decoration-accent-600">
+                    {w.catName}: {w.meName} vs {w.vsName}
+                  </AppLink>
+                  <span className="text-sm text-ink-700">
+                    {weekLabel(w.savedWeek)} 기준 · {w.domains.length}곳
+                  </span>
+                </div>
+                <p className="break-all text-xs text-ink-600">대조 대상: {w.domains.join(', ')}</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={() => downloadIcs(w, window.location.origin)} className="min-h-11 border border-ink-900 px-3 text-xs font-semibold hover:bg-ink-900 hover:text-paper-light">
+                    매주 월요일 9시 알림 (.ics)
+                  </button>
+                  <button type="button" onClick={() => dropWatch(w.id)} className="min-h-11 px-2 text-xs text-ink-600 underline decoration-ink-300 hover:text-accent-800">
+                    지우기
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="findings">
+        <h2 id="findings" className="border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">
+          이번 주 발견 TOP {FINDINGS.findings.length} <span className="text-sm font-normal text-ink-600">실제 GenRank.com 응답에서 계산</span>
+        </h2>
+        <p className="mt-2 text-sm text-ink-700">
+          측정 주: {weekLabel(FINDINGS.meta.week_start)} · {FINDINGS.meta.scope_note}
+        </p>
+        <ol className="mt-2 space-y-5">
+          {FINDINGS.findings.map((f, i) => (
+            <li key={f.id} className="border-t border-ink-300 pt-3">
+              <p className="text-xs font-semibold text-accent-800">
+                발견 {i + 1} · 측정 주 {weekLabel(FINDINGS.meta.week_start)}
+              </p>
+              <h3 className="mt-1 font-serif text-xl font-bold leading-snug">{f.headline}</h3>
+              <p className="mt-1 font-semibold tabular-nums">{f.stat}</p>
+              <p className="mt-1 text-sm text-ink-800">{f.detail}</p>
+              <p className="mt-1 text-xs text-ink-600">근거: {f.cite} · 출처: GenRank.com</p>
+              <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
+                {f.genrank.map((l) => (
+                  <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer" className="min-h-11 content-center underline decoration-ink-300 underline-offset-2 hover:text-accent-800">
+                    원본: {l.label} ↗
+                  </a>
+                ))}
+                {f.app.map((l) => (
+                  <a key={l.href} href={l.href} className="min-h-11 content-center underline decoration-ink-300 underline-offset-2 hover:text-accent-800">
+                    {l.label} →
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {saved.length > 0 && (
         <section aria-labelledby="resume">
           <h2 id="resume" className="border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">
@@ -555,18 +630,19 @@ function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFoo
 
       <section aria-labelledby="how">
         <h2 id="how" className="border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">
-          이렇게 씁니다
+          매주 월요일 출근 직후, 10초 안에
         </h2>
+        <p className="mt-2 text-sm font-semibold text-ink-800">{POSITIONING}.</p>
         <ol className="mt-3 space-y-3 text-ink-800">
           <li>
-            <strong>1. 진단</strong> — 위에서 내 브랜드 이름을 찾으면 그 브랜드가 순위에 오른 업종에서, 업종만 고르면 1위 브랜드를 기준으로, 경쟁 브랜드(기본: 1위 또는 2위)와 AI 서비스별 언급 수, 인용 출처, 웹사이트의 AI 크롤러 허용 여부로 나란히
-            비교합니다.
+            <strong>1. 10초 확인</strong> — 위에서 내 브랜드 이름을 찾으면 그 브랜드가 순위에 오른 업종에서, 경쟁 브랜드(기본: 1위 또는 2위)와 AI 서비스별 언급 수·인용 출처·사이트의 AI 크롤러 접근 여부를 나란히 봅니다. AI
+            6곳의 1위가 갈리는 곳, 막힌 크롤러, 사각지대 출처를 한 화면에 모읍니다.
           </li>
           <li>
-            <strong>2. 처방</strong> — 경쟁 브랜드 답변에만 인용된 출처와 업종 상위 브랜드가 함께 인용된 출처를, 응답 숫자와 이유를 붙여 이번 주 할 일로 만듭니다.
+            <strong>2. 이번 주 할 일 1곳</strong> — 경쟁 브랜드 답변에만 인용된 출처 중 규칙으로 고른 우선 공략 3곳과 유형별 할 일을 제시합니다. 다른 브랜드·기관 공식 사이트는 타 브랜드 공식(참고)로 분리합니다.
           </li>
           <li>
-            <strong>3. 체크</strong> — 한 일을 체크하면 이 브라우저에 주 단위로 남고, 새 측정 주가 들어오면 새 목록을 만듭니다. Markdown·CSV로 팀에 공유합니다.
+            <strong>3. 다음 주 자동 대조</strong> — 공략 출처를 측정 주와 함께 저장하면, 다음 주 GenRank.com 측정이 들어올 때 내 브랜드 상위 출처에 들어왔는지 자동으로 판정합니다. 매주 월요일 오전 9시 캘린더 알림(.ics)도 받습니다.
           </li>
         </ol>
       </section>

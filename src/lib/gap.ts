@@ -49,8 +49,9 @@ export interface SourceRow {
   vs?: OverviewSource;
   /** 카테고리 기준 이번 주(citations.domains). 없으면 이번 주 카테고리 인용 상위 목록 밖 */
   citation?: CitationDomain;
-  /** 브랜드 자체 사이트로 보이는 출처(규칙: ownedBy). 실행 노트 자동 항목에서 뺀다 */
-  owner?: 'me' | 'vs';
+  /** 브랜드 자체 사이트('me'|'vs') 또는 다른 브랜드·기관 공식 사이트('other' — 타 브랜드 공식(참고)).
+   *  실행 노트·우선 공략 자동 항목에서 뺀다 */
+  owner?: 'me' | 'vs' | 'other';
 }
 
 export interface SourceGap {
@@ -82,6 +83,19 @@ export function ownedBy(domain: string, ov: OverviewResponse | null): boolean {
     .some((l) => [...tokens].some((t) => l.startsWith(t) && l.length - t.length <= 2));
 }
 
+// 다른 브랜드·기관의 공식 사이트로 보이는 도메인(Cite-Map 해석 규칙). 예: dental.severance.healthcare(병원 공식), kuh.ac.kr(대학병원)
+// 글을 올릴 수 있는 매체·커뮤니티·디렉터리 유형은 제외하고, 기관·기타 유형만 본다.
+const OPEN_TYPES = new Set(['portal', 'social', 'community', 'directory', 'media', 'reference', 'shopping']);
+const ORG_TLD = /\.(ac\.kr|go\.kr|or\.kr|edu|gov|mil|re\.kr)$/i;
+const ORG_WORD = /(^|[.-])(dental|dent|hospital|clinic|medical|healthcare|medicine|univ|university|college|orthodontics|implant|surgery|치과|병원|의원|대학교|의료원)([.-]|$)/i;
+
+/** 타 브랜드·기관 공식 사이트 여부: 공공·학교 도메인이거나, 병원·대학 이름이 도메인에 들어 있으면 참고로만 분류 */
+export function otherOrgSite(domain: string, type?: string): boolean {
+  if (type && OPEN_TYPES.has(type)) return false;
+  const d = bareHost(domain);
+  return ORG_TLD.test(d) || ORG_WORD.test(d);
+}
+
 /** 출처 비교는 두 브랜드의 출처 목록이 다 있을 때만 한다. 한쪽이 없으면 상대 출처가 전부 "격차"로 잘못 잡힌다 */
 export const hasSources = (ov: OverviewResponse | undefined): ov is OverviewResponse => !!ov && !ov.partial.includes('sources');
 
@@ -93,7 +107,8 @@ export function sourceGap(me: OverviewResponse | null, vs: OverviewResponse | nu
     const m = meMap.get(domain);
     const v = vsMap.get(domain);
     const citation = byDomain.get(domain);
-    const owner = ownedBy(domain, vs) ? 'vs' : ownedBy(domain, me) ? 'me' : undefined;
+    const type = citation?.type ?? v?.type ?? m?.type ?? 'other';
+    const owner = ownedBy(domain, vs) ? 'vs' : ownedBy(domain, me) ? 'me' : otherOrgSite(domain, type) ? 'other' : undefined;
     return { domain, type: citation?.type ?? v?.type ?? m?.type ?? 'other', me: m, vs: v, citation, owner };
   };
   const all = [...new Set([...vsMap.keys(), ...meMap.keys()])].map(row);

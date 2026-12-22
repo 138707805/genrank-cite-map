@@ -36,6 +36,8 @@ export interface Targets {
   median: number | null;
   /** 자체 사이트·GenRank.com이라 후보에서 뺀 곳 */
   excluded: string[];
+  /** 다른 브랜드·기관 공식 사이트로 보여 "타 브랜드 공식(참고)"로 뺀 곳 — 공략 대상이 아니라 참고로만 보여 준다 */
+  reference: SourceRow[];
 }
 
 export const RULE_CHECKS = ['경쟁 답변 수가 후보 중앙값 이상', '질문 2개 이상에서 인용', 'AI 2곳 이상이 함께 인용', `이번 주 카테고리 인용 ${CATEGORY_TOP}위 안`];
@@ -90,7 +92,8 @@ export function rankTargets(sg: SourceGap, citations: CitationsResponse | null):
     tied: split ? ranked.filter((t) => t.place === edge.place) : [],
     ranked,
     median: mid,
-    excluded: sg.gap.filter((r) => r.owner || isGenRank(r.domain)).map((r) => r.domain),
+    excluded: sg.gap.filter((r) => (r.owner && r.owner !== 'other') || isGenRank(r.domain)).map((r) => r.domain),
+    reference: sg.gap.filter((r) => r.owner === 'other'),
   };
 }
 

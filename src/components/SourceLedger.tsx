@@ -77,7 +77,11 @@ export function SourceLedger({ sg, me, vs, citedList, surfaceTotal, noteDomains,
                       <Domain name={r.domain} />
                     </span>
                     <span className="block text-xs font-normal text-ink-600">{typeMeta(r.type).label}</span>
-                    {r.owner && <span className="mt-0.5 inline-block border border-ink-400 px-1 text-xs font-normal text-ink-700">{r.owner === 'vs' ? vs.name : me.name} 자체 사이트로 보임</span>}
+                    {r.owner && (
+                      <span className="mt-0.5 inline-block border border-ink-400 px-1 text-xs font-normal text-ink-700">
+                        {r.owner === 'other' ? '타 브랜드 공식(참고)' : `${r.owner === 'vs' ? vs.name : me.name} 자체 사이트로 보임`}
+                      </span>
+                    )}
                   </th>
                   <SourceCell s={r.me} max={max} color="bg-ink-800" />
                   <SourceCell s={r.vs} max={max} color="bg-accent-500" />

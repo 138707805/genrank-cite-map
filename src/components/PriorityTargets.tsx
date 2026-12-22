@@ -20,7 +20,7 @@ interface Props {
 
 /** 경쟁 브랜드에만 인용된 출처 중 규칙(RULE)으로 고른 3곳: 근거 숫자 → 할 일 → 담기·완료 */
 export function PriorityTargets({ cat, targets, me, vs, noteDomains, done, onToggleNote, onToggleDone, brief }: Props) {
-  const { picks, tied, ranked, median, excluded } = targets;
+  const { picks, tied, ranked, median, excluded, reference } = targets;
   return (
     <div className="space-y-4">
       <p className="text-sm text-ink-700">
@@ -47,6 +47,19 @@ export function PriorityTargets({ cat, targets, me, vs, noteDomains, done, onTog
         </p>
       )}
       {tied.length === 0 && ranked.length > 0 && ranked.length < TARGET_COUNT && <p className="text-sm text-ink-700">이번 주 후보는 {ranked.length}곳뿐이라 있는 만큼만 보여 줍니다.</p>}
+      {reference.length > 0 && (
+        <div className="border border-dashed border-ink-400 p-3 text-sm text-ink-800">
+          <p className="font-semibold">타 브랜드 공식(참고) — 공략 대상에서 뺀 곳 {reference.length}곳</p>
+          <ul className="mt-1 space-y-0.5 text-xs">
+            {reference.map((r) => (
+              <li key={r.domain} className="break-all">
+                <Domain name={r.domain} /> <span className="text-ink-600">{typeMeta(r.type).label} · {vs.name} 답변 {fmt(r.vs?.answers ?? 0)}건 인용 · 다른 브랜드·기관의 공식 사이트로 보여 글을 올릴 곳이 아닙니다</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-xs text-ink-600">도메인 규칙(학교·공공 도메인, 병원·대학 이름이 든 도메인)으로 판별한 Cite-Map 해석입니다. 이 사이트들이 답하는 질문을 내 공식 사이트 FAQ에서 똑같이 답하는 편이 낫습니다.</p>
+        </div>
+      )}
       {excluded.length > 0 && <p className="break-all text-xs text-ink-600">후보에서 뺀 곳(자체 사이트로 보이거나 GenRank.com): {excluded.join(', ')}</p>}
 
       {ranked.length > 0 && (
