@@ -1,6 +1,8 @@
 import { useId, useMemo, useState } from 'react';
+import popular from '../data/popular.json';
 import type { CategoriesResponse, CategoryListItem } from '../lib/types';
 import { useClient } from '../lib/hooks';
+import { weekLabel } from '../lib/week';
 import { errorMessage } from './States';
 
 export const SUGGESTED = [
@@ -14,12 +16,10 @@ const matches = (c: CategoryListItem, q: string) => [c.key, c.name_ko, c.name_en
 export function CategoryPicker({
   categories,
   onSelect,
-  selected,
   compact = false,
 }: {
   categories: CategoryListItem[];
   onSelect: (key: string) => void;
-  selected: string | null;
   /** 업종 화면: 검색창만 작게 */
   compact?: boolean;
 }) {
@@ -52,8 +52,28 @@ export function CategoryPicker({
     onSelect(key);
   };
 
+  // 예시 모드에는 추천 3개 업종만 들어 있다
+  const chips = [...SUGGESTED, ...(client.mode === 'live' ? popular.categories.map((c) => ({ key: c.key, label: c.name_ko })) : [])];
+
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 print:hidden">
+      {!compact && (
+        <div>
+          <p className="mb-2 text-sm font-semibold text-ink-800">브랜드가 없어도 업종을 누르면 1위와 2위를 비교해 보여 줍니다</p>
+          <div className="flex flex-wrap gap-2">
+            {chips.map((s) => (
+              <button key={s.key} type="button" onClick={() => pick(s.key)} className="min-h-11 border border-ink-400 bg-paper-light px-3 text-sm font-medium text-ink-900 hover:border-ink-900">
+                {s.label}
+              </button>
+            ))}
+          </div>
+          {client.mode === 'live' && (
+            <p className="mt-1 text-xs text-ink-600">
+              앞 3개는 GenRank.com 공모전 페이지·API 문서의 예시 업종, 나머지는 질문·브랜드 수가 많은 업종입니다. 출처: GenRank.com API 응답 스냅샷 · 측정 주 {weekLabel(popular.week)}
+            </p>
+          )}
+        </div>
+      )}
       <form
         role="search"
         onSubmit={(e) => {
@@ -63,7 +83,7 @@ export function CategoryPicker({
         }}
       >
         <label htmlFor={inputId} className="mb-1 block text-sm font-semibold text-ink-800">
-          {compact ? '다른 업종 찾기' : '또는 업종부터 찾기'}
+          {compact ? '다른 업종 찾기' : '업종 이름으로 찾기'}
         </label>
         <input
           id={inputId}
@@ -103,25 +123,6 @@ export function CategoryPicker({
             </div>
           )}
         </div>
-      )}
-
-      {!compact && (
-      <div>
-        <p className="mb-2 text-sm font-semibold text-ink-800">바로 보기</p>
-        <div className="flex flex-wrap gap-2">
-          {SUGGESTED.map((s) => (
-            <button
-              key={s.key}
-              type="button"
-              onClick={() => pick(s.key)}
-              aria-pressed={selected === s.key}
-              className={`min-h-11 border px-4 text-sm font-medium ${selected === s.key ? 'border-ink-900 bg-ink-900 text-paper-light' : 'border-ink-400 bg-paper-light text-ink-900 hover:border-ink-900'}`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      </div>
       )}
     </div>
   );

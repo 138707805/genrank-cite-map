@@ -25,7 +25,8 @@ export function Card({ title, children, aside, className = '' }: { title?: React
   );
 }
 
-export function Loading({ label = '불러오는 중' }: { label?: string }) {
+/** table: 순번·이름·숫자 칸이 있는 목록/표 자리, block: 그 밖 */
+export function Loading({ label = '불러오는 중', shape = 'block' }: { label?: string; shape?: 'block' | 'table' }) {
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setSlow(true), 3000);
@@ -34,9 +35,29 @@ export function Loading({ label = '불러오는 중' }: { label?: string }) {
   return (
     <div aria-busy="true" role="status" aria-live="polite" className="space-y-3 py-2">
       <span className="sr-only">{label}</span>
-      <div className="h-4 w-2/3 animate-pulse bg-ink-200" />
-      <div className="h-4 w-1/2 animate-pulse bg-ink-200" />
-      <div className="h-24 w-full animate-pulse bg-ink-100" />
+      {shape === 'table' ? (
+        <div className="divide-y divide-ink-200 border-y border-ink-300">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="grid animate-pulse grid-cols-[2.5rem_1fr_1fr] gap-4 py-4 motion-reduce:animate-none">
+              <div className="h-8 bg-ink-200" />
+              <div className="space-y-2">
+                <div className="h-4 w-4/5 bg-ink-200" />
+                <div className="h-3 w-3/5 bg-ink-100" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-3 bg-ink-100" />
+                <div className="h-3 w-2/3 bg-ink-100" />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="h-4 w-2/3 animate-pulse bg-ink-200 motion-reduce:animate-none" />
+          <div className="h-4 w-1/2 animate-pulse bg-ink-200 motion-reduce:animate-none" />
+          <div className="h-24 w-full animate-pulse bg-ink-100 motion-reduce:animate-none" />
+        </>
+      )}
       {slow && <p className="text-sm text-ink-600">GenRank.com API 응답을 기다리는 중입니다…</p>}
     </div>
   );

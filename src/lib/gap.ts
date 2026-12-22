@@ -82,6 +82,9 @@ export function ownedBy(domain: string, ov: OverviewResponse | null): boolean {
     .some((l) => [...tokens].some((t) => l.startsWith(t) && l.length - t.length <= 2));
 }
 
+/** 출처 비교는 두 브랜드의 출처 목록이 다 있을 때만 한다. 한쪽이 없으면 상대 출처가 전부 "격차"로 잘못 잡힌다 */
+export const hasSources = (ov: OverviewResponse | undefined): ov is OverviewResponse => !!ov && !ov.partial.includes('sources');
+
 export function sourceGap(me: OverviewResponse | null, vs: OverviewResponse | null, citations: CitationsResponse | null): SourceGap {
   const byDomain = new Map((citations?.domains ?? []).map((d) => [d.domain, d]));
   const meMap = new Map((me?.sources ?? []).map((s) => [s.domain, s]));
@@ -147,6 +150,7 @@ export interface SiteReadiness {
   citedAnswers: number;
   linkingDomains: number | null;
   topLinks: string[];
+  /** AI가 인용한 페이지 중 이 사이트로 링크한 곳(이 사이트의 페이지가 아니다) */
   citedPages: { week: string; pages: number; list: { url: string; answers: number }[] } | null;
 }
 

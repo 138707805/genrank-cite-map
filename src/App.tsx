@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ApiError, createLiveClient, createSampleClient, type Client, type Params } from './lib/api';
 import { CORE, markWarmed, shouldWarm, warmCategories } from './lib/warm';
 import { clearCache } from './lib/cache';
 import { DataContext, useAsync, useClient, type AsyncState } from './lib/hooks';
 import { detectMode } from './lib/sampleMode';
 import { buildCitationView, buildSurfaceRankings, contentPriorities, findAgreement } from './lib/transform';
-import { pickPair, sourceGap, surfaceGaps } from './lib/gap';
+import { hasSources, pickPair, sourceGap, surfaceGaps } from './lib/gap';
+import { rankTargets } from './lib/diagnosis';
+import { popularCategories } from './lib/popular';
 import { buildNotes, loadNoteState, loadPair, savedNotes, saveNoteState, savePair, updateSeenWeek, type ExportContext, type NoteState } from './lib/notes';
 import { grCategoryUrl } from './lib/genrank';
 import { useDocumentMeta } from './lib/meta';
 import { HOME_DESCRIPTION, HOME_TITLE, questionTitle } from './lib/seo';
-import { categoryRoute, RouteContext, routeHref, useRoute, useRouteApi, type Route, type View } from './lib/route';
-import { weekLabel } from './lib/week';
+import { categoryRoute, RouteContext, routeHref, shareUrl, useRoute, useRouteApi, type CategoryRoute, type View } from './lib/route';
+import { sourceLine, weekLabel } from './lib/week';
 import type {
   CategoriesResponse,
   CategoryListItem,
@@ -37,6 +39,7 @@ import { ActionNotes } from './components/ActionNotes';
 import { Questions } from './components/Questions';
 import { EntityPage } from './components/EntityPage';
 import { BrandSearch } from './components/BrandSearch';
+import { CopyButton } from './components/CopyButton';
 import { AppLink, GrLink } from './components/Links';
 import { Empty, ErrorBoundary, ErrorView, Loading, StaleNotice } from './components/States';
 
@@ -116,24 +119,29 @@ function Main() {
   const [footer, setFooter] = useState<FooterInfo>({});
   const categories = useAsync<CategoriesResponse>((signal) => client.get('categories', { language: 'ko' }, { signal }), [client]);
   const models = useAsync<ModelsResponse>((signal) => client.get('models', { language: 'ko' }, { signal }), [client]);
-  const cat = route.page === 'category' ? route.cat : null;
+  // 격차 진단은 인쇄용 리포트(PrintReport)에 출처 줄이 따로 있다
+  const report = route.page === 'category' && route.view === 'gap';
 
   return (
-    <div className="min-h-screen pb-20">
-      <Header mode={client.mode} week={footer.week} />
-      {client.mode === 'sample' && <ModeBanner />}
+    <div className="min-h-screen pb-20 print:min-h-0 print:pb-0">
+      <div className="print:hidden">
+        <Header mode={client.mode} week={footer.week} />
+        {client.mode === 'sample' && <ModeBanner />}
+      </div>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-6">
+      <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 print:max-w-none print:space-y-4 print:p-0">
         {route.page === 'home' && <BrandSearch />}
         {route.page !== 'entity' && (
-          <CategoryPicker
-            categories={categories.data?.categories ?? []}
-            onSelect={(key) => navigate(categoryRoute(key), 'push')}
-            selected={cat}
-            compact={route.page === 'category'}
-          />
+          <CategoryPicker categories={categories.data?.categories ?? []} onSelect={(key) => navigate(categoryRoute(key), 'push')} compact={route.page === 'category'} />
         )}
-        {categories.status === 'error' && <p className="text-sm text-rose-800">카테고리 목록을 불러오지 못했습니다. 추천 업종으로 바로 볼 수 있습니다.</p>}
+        {categories.status === 'error' && (
+          <p role="alert" className="flex flex-wrap items-center gap-3 text-sm text-accent-900 print:hidden">
+            업종 목록을 불러오지 못했습니다. {route.page === 'home' && '위의 업종 버튼으로는 바로 볼 수 있습니다.'}
+            <button type="button" onClick={categories.reload} className="min-h-11 border border-accent-700 px-3 font-medium text-accent-800 hover:bg-accent-50">
+              목록 다시 불러오기
+            </button>
+          </p>
+        )}
 
         {route.page === 'home' && <Home categories={categories.data?.categories} onFooter={setFooter} />}
         {route.page === 'entity' && <EntityPage slug={route.slug} categories={categories} onFooter={setFooter} />}
@@ -142,12 +150,12 @@ function Main() {
         )}
       </main>
 
-      <SourceFooter mode={client.mode} week={footer.week} methodology={footer.methodology} />
+      <div className={report ? 'print:hidden' : ''}>
+        <SourceFooter mode={client.mode} week={footer.week} methodology={footer.methodology} />
+      </div>
     </div>
   );
 }
-
-type CategoryRoute = Extract<Route, { page: 'category' }>;
 
 function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRoute; listItem?: CategoryListItem; models?: ModelsResponse; onFooter: (f: FooterInfo) => void }) {
   const client = useClient();
@@ -189,6 +197,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
   // 홈 "내 브랜드" 검색으로 온 브랜드가 상위 50 밖이면 overview(어차피 격차 진단에 쓰는 같은 요청)로 선택지에 넣는다
   const outside = route.me && rankings.status !== 'loading' && matrix.status !== 'loading' && !listed.some((o) => o.id === route.me) ? route.me : null;
   const outsideOv = useAsync<OverviewResponse>(outside ? (signal) => client.get(`entities/${outside}/overview`, { language: 'ko' }, { signal }) : null, [client, outside, refresh]);
+  const findingMe = outside !== null && !outsideOv.data && outsideOv.status !== 'error';
   const options = useMemo<BrandOption[]>(() => {
     const o = outsideOv.data;
     if (!outside || !o || o.entity.id !== outside) return listed;
@@ -198,7 +207,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
   const stored = useMemo(() => loadPair(cat), [cat]);
   const pair = pickPair(
     // 바깥 브랜드를 확인하는 동안은 고르지 않는다(1위로 잠깐 바뀌며 불필요한 요청이 나가지 않게)
-    outside && outsideOv.status === 'loading' ? [] : options.map((o) => o.id),
+    findingMe ? [] : options.map((o) => o.id),
     route.me ?? stored.me,
     route.vs ?? stored.vs,
   );
@@ -208,6 +217,16 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
     savePair(cat, meId, vsId);
     navigate({ ...route, me: meId, vs: vsId }, 'push');
   };
+
+  // 격차 진단 주소에는 보고 있는 두 브랜드를 항상 적어 둔다(새로고침·공유·뒤로가기가 같은 화면을 열도록).
+  // 주소에 적힌 브랜드를 못 찾아 다른 브랜드로 대신한 경우에는 주소를 덮어쓰지 않는다.
+  const listing = rankings.status === 'loading' || matrix.status === 'loading';
+  useEffect(() => {
+    if (view !== 'gap' || listing || !me || !vs || (route.me && route.vs)) return;
+    if ((route.me && route.me !== me.id) || (route.vs && route.vs !== vs.id)) return;
+    navigate({ ...route, me: me.id, vs: vs.id }, 'replace');
+  }, [view, listing, me, vs, route, navigate]);
+  const share = () => shareUrl(window.location.origin, route, me?.id ?? null, vs?.id ?? null, client.mode === 'sample');
 
   const overview = (id: string | undefined) => useAsync<OverviewResponse>(id ? (signal) => client.get(`entities/${id}/overview`, { language: 'ko' }, { signal }) : null, [client, id, refresh]);
   const meOv = overview(me?.id);
@@ -228,9 +247,10 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
     saveNoteState(cat, weekStart, next);
   };
 
-  const sg = useMemo(() => (meOv.data || vsOv.data ? sourceGap(meOv.data ?? null, vsOv.data ?? null, citations.data ?? null) : null), [meOv.data, vsOv.data, citations.data]);
+  const sg = useMemo(() => (hasSources(meOv.data) && hasSources(vsOv.data) ? sourceGap(meOv.data, vsOv.data, citations.data ?? null) : null), [meOv.data, vsOv.data, citations.data]);
+  const targets = useMemo(() => (sg ? rankTargets(sg, citations.data ?? null) : null), [sg, citations.data]);
   const priorities = useMemo(
-    () => (citations.data && r ? contentPriorities(buildCitationView(citations.data, graph.data ?? null, r.rankings), 5) : []),
+    () => (citations.data && r ? contentPriorities(buildCitationView(citations.data, graph.data ?? null, r.rankings), 6) : []),
     [citations.data, graph.data, r],
   );
   const items = useMemo(
@@ -309,7 +329,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
 
   return (
     <>
-      <section aria-labelledby="cat-title" className="space-y-4">
+      <section aria-labelledby="cat-title" className={`space-y-4 ${view === 'gap' ? 'print:hidden' : ''}`}>
         <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink-900 pb-3">
           <div className="min-w-0">
             <p className="text-sm text-ink-600">업종</p>
@@ -322,7 +342,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <ShareButton />
+            {view !== 'gap' && <CopyButton text={share} label="링크 복사" done="링크를 복사했습니다" fail="주소창의 링크를 복사해 주세요" />}
             <button type="button" onClick={doRefresh} className="min-h-11 border border-ink-400 px-3 text-sm font-medium hover:border-ink-900">
               새로고침
             </button>
@@ -356,11 +376,11 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
               </button>
             )}
           </div>
-          <Summary matrix={matrix.data} citations={citations.data} gapCount={sg?.gap.length ?? null} me={me?.name} vs={vs?.name} />
+          <Summary matrix={matrix.data} citations={citations.data} gapCount={sg?.gap.length ?? null} me={me?.name} vs={vs?.name} loading={!settled || matrix.status === 'loading'} />
         </div>
       </section>
 
-      <nav className="sticky top-0 z-20 -mx-4 border-b border-ink-300 bg-paper/95 px-4 backdrop-blur" aria-label="섹션">
+      <nav className="sticky top-0 z-20 -mx-4 border-b border-ink-300 bg-paper/95 px-4 backdrop-blur print:hidden" aria-label="섹션">
         <div role="tablist" aria-label="분석 섹션" onKeyDown={onTabKey} className="-mb-px flex gap-1 overflow-x-auto">
           {TABS.map((t) => (
             <button
@@ -392,7 +412,7 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
                     : '순위 데이터를 불러오지 못해 실행 노트를 만들 수 없습니다.'}
                 </Empty>
               ) : (
-                <Loading />
+                <Loading label="이번 주 할 일 만드는 중" shape="table" />
               )
             ) : (
               <ActionNotes
@@ -409,20 +429,34 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
               />
             ))}
           {view === 'gap' &&
-            (rankings.status === 'loading' || matrix.status === 'loading' ? (
-              <Loading />
+            (listing || findingMe ? (
+              <Loading label="두 브랜드 비교 준비 중" shape="table" />
+            ) : rankings.status === 'error' && !options.length ? (
+              <Empty>
+                {rankings.error instanceof ApiError && rankings.error.status === 404
+                  ? 'GenRank.com에 이 카테고리의 순위 데이터가 없어 비교할 브랜드가 없습니다. 다른 업종을 골라 주세요.'
+                  : '순위를 불러오지 못해 비교할 브랜드를 고를 수 없습니다. 위에서 다시 시도해 주세요.'}
+              </Empty>
             ) : (
               <BrandGap
+                cat={cat}
+                categoryName={name}
                 options={options}
                 me={me}
                 vs={vs}
                 onPair={setPair}
-                matrix={matrix.data}
-                citations={citations.data}
+                matrix={matrix}
+                citations={citations}
                 meOv={meOv}
                 vsOv={vsOv}
+                sg={sg}
+                targets={targets}
                 noteDomains={new Set(items.map((i) => i.domain))}
+                done={noteState?.done ?? []}
                 onToggleNote={toggleNote}
+                onToggleDone={toggleDone}
+                source={sourceLine(weekStart, methodology, client.mode === 'sample')}
+                shareUrl={share}
               />
             ))}
           {view === 'ai' && (
@@ -452,9 +486,9 @@ function CategoryView({ route, listItem, models, onFooter }: { route: CategoryRo
   );
 }
 
-function Summary({ matrix, citations, gapCount, me, vs }: { matrix?: MatrixResponse; citations?: CitationsResponse; gapCount: number | null; me?: string; vs?: string }) {
+function Summary({ matrix, citations, gapCount, me, vs, loading }: { matrix?: MatrixResponse; citations?: CitationsResponse; gapCount: number | null; me?: string; vs?: string; loading: boolean }) {
   const items: string[] = [];
-  if (gapCount !== null && me && vs) items.push(`${vs}만 연결된 출처 ${gapCount}곳 — ${me}에는 없는 곳 (격차 진단)`);
+  if (gapCount !== null && me && vs) items.push(`${vs}만 연결된 출처 ${gapCount}곳 — ${me} 상위 목록에는 없는 곳 (격차 진단)`);
   if (matrix?.rows.length) {
     const a = findAgreement(buildSurfaceRankings(matrix, 1));
     items.push(
@@ -464,8 +498,8 @@ function Summary({ matrix, citations, gapCount, me, vs }: { matrix?: MatrixRespo
     );
   }
   const topDomain = citations?.domains.length ? [...citations.domains].sort((x, y) => y.responses - x.responses)[0] : undefined;
-  if (topDomain) items.push(`이번 주 가장 많이 인용된 출처 ${topDomain.domain} (답변 ${topDomain.responses}개)`);
-  if (!items.length) return <p className="self-center text-sm text-ink-600">요약을 만드는 중입니다.</p>;
+  if (topDomain) items.push(`이번 주 가장 많이 인용된 출처 ${topDomain.domain} (답변 ${topDomain.responses}건)`);
+  if (!items.length) return loading ? <Loading label="요약 만드는 중" /> : <p className="self-center text-sm text-ink-700">이번 주에 요약할 데이터를 받지 못했습니다. 아래 섹션에서 항목별 상태를 볼 수 있습니다.</p>;
   return (
     <ul className="divide-y divide-ink-200 self-start border-y border-ink-200 text-sm text-ink-800">
       {items.map((t) => (
@@ -477,48 +511,12 @@ function Summary({ matrix, citations, gapCount, me, vs }: { matrix?: MatrixRespo
   );
 }
 
-function ShareButton() {
-  const [msg, setMsg] = useState('');
-  const timer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setMsg('링크를 복사했습니다');
-    } catch {
-      setMsg('주소창의 링크를 복사해 주세요');
-    }
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setMsg(''), 3000);
-  };
-  return (
-    <>
-      <button type="button" onClick={() => void copy()} className="min-h-11 border border-ink-400 px-3 text-sm font-medium hover:border-ink-900">
-        링크 복사
-      </button>
-      <span role="status" aria-live="polite" className="sr-only">
-        {msg}
-      </span>
-      {msg && (
-        <span className="self-center text-xs text-ink-700" aria-hidden>
-          {msg}
-        </span>
-      )}
-    </>
-  );
-}
-
 function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFooter: (f: FooterInfo) => void }) {
   useEffect(() => onFooter({}), [onFooter]);
   useDocumentMeta(HOME_TITLE, HOME_DESCRIPTION, '/');
   const saved = useMemo(() => savedNotes(), []);
-  // 상위 묶음(제품·서비스 등)보다 실제 업종(하위 카테고리가 없는 것)을 보여 준다
-  const parents = new Set((categories ?? []).map((c) => c.parent_key).filter(Boolean));
-  const busiest = [...(categories ?? [])]
-    .filter((c) => (c.questions ?? 0) > 0 && !parents.has(c.key))
-    .sort((a, b) => (b.questions ?? 0) - (a.questions ?? 0))
-    .slice(0, 12);
-  // 질문 많은 업종 상위 3개를 한가할 때 미리 불러 둔다(src/lib/warm.ts 주석 참고). 다른 화면으로 가면 멈춘다.
+  const busiest = popularCategories(categories ?? [], 12);
+  // 첫 화면 칩에도 있는 상위 3개를 한가할 때 미리 불러 둔다(src/lib/warm.ts 주석 참고). 다른 화면으로 가면 멈춘다.
   const client = useClient();
   const warmKeys = busiest.slice(0, 3).map((c) => c.key).join(',');
   useEffect(() => {
@@ -576,7 +574,7 @@ function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFoo
       {busiest.length > 0 && (
         <section aria-labelledby="busy">
           <h2 id="busy" className="border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">
-            질문이 많은 업종
+            질문·브랜드가 많은 업종
           </h2>
           <ul className="columns-1 gap-6 sm:columns-2">
             {busiest.map((c) => (

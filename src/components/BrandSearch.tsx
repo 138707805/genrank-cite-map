@@ -5,7 +5,7 @@ import { rankResults, type EntitySearchResponse, type SearchEntity } from '../li
 import { AppLink } from './Links';
 import { errorMessage } from './States';
 
-type State = { status: 'idle' } | { status: 'loading'; q: string } | { status: 'done'; q: string; items: SearchEntity[] } | { status: 'error'; q: string; message: string };
+type State = { status: 'idle' } | { status: 'loading'; q: string } | { status: 'done'; q: string; items: SearchEntity[] } | { status: 'error'; q: string; message: string; retry: boolean };
 
 const rate = (e: SearchEntity) => e.score_summary?.inclusion_rate_4w;
 
@@ -27,7 +27,7 @@ export function BrandSearch() {
       const r = await client.get<EntitySearchResponse>('entities/search', { language: 'ko', q: q.slice(0, 100), limit: 20 });
       if (n === seq.current) setState({ status: 'done', q, items: rankResults(r.data.entities) });
     } catch (e) {
-      if (n === seq.current) setState({ status: 'error', q, message: client.mode === 'sample' ? '예시 데이터(?sample=1)에는 브랜드 검색이 없습니다. 아래에서 업종을 골라 주세요.' : errorMessage(e) });
+      if (n === seq.current) setState({ status: 'error', q, message: client.mode === 'sample' ? '예시 데이터(?sample=1)에는 브랜드 검색이 없습니다. 아래에서 업종을 골라 주세요.' : errorMessage(e), retry: client.mode !== 'sample' });
     }
   };
 
@@ -72,9 +72,14 @@ export function BrandSearch() {
           </p>
         )}
         {state.status === 'error' && (
-          <p role="alert" className="border border-accent-300 bg-accent-50 p-3 text-sm text-accent-900">
-            {state.message}
-          </p>
+          <div role="alert" className="border border-accent-300 bg-accent-50 p-3 text-sm text-accent-900">
+            <p>{state.message}</p>
+            {state.retry && (
+              <button type="button" onClick={() => void run()} className="mt-2 min-h-11 border border-accent-700 px-3 font-medium text-accent-800 hover:bg-accent-100">
+                다시 찾기
+              </button>
+            )}
+          </div>
         )}
         {state.status === 'done' && state.items.length === 0 && (
           <p className="border border-dashed border-ink-400 bg-paper-light p-3 text-sm text-ink-700">

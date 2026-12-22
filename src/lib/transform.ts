@@ -293,7 +293,7 @@ export interface MovementRow {
 
 const major = (v: string | null | undefined) => (v ?? '').split('.')[0];
 /** 두 주 모두 버전이 있고 메이저가 다를 때만 단절로 본다(측정 중단 주는 null) */
-const isBreak = (a: string | null, b: string | null) => a !== null && b !== null && major(a) !== major(b);
+export const isBreak = (a: string | null, b: string | null) => a !== null && b !== null && major(a) !== major(b);
 
 export function changeOf(rank: number, previousRank: number | null, seenBefore: boolean): Change {
   if (previousRank === null) return seenBefore ? { kind: 'same' } : { kind: 'new' };

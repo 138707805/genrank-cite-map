@@ -184,13 +184,17 @@
                    "models": [ { "model_id", "trials", "mentions", "mean_rank", "cited" } ] } ],   // 상위 10
   "co_mentions": [ … ],                          // 상위 10
   "sources": [ { "domain", "type", "answers", "questions", "surfaces" } ],                 // 최근 4주, 상위 10
-  "trend": [ … ], "runs": [ … ], "regions": [ … ],
+  "trend": [ { "category": { "key", "name_ko", … }, "points": [ { "week_start", "methodology_version", "rank", "total" } ] } ],  // 업종별 최근 4주, 오래된 주부터. 점수 없음 (2026-12-22 실응답 확인)
+  "runs": [ … ], "regions": [ … ],
   "partial": []                                   // 계산하지 못한 항목 이름
 }
 ```
 
 - `sources[].answers`는 "이 브랜드를 언급한 답변 중 이 도메인을 인용한 답변 수(최근 4주)". 브랜드끼리 비교할 때는 같은 4주 창이지만, 브랜드별 상위 10개만 오므로 "목록에 없음 = 인용 0"은 아닐 수 있음 → 화면에 "브랜드별 상위 출처만 제공됨"을 적음.
 - 카테고리 `citations`(이번 주)와 기간·기준이 다르므로 "브랜드 기준 최근 4주" / "카테고리 기준 이번 주" 라벨을 나눠 표시.
+- `trend`는 방법론이 섞일 수 있음: 2026-12-22 응답의 4주는 4.3 → 7.0 → 7.1 → 7.2. 앞자리가 바뀐 주 앞뒤의 순위는 비교하지 않음.
+- `sources`에는 `genrank.com` 자신도 나올 수 있음 → 공략 후보에서 제외.
+- `site.cited_pages.list`는 이 사이트의 페이지가 아니라 **AI가 인용한 페이지 중 이 사이트로 링크한 곳**으로 읽음: 확인한 브랜드 4개의 목록이 모두 다른 도메인이고 항목마다 `links` 수가 있음(응답에서 추정, 공식 문서 문구로는 확인하지 못함).
 - `crawlers` 값은 robots.txt 규칙 판독 결과이며 실제 수집 여부가 아님.
 
 ### `GET /categories/{key}/questions?language=ko` — 질문 탭 (이번에 프록시 허용 목록에 추가)

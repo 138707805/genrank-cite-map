@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MatrixResponse } from '../lib/types';
 import { evidenceText, exportCsvRows, notesMarkdown, toCsv, type ExportContext } from '../lib/notes';
+import { RULE } from '../lib/diagnosis';
 import { typeMeta } from '../lib/palette';
 import type { Route } from '../lib/route';
 import { weekLabel } from '../lib/week';
@@ -161,7 +162,7 @@ export function ActionNotes({ ctx, matrix, sourcesLoading, gapUnavailable, newWe
 
       <Card title="이 목록은 어떻게 만들었나">
         <ul className="list-disc space-y-1 pl-5 text-sm text-ink-800">
-          <li>경쟁 브랜드 답변에서만 인용된 출처(브랜드 기준 최근 4주, GenRank.com overview.sources) 상위 5곳. 경쟁 브랜드의 자체 사이트(웹사이트 주소나 영문 이름이 도메인에 들어간 곳)는 뺍니다.</li>
+          <li>경쟁 브랜드 답변에서만 인용된 출처(브랜드 기준 최근 4주, GenRank.com overview.sources) 상위 5곳. 순서는 격차 진단의 우선 공략 3곳과 같은 규칙입니다. {RULE} 경쟁 브랜드의 자체 사이트(웹사이트 주소나 영문 이름이 도메인에 들어간 곳)와 genrank.com은 뺍니다.</li>
           <li>카테고리 1~3위와 연결되고 이번 주 많이 인용된 출처(graph·citations, 새 점수 없이 응답 숫자로만 정렬) 상위 5곳</li>
           <li>격차 화면에서 직접 담은 출처. 체크 표시는 이 브라우저에만 저장되며, 다음 주 새 측정이 들어오면 새 목록이 만들어집니다.</li>
           <li>“할 일” 문장은 출처 유형별 일반 가이드로, GenRank.com 데이터가 아닌 Cite-Map의 해석입니다. 실행해도 순위가 오른다는 보장은 아닙니다.</li>

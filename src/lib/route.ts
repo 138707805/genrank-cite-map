@@ -11,6 +11,8 @@ export type Route =
   | { page: 'category'; cat: string; view: View; me: string | null; vs: string | null; q: string | null }
   | { page: 'entity'; slug: string };
 
+export type CategoryRoute = Extract<Route, { page: 'category' }>;
+
 const KEY = /^[a-z0-9-]{1,80}$/;
 const ID = /^[A-Za-z0-9_-]{1,120}$/;
 const okSlug = (s: string | undefined) => (s && s.length <= 160 && !/[/?#\\]/.test(s) ? s : null);
@@ -23,7 +25,7 @@ const decode = (s: string) => {
   }
 };
 
-export function categoryRoute(cat: string, opts: Partial<{ view: View; me: string | null; vs: string | null; q: string | null }> = {}): Route {
+export function categoryRoute(cat: string, opts: Partial<{ view: View; me: string | null; vs: string | null; q: string | null }> = {}): CategoryRoute {
   return { page: 'category', cat, view: opts.view ?? DEFAULT_VIEW, me: opts.me ?? null, vs: opts.vs ?? null, q: opts.q ?? null };
 }
 
@@ -51,6 +53,13 @@ export function routeHref(r: Route): string {
   if (r.vs) p.set('vs', r.vs);
   const qs = p.toString();
   return qs ? `${path}?${qs}` : path;
+}
+
+/** 공유 주소: 저장된 비교쌍·기본값까지 me·vs로 적어, 받은 사람도 같은 화면을 본다. 예시 모드면 sample=1 유지 */
+export function shareUrl(origin: string, r: CategoryRoute, me: string | null, vs: string | null, sample = false): string {
+  const u = new URL(routeHref({ ...r, me: me ?? r.me, vs: vs ?? r.vs }), origin);
+  if (sample) u.searchParams.set('sample', '1');
+  return u.href;
 }
 
 export interface RouteApi {

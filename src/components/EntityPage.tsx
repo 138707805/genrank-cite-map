@@ -97,7 +97,7 @@ export function EntityPage({ slug, categories, onFooter }: { slug: string; categ
                       {s.domain} <span className="text-xs font-normal text-ink-600">{typeMeta(s.type).label}</span>
                     </span>
                     <span className="tabular-nums text-ink-700">
-                      답변 {fmt(s.answers)} · 질문 {s.questions} · AI {s.surfaces}곳
+                      답변 {fmt(s.answers)}건 · 질문 {s.questions}개 · AI {s.surfaces}곳
                     </span>
                   </li>
                 ))}

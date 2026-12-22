@@ -14,7 +14,7 @@ export function Header({ mode, week }: { mode: DataMode | null; week?: string })
               Cite-Map
             </AppLink>
           </p>
-          <h1 className="mt-1 max-w-2xl text-base text-ink-800">{TAGLINE}</h1>
+          <h1 className="mt-1 max-w-2xl text-balance text-base text-ink-800">{TAGLINE}</h1>
         </div>
         {mode === 'live' && week && <span className="text-sm text-ink-700">측정 주 {week}</span>}
         {mode === 'sample' && <SampleBadge />}

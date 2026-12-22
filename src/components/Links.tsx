@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { grEntityUrl } from '../lib/genrank';
 import { useClient } from '../lib/hooks';
 import { onAppLinkClick, routeHref, useRouteApi, type Route } from '../lib/route';
@@ -26,6 +26,20 @@ export function BrandName({ name, slug, className = '' }: { name: string; slug?:
     <GrLink href={grEntityUrl(slug)} className={className}>
       {name}
     </GrLink>
+  );
+}
+
+/** 좁은 칸에서 도메인이 글자 중간이 아니라 점 뒤에서 줄바꿈되게 */
+export function Domain({ name }: { name: string }) {
+  return (
+    <>
+      {name.split(/(?<=\.)/).map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
+    </>
   );
 }
 

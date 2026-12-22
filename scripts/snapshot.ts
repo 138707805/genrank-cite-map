@@ -3,6 +3,7 @@
 //   npx vite-node scripts/snapshot.ts -- --from 파일.json --week 2026-12-20   → 이미 받은 categories 응답으로 만들기(호출 0)
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { CategoriesResponse, RankingsResponse } from '../src/lib/types';
+import { popularFile } from '../src/lib/popular';
 import type { Snapshot } from '../src/lib/seo';
 
 const args = process.argv.slice(2);
@@ -58,4 +59,6 @@ const snap: Snapshot = {
 };
 // 한 줄에 카테고리 하나: 주간 갱신 diff를 읽기 쉽게
 writeFileSync(OUT, `{"meta":${JSON.stringify(snap.meta)},\n"categories":[\n${snap.categories.map((c) => JSON.stringify(c)).join(',\n')}\n]}\n`);
+// 첫 화면 업종 칩(스냅샷 전체는 300KB라 브라우저로 보내지 않는다)
+writeFileSync('src/data/popular.json', `${JSON.stringify(popularFile(snap), null, 2)}\n`);
 console.log(`스냅샷 ${snap.categories.length}개 카테고리 → ${OUT} (측정 주 ${week})`);

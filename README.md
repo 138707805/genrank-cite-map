@@ -21,9 +21,9 @@
 
 ### 스크린샷
 
-| 내 브랜드 검색 | 격차 진단 — 출처 격차 | 이번 주 할 일 체크리스트 |
+| 내 브랜드 검색 | 격차 진단 — 이번 주 우선 공략 3곳 | 이번 주 할 일 체크리스트 |
 | --- | --- | --- |
-| ![내 브랜드 이름 입력과 검색 결과 — 동명 브랜드를 업종으로 구분](docs/screenshots/brand-search.png) | ![경쟁 브랜드만 인용된 출처와 브랜드별 근거 숫자](docs/screenshots/gap.png) | ![체크박스·진행률·Markdown/CSV 내보내기](docs/screenshots/action-notes.png) |
+| ![내 브랜드 이름 입력과 검색 결과 — 동명 브랜드를 업종으로 구분](docs/screenshots/brand-search.png) | ![이번 주 우선 공략 3곳과 조건별 근거 숫자, 할 일](docs/screenshots/gap.png) | ![체크박스·진행률·Markdown/CSV 내보내기](docs/screenshots/action-notes.png) |
 
 **써 보셨다면 GitHub Star를 눌러 주세요.** 다른 업종·브랜드에서 써 본 결과나 고칠 점은 Issue로 알려 주시면 반영합니다.
 
@@ -38,15 +38,19 @@
 1. **내 브랜드 이름을 넣습니다**(또는 업종을 고릅니다). 첫 화면 맨 위 "내 브랜드 이름 입력"은 `GET /entities/search`로 브랜드를 찾고, 동명 브랜드는 업종·유형으로 구분해 보여 줍니다. 고르면 그 브랜드의 주 업종 격차 진단(`/c/{key}?view=gap&me={id}`)으로 바로 가며, 경쟁 브랜드는 1위(내가 1위면 2위)로 자동 선택됩니다. 상위 50 밖 브랜드도 overview로 선택지에 넣습니다.
 2. **이번 주 할 일**(기본 화면)
    - 내 브랜드(기본: 1위)와 경쟁 브랜드(기본: 2위)를 비교해 만든 체크리스트입니다. 항목마다 **이유(규칙 문장)**, **근거 숫자**(GenRank.com 응답 그대로), **대표 페이지 최대 3개**, **할 일(Cite-Map 해석)** 이 붙습니다.
-   - 항목 출처: ① 경쟁 브랜드 답변에만 인용된 출처(브랜드 기준 최근 4주, `overview.sources`) 상위 5곳 — 경쟁 브랜드 자체 사이트는 제외 ② 카테고리 1~3위와 연결되고 이번 주 많이 인용된 출처(`graph`·`citations`) 상위 5곳 ③ 격차 화면에서 직접 담은 출처. 새 점수·가중치는 만들지 않고 응답 숫자로만 정렬합니다.
+   - 항목 출처: ① 경쟁 브랜드 답변에만 인용된 출처(브랜드 기준 최근 4주, `overview.sources`) 상위 5곳(순서는 아래 우선 공략과 같은 규칙) — 경쟁 브랜드 자체 사이트와 genrank.com은 제외 ② 카테고리 1~3위와 연결되고 이번 주 많이 인용된 출처(`graph`·`citations`) 상위 5곳 ③ 격차 화면에서 직접 담은 출처. 가중치를 곱한 점수는 만들지 않고 응답 숫자와 공개한 조건으로만 정렬합니다.
    - 체크하면 이 브라우저에 **측정 주 + 업종** 단위로 저장(`localStorage`)되고, 상단 요약에 "이번 주 할 일 N개 중 M개 완료"가 크게 보입니다. 첫 화면의 "이어서 하기"에서 다시 엽니다.
    - **새 측정 주가 들어오면** 새 목록을 만들고 "새 측정 주가 반영됐습니다: 이전 주 → 이번 주"를 알립니다(지난 주 체크는 그 주에 남음). "새로고침"은 해당 업종·두 브랜드 캐시를 비우고 다시 부릅니다.
    - **Markdown 복사**(체크 표시·근거·출처 줄 포함), **CSV 다운로드**(UTF-8 BOM·CRLF, `= + - @`로 시작하는 칸은 앞에 `'`를 붙여 수식 실행 방지): 표 1 브랜드×AI 서비스 언급, 표 2 출처 격차.
 3. **격차 진단** (`?view=gap&me={id}&vs={id}`)
-   - 상위 20 브랜드(+ matrix 행)에서 내 브랜드·경쟁 브랜드 선택, "서로 바꾸기". 선택은 주소와 브라우저에 남습니다.
+   - 상위 20 브랜드(+ matrix 행)에서 내 브랜드·경쟁 브랜드 선택, "서로 바꾸기". 선택은 주소와 브라우저에 남고, 주소에 없던 기본 비교쌍도 채워 넣어 새로고침·공유·뒤로가기가 같은 비교를 엽니다.
+   - **이번 주 우선 공략 3곳**: 경쟁 브랜드에만 인용된 출처(자체 사이트·genrank.com 제외) 중에서 조건 4개 — ① 경쟁 답변 수가 후보 중앙값 이상 ② 질문 2개 이상에서 인용 ③ AI 2곳 이상이 함께 인용 ④ 이번 주 카테고리 인용 10위 안 — 가운데 맞는 개수가 많은 순으로 고릅니다. 개수가 같으면 답변 → 질문 → AI 수 → 이번 주 카테고리 답변 순으로 비교하고, 그래도 같으면 **순서를 정하지 않고 자리를 비워 둡니다**. 규칙·중앙값·충족 여부를 화면에 그대로 적고, 곳마다 유형, 대표 페이지, GenRank.com 원본 링크, 유형별 할 일 3단계, 담기/빼기·"이번 주에 했음"이 붙습니다.
+   - **1:1 출처 역산표**: 출처마다 내 브랜드 최근 4주 · 경쟁 브랜드 최근 4주 · 카테고리 전체 이번 주를 나란히 놓고 경쟁만(격차) / 공통 / 나만(강점)으로 묶습니다. "목록에 없음"이 인용 0이 아니라는 점(브랜드마다 상위 10곳만 제공)과 두 기간의 차이를 표 아래에 적습니다.
+   - **최근 4주 순위 추세·출처 쏠림**: `overview.trend`의 주간 순위를 두 브랜드 같이 그리고 몇 계단 움직였는지 문장으로 적습니다(방법론 앞자리가 바뀐 주는 비교에서 제외, 기록이 4주 미만이면 "표본 부족"). 쏠림은 상위 1곳·3곳 답변 ÷ 받은 상위 출처(최대 10곳) 답변 합계이며, 1곳 50% 또는 3곳 80% 이상이면 경고합니다. 이 기준은 Cite-Map의 해석입니다.
+   - **복사 도구**: 닫힌(또는 일부만 열린) AI 크롤러만 넣은 `robots.txt` 줄, 우선 공략 3곳의 근거·대표 페이지·할 일·완료 표시를 담은 Markdown **공략 브리프**, 두 브랜드가 담긴 **비교 주소**.
+   - **인쇄 / PDF 저장**: 화면과 별도로 짠 A4 진단 리포트(한 줄 진단, AI별 격차, 우선 공략, 추세·쏠림, 출처·측정 주·방법론)만 인쇄됩니다.
    - **한 줄 진단** + **AI 서비스별 언급 비교**: `mentions/trials`, 언급률 = mentions ÷ trials × 100, 차이(내 − 경쟁, %p). 시행 수가 같으면 언급 수로, 다르면 언급률로 앞섬을 판단합니다.
-   - **출처 격차**: 경쟁만(격차) · 내 브랜드만(강점) · 공통. 각 출처에 **브랜드 기준 최근 4주**(답변·질문·AI 수)와 **카테고리 기준 이번 주**(인용 답변·인용 AI 수/전체)를 따로 적고, 대표 URL 최대 3개와 "실행 노트에 담기/빼기" 버튼.
-   - **사이트, AI가 읽을 수 있나**(`entity.site`): robots.txt·sitemap·llms.txt, AI 크롤러 19종 열림/닫힘(닫힌 AI 크롤러 강조), 최근 4주 이 사이트를 인용한 답변 수, Common Crawl 링크 도메인 수·상위 도메인, 인용된 페이지. 정보가 없으면 "GenRank.com에 이 브랜드의 웹사이트 정보가 저장돼 있지 않습니다".
+   - **사이트, AI가 읽을 수 있나**(`entity.site`): robots.txt·sitemap·llms.txt, AI 크롤러 19종 열림/닫힘(닫힌 AI 크롤러 강조), 최근 4주 이 사이트를 인용한 답변 수, Common Crawl 링크 도메인 수·상위 도메인, AI가 인용한 페이지 중 이 사이트로 링크한 곳. 정보가 없으면 "GenRank.com에 이 브랜드의 웹사이트 정보가 저장돼 있지 않습니다".
    - overview 일부를 계산하지 못한 경우(`partial`), 브랜드가 matrix 상위에 없는 경우, 브랜드가 2개 미만인 경우를 각각 안내합니다.
 4. **질문** (`/c/{key}/q/{질문 slug}`): GenRank.com이 이 업종에 묻는 질문 목록(`/categories/{key}/questions`). 질문을 누르면 두 브랜드의 최근 4주 포함률·평균 순위·AI별 결과, 각 질문에 GenRank.com 질문 페이지 링크.
 5. **인용 출처 · AI별 언급 · 순위 변동 · 한·영 비교**: 1차 버전의 출처 역산(출처 우선순위·유형 지형도·도메인→브랜드 연결), AI 서비스별 1~5위, 지난주 대비 ▲/▼/NEW와 8주 추이, 한국어 vs 영어(북미) 인덱스 비교.
@@ -70,7 +74,7 @@
 
 | 주소 | 내용 | 첫 HTML |
 | --- | --- | --- |
-| `/` | 한 줄 설명 + 내 브랜드 검색 + 업종 선택 | 정적 사전 렌더(설명 + 업종 561개 링크) |
+| `/` | 한 줄 설명 + 내 브랜드 검색 + 업종 버튼·검색 | 정적 사전 렌더(설명 + 업종 561개 링크) |
 | `/c/{key}?view=notes\|gap\|citations\|ai\|questions\|trend\|compare&me=&vs=` | 업종 화면 | 업종마다 정적 HTML `dist/c/{key}.html` 561개. 없는 업종은 Pages Function(`functions/c/[key].ts`)이 **404** |
 | `/c/{key}/q/{질문 slug}` | 질문 상세 | Pages Function이 질문 목록 API(에지 캐시)로 질문 제목·설명·자기 주소 canonical·og·요약을 넣음. 없는 질문·업종은 404 |
 | `/e/{브랜드 slug}` | 브랜드 | 스냅샷 상위 3은 스냅샷으로, 그 밖은 `/entities/search`(같은 slug)+overview로 title·description·og·요약을 넣음. 없는 브랜드는 404 |
@@ -81,7 +85,7 @@
 - 예전 주소 `?cat=…&view=…`도 그대로 열리고 새 주소로 바꿔 적습니다. 업종·브랜드 선택은 `pushState`(뒤로가기 가능), 섹션 전환은 `replaceState`. "링크 복사"는 새 주소를 복사합니다.
 - **정적 사전 렌더**(`npm run build` 마지막 단계 `scripts/prerender.ts`, 추가 패키지 없이 `vite-node`로 실행): 페이지마다 `<title>`, `meta description`, `canonical`, `og:title/description/url/image/locale`, `twitter:card`와 본문(업종 이름, 질문·브랜드 수, 상위 3개 브랜드와 GenRank.com 점수, 측정 주·방법론·스냅샷 생성일, GenRank.com 링크, "실시간 분석 열기")을 넣습니다. JavaScript가 켜지면 React가 이 내용을 실시간 화면으로 바꿉니다.
 - **카테고리 스냅샷** `data/categories-snapshot.json`: `GET /categories?language=ko` 응답에서 측정 질문이 있는 561개 업종의 key·이름·질문 수·브랜드 수·상위 3(`leaders`)만 담고, `meta.note = "출처: GenRank.com API 응답 스냅샷"`·측정 주·방법론을 적었습니다. 갱신: `npm run snapshot`(배포된 프록시로 `limit=200` 페이지 호출 + rankings 1회).
-- `dist/sitemap.xml`(홈 + 업종 561 + 브랜드 1,396 URL), `public/robots.txt`(`/api/` 제외), `public/og.png`(1200×630, `scripts/make-og.py`·Pillow·Noto Serif KR(SIL OFL)로 생성). 빌드 결과 파일 수는 568개로 Cloudflare Pages 한도(20,000개) 안이며, 넘으면 빌드가 실패하도록 검사합니다.
+- `dist/sitemap.xml`(홈 + 업종 561 + 브랜드 1,396 URL), `public/robots.txt`(`/api/` 제외), `public/og.png`(1200×630, `scripts/make-og.py`·Pillow·Noto Serif KR(SIL OFL)로 생성). 빌드 결과 파일 수는 569개로 Cloudflare Pages 한도(20,000개) 안이며, 넘으면 빌드가 실패하도록 검사합니다.
 
 ---
 
@@ -99,14 +103,14 @@
 | `GET /categories/{key}/matrix?limit=50` | AI 서비스별 언급 비교 |
 | `GET /categories/{key}/citations?limit=30&urls=3` | 이번 주 카테고리 인용·대표 URL |
 | `GET /categories/{key}/graph` | 출처→상위 브랜드 연결(우선순위) |
-| `GET /entities/{id}/overview?language=ko` | 두 브랜드의 출처(최근 4주)·질문·사이트 판독 |
+| `GET /entities/{id}/overview?language=ko` | 두 브랜드의 출처(최근 4주)·주간 순위 추세(`trend`)·질문·사이트 판독 |
 | `GET /categories/{key}/questions?language=ko` | 질문 목록(질문 탭을 열 때만), 질문 주소의 첫 HTML(서버) |
 | `GET /categories/{key}/history?weeks=8&top=10` | 순위 변동 탭을 열 때만 |
 | `GET /models` | AI 서비스 이름 |
 | `GET /categories?language=en&q=…` 등 en 라우트 | 한·영 비교 탭을 열 때만 |
 
 - 업종 첫 진입 호출: 카테고리 목록·models(24시간 캐시) + rankings·matrix·citations·graph + overview 2회. 이후 브라우저 캐시(6시간)와 에지 캐시(목록 24시간·그 밖 6시간)를 씁니다.
-- 홈을 연 브라우저는 세션당 한 번, 4초 뒤 한가할 때 질문 많은 업종 상위 3개의 rankings·matrix·citations·graph를 1.5초 간격으로 미리 불러 둡니다(최대 12회, 에지에 신선한 저장본이 있으면 업스트림 호출 0회, 오류·저장본 응답이 오면 즉시 멈춤). 예약 워크플로는 일요일 하루 한도(100회)를 혼자 쓸 수 있어 쓰지 않습니다.
+- 홈을 연 브라우저는 세션당 한 번, 4초 뒤 한가할 때 질문·브랜드가 많은 업종 상위 3개의 rankings·matrix·citations·graph를 1.5초 간격으로 미리 불러 둡니다(최대 12회, 에지에 신선한 저장본이 있으면 업스트림 호출 0회, 오류·저장본 응답이 오면 즉시 멈춤). 예약 워크플로는 일요일 하루 한도(100회)를 혼자 쓸 수 있어 쓰지 않습니다.
 - 자세한 응답 형태: [`docs/GENRANK_API_NOTES.md`](docs/GENRANK_API_NOTES.md) · 설계: [`docs/SPEC.md`](docs/SPEC.md) · 원문: <https://www.genrank.com/api/v2/docs.md>
 
 ---
@@ -152,10 +156,10 @@ npx wrangler pages dev dist
 
 | 심사 기준 | 이 작품의 대응 |
 | --- | --- |
-| 독창성 | 순위·브랜드 확인 대시보드가 아니라 **진단 → 처방(이번 주 할 일) → 체크(주 단위 진행률·내보내기)** 로 끝나는 도구. 할 일마다 규칙 이유와 근거 숫자를 붙임. |
+| 독창성 | 순위·브랜드 확인 대시보드가 아니라 **진단 → 처방(이번 주 할 일) → 체크(주 단위 진행률·내보내기)** 로 끝나는 도구. 경쟁 브랜드에만 인용된 출처에서 거꾸로 "이번 주 우선 공략 3곳"을 공개된 규칙으로 고르고, 근거 숫자가 붙은 브리프로 바로 복사. |
 | 데이터의 새 쓰임 | 두 브랜드의 overview.sources를 맞대어 "경쟁 브랜드에만 인용되는 출처"를 찾고, entity.site로 닫힌 AI 크롤러를 찾음 — GenRank.com 응답 없이는 알 수 없는 사실. 근거 숫자는 응답 그대로. |
 | 사용자와 문제 | 첫 화면 한 줄 설명(h1) + 바로 보이는 업종 선택. 설명 없이 체크리스트로 시작. 새 측정 주마다 새 목록 → 다시 올 이유. |
-| 핵심 기능 | 다음 행동(체크할 항목)이 화면 맨 앞, 진행률·저장·Markdown/CSV로 화면에서 이어 감. |
+| 핵심 기능 | 다음 행동(체크할 항목)이 화면 맨 앞, 진행률·저장·Markdown/CSV, 공략 브리프·robots.txt 줄 복사, A4 진단 리포트 인쇄로 화면 밖 실행까지 이어 감. |
 | 디자인 | 종이톤 배경·먹색 글자·벽돌색 강조 하나, 세리프 제목·표·목록·가로줄 중심. 그라데이션·이모지 아이콘·한쪽 색 띠 카드·비슷한 카드 격자·유리 상자 없음. 360px부터 가로 넘침 없음, 터치 대상 44px, 키보드·aria(axe 검사 통과). |
 | 검색 노출 | 첫 HTML에 내용(홈 + 업종 561개 정적 생성), 페이지별 title·description·og:image, 업종·질문·브랜드별 주소, sitemap·robots. |
 | GenRank.com 연결 | 업종·브랜드·질문 원본 링크, 데이터 옆 측정 주, 새 측정 주 감지 시 노트 새로 만들기. |
@@ -187,11 +191,13 @@ functions/
 src/
   App.tsx                   주소 → 홈/업종/브랜드 화면, 업종 화면 조립(요약·탭·실행 노트 상태)
   server/genrank.ts         Pages Function용: 프록시 처리기로 API 호출, 앱 HTML 응답, 업종 확인 (브라우저 번들에 들어가지 않음)
-  components/               BrandSearch(내 브랜드 검색), ActionNotes(실행 노트), BrandGap(격차·사이트 AI 준비), Questions, EntityPage, Links(GenRank 링크),
+  components/               BrandSearch(내 브랜드 검색), ActionNotes(실행 노트), BrandGap(격차 진단 조립·사이트 AI 준비), PriorityTargets(우선 공략 3곳),
+                            SourceLedger(1:1 역산표), TrendFocus(추세·쏠림), PrintReport(인쇄 리포트), CopyButton, Questions, EntityPage, Links(GenRank 링크),
                             CategoryPicker, SurfaceSplit, CitationMap, LanguageCompare, RankMovement, Header, SourceFooter, States
-  lib/                      gap.ts(격차·자체 사이트·크롤러), notes.ts(노트·저장·Markdown/CSV), route.ts(주소), seo.ts(정적 HTML),
+  lib/                      gap.ts(격차·자체 사이트·크롤러), diagnosis.ts(우선 공략·쏠림·추세·robots.txt·브리프), popular.ts(첫 화면 업종), notes.ts(노트·저장·Markdown/CSV), route.ts(주소), seo.ts(정적 HTML),
                             genrank.ts(원본 링크), meta.ts(title·og 갱신), entitySearch.ts(브랜드 검색), warm.ts(인기 업종 예열),
                             sampleMode.ts(연결 확인), api.ts, cache.ts, transform.ts, week.ts, types.ts, palette.ts
+  data/popular.json         첫 화면 업종 버튼(스냅샷에서 생성)
   data/sample.ts            "예시 데이터" (실제 API 응답과 같은 shape, meta.sample = true)
   test/                     격차·노트·내보내기·주소 / 사전 렌더·/e 함수 / 프록시 / 화면(샘플·live·오류·격차·노트·탭)
 scripts/
