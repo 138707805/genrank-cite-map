@@ -1,16 +1,25 @@
-# Cite-Map — AI 출처 역산기 (GenRank.com 공모전 개발 트랙)
+# Cite-Map — AI 의견 충돌·사각지대 레이더 & 다음 주 자동 대조 (GenRank 2027 개발 트랙 0037)
 
 [![라이브](https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EB%B8%8C-genrank--cite--map.pages.dev-9a3412)](https://genrank-cite-map.pages.dev) [![CI](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml/badge.svg)](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-374151)](LICENSE) [![Data: GenRank.com API v2](https://img.shields.io/badge/data-GenRank.com%20API%20v2-374151)](https://www.genrank.com/api/v2/docs.md)
 
-**1인 앱 개발자·동네 가게 사장님·마케터가 "내 업종·브랜드가 ChatGPT·네이버 AI·Claude·Gemini·구글 AI 개요 추천 1~5위에 오르려면 어디에 글을 써야 할지"를 정할 때 여는 도구입니다.**
+**매주 월요일 출근 직후, 1인 창업자·동네 병원/매장 담당자가 지난주 AI 추천 변동과 막힌 크롤러·보완할 출처 1곳을 10초 안에 확인하고 캘린더 알림(.ics)까지 챙기는 도구입니다.**
 
-지금은 AI 추천에 뜨려면 어디에 무엇을 올려야 할지 감으로 고민하고, AI 서비스마다 추천이 어떻게 다른지 일일이 물어봐야 합니다. Cite-Map은 **GenRank.com API v2**의 AI별 언급 수·인용 출처·브랜드 개요(overview)·사이트 판독 정보를 엮어, **내 브랜드와 경쟁 브랜드의 차이를 진단하고 → 이번 주 할 일로 처방하고 → 체크리스트로 끝까지 가도록** 돕습니다. 핵심 결과(경쟁 브랜드만 인용된 출처, AI 서비스별 언급 차이, 닫힌 AI 크롤러)는 GenRank.com 응답이 없으면 알 수 없는 사실이라, 이 서비스는 **GenRank.com 데이터 없이는 성립하지 않습니다.**
+**한국어 AI 6곳이 어디서 정반대로 추천하는지, 공식 사이트를 열어 두고도 왜 빠지는지 GenRank.com 실제 데이터로 밝혀 이번 주에 할 일 1곳으로 바꾸고, 실행한 출처를 다음 주에 자동 대조합니다.** 흔한 "내 브랜드 AI 노출 진단 리포트"가 아니라, 실제 API 응답에서 계산한 **이번 주 발견 TOP 5**(AI 의견 충돌 · 1·2위 격차 · 막힌 AI 크롤러 · 1위만 읽는 출처 · 최대 상승 브랜드)를 첫 HTML에 그대로 싣고, 타 브랜드·기관 공식 사이트는 **타 브랜드 공식(참고)**로 분리합니다.
 
-> GenRank.com 개발·영상 공모전 2027 · **개발 트랙 출품작(참가 번호 0037)** · 마감 2027-01-11 23:59 KST · [공식 페이지](https://www.genrank.com/ko-kr/contest)
+| 데스크톱 1440px — 이번 주 발견 TOP 5 | 모바일 390px |
+| --- | --- |
+| ![데스크톱 1440px 홈: 고정 사용자 문구와 이번 주 발견 TOP 5 실제 응답 카드](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/home-desktop-1440.png) | ![모바일 390px 홈: 반응형 한 줄 소개와 인기 업종 칩](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/home-mobile-390.png) |
+| ![격차 진단 1440px: 타 브랜드 공식(참고) 분리와 다음 주 자동 대조](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/gap-desktop-1440.png) | ![격차 진단 390px: 우선 공략 3곳과 다음 주 자동 대조](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/gap-mobile-390.png) |
 
-**라이브: <https://genrank-cite-map.pages.dev>** — 실제 GenRank.com API v2 데이터로 동작합니다(Cloudflare Pages + Pages Functions, 서버 Secret `GENRANK_API_KEY`).
+- **실행 방법 3줄** — Node.js 20+ · `npm ci` · `npm run dev` (또는 라이브 <https://genrank-cite-map.pages.dev>)
+- **테스트·빌드** — `npm test` **13 files · 124 tests passed** · `npm run build` 통과 (홈 1 + 업종 561개 정적 사전 렌더, sitemap 1,958 URL) · GitHub Actions CI success
+- **이번 주 실제 발견 TOP 3** (측정 주 2026-52주, 2026-12-20 기준 · 방법론 v7.2 · [`src/data/findings.json`](src/data/findings.json), [`scripts/findings.ts`](scripts/findings.ts)가 실제 API 응답으로만 계산)
+  1. **스낵 및 과자 — AI 6곳 중 6곳이 서로 다른 브랜드를 1위로 꼽음**: GPT-6 Luna → 새우깡·Orion Pocachip Original / Naver AI Briefing → 해태 허니버터칩 청양트러플 / Claude Haiku 5.5 → 허니버터칩 … ([GenRank 카테고리](https://www.genrank.com/ko-kr/c/products-food-snacks))
+  2. **공임나라 — 자동차 정비소 2위인데 robots.txt가 AI 크롤러 7개를 막아 둠** (CCBot·GPTBot·Amazonbot·ClaudeBot·Bytespider·Google-Extended 외 1개): 상위 3위 브랜드 48곳 중 사이트 판독 정보가 있는 33곳을 보니 1곳이 닫힘 ([GenRank 브랜드](https://www.genrank.com/ko-kr/e/%EA%B3%B5%EC%9E%84%EB%82%98%EB%9D%BC))
+  3. **치아교정 — 서울바른교정치과 네트워크 20위 → 4위 (16계단 상승)**: 이번 주 상위 20위 안에서 가장 크게 오른 브랜드 ([GenRank 카테고리](https://www.genrank.com/ko-kr/c/services-health-orthodontics))
+- **라이브**: <https://genrank-cite-map.pages.dev> — GenRank.com API v2 실데이터, Cloudflare Pages + Pages Functions(서버 Secret `GENRANK_API_KEY`, 브라우저로 키가 내려가지 않음) · 공식 페이지 [GenRank 2027 공모전](https://www.genrank.com/ko-kr/contest) · 마감 2027-01-11 23:59 KST
 
-**한 줄 개요** — 내 브랜드 이름을 넣으면, AI 답변이 경쟁 브랜드에만 인용하는 출처를 GenRank.com 데이터로 찾아 "이번 주 할 일" 체크리스트로 바꿔 줍니다.
+**한 줄 개요** — 내 브랜드 이름을 넣으면, AI 답변이 경쟁 브랜드에만 인용하는 출처를 GenRank.com 데이터로 찾아 "이번 주 할 일" 1곳으로 바꾸고, 저장한 출처를 다음 주 측정이 들어오면 실제 API 응답으로 반영 여부를 자동 판정합니다(매주 월요일 오전 9시 `.ics` 캘린더 알림).
 
 ### 데모 영상
 
@@ -27,13 +36,22 @@
 
 **써 보셨다면 GitHub Star를 눌러 주세요.** 다른 업종·브랜드에서 써 본 결과나 고칠 점은 Issue로 알려 주시면 반영합니다.
 
-> **In English** — Cite-Map turns GenRank.com API v2 data into a weekly to-do list for getting your brand recommended by AI assistants (ChatGPT, Gemini, Claude, Naver AI and more).
+> **In English** — Cite-Map is a disagreement-and-blind-spot radar for Korean AI recommendations, with next-week auto-verification. Every Monday morning right after arriving at work, a solo founder or a local clinic/shop owner sees in 10 seconds where the six Korean AI assistants recommend in opposite directions, which top-ranked site blocks AI crawlers, and which one source to fix this week — then saves it and gets an automatic check next week plus a Monday 9 a.m. `.ics` calendar reminder.
 > Type your brand name, and it finds the sources AI answers cite for your competitor but not for you, with the raw numbers from GenRank.com next to each one.
 > Check items off week by week; everything runs on the official GET API through a server-side proxy, and the API key never reaches the browser.
 
 ---
 
+## Iteration 1 (2026-12-23) — AI 의견 충돌·사각지대 레이더 & 다음 주 자동 대조
+
+- **이번 주 발견 TOP 5 (홈 첫 HTML 정적 마크업)** — `scripts/findings.ts`가 GenRank.com API v2의 실제 응답(업종 16개의 rankings·matrix·citations, 상위 3위 브랜드 48곳의 overview, 561개 업종 스냅샷 점수)으로 계산해 `src/data/findings.json`에 저장합니다. 홈 첫 HTML에 발견마다 정확한 수치·측정 주(2026-52주, 2026-12-20 기준)·방법론 v7.2·데이터별 `https://www.genrank.com/ko-kr/c/…`·`/e/…` 원본 링크와 Cite-Map 화면 링크를 직접 넣습니다(홈 한 곳에 GenRank 카테고리 링크 571개).
+- **타 브랜드 공식(참고) 분리** — 치과 기본 비교(유디치과 vs 서울대학교치과병원)에서 `dental.severance.healthcare`, `kuh.ac.kr` 같은 다른 병원·대학 공식 사이트가 「이번 주 우선 공략 3곳」에 들어가던 문제를 고쳤습니다. 공공·학교 도메인(`.ac.kr`·`.go.kr` 등)이나 병원·대학 이름이 든 도메인은 글을 올릴 곳이 아니므로 공략 후보에서 빼고 「타 브랜드 공식(참고)」로 따로 보여 줍니다(도메인 규칙, Cite-Map 해석).
+- **실행 → 다음 주 자동 대조** — 공략 출처를 측정 주와 함께 브라우저(localStorage)에 저장하고, 다음 측정 주가 들어오면 `overview.sources` 응답으로 “내 브랜드 상위 출처에 들어왔는지(반영) / 아직 상위 10곳 밖인지”를 자동 판정합니다. **매주 월요일 오전 9시(KST) 반복 `.ics` 캘린더 알림** 버튼(8주 반복, 일정을 누르면 비교 화면), 홈의 「다음 주 자동 대조」 목록.
+- **고정 사용자·순간** — “매주 월요일 출근 직후, 1인 창업자·동네 병원/매장 담당자가 지난주 AI 추천 변동과 막힌 크롤러·보완할 출처 1곳을 10초 안에 확인하고 캘린더 알림까지 챙기는 도구”를 홈 첫 HTML·헤더·README 최상단·제출 설명에 통일했습니다(넓은 “1인 개발자·사장님·마케터” 문구 제거).
+- **안정성·검색 노출** — 응답이 1.5초 넘게 걸리면 늦은 응답 안내 배너, 빈 결과에는 인기 업종 대안 링크. 페이지마다 고유 `<title>`·`description`·`canonical`·`og:title`·`og:description`·`og:image:alt`·`twitter:title`·`twitter:description`을 넣었습니다.
+
 ## 이렇게 씁니다 (진단 → 처방 → 체크)
+
 
 1. **내 브랜드 이름을 넣습니다**(또는 업종을 고릅니다). 첫 화면 맨 위 "내 브랜드 이름 입력"은 `GET /entities/search`로 브랜드를 찾고, 동명 브랜드는 업종·유형으로 구분해 보여 줍니다. 고르면 그 브랜드의 주 업종 격차 진단(`/c/{key}?view=gap&me={id}`)으로 바로 가며, 경쟁 브랜드는 1위(내가 1위면 2위)로 자동 선택됩니다. 상위 50 밖 브랜드도 overview로 선택지에 넣습니다.
 2. **이번 주 할 일**(기본 화면)

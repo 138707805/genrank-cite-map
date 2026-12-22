@@ -543,6 +543,7 @@ function Home({ categories, onFooter }: { categories?: CategoryListItem[]; onFoo
   }, [client, warmKeys]);
   return (
     <div className="space-y-10">
+      <p className="border-l-4 border-accent-700 pl-3 text-sm font-semibold leading-relaxed text-ink-800">{POSITIONING}.</p>
       {watches.length > 0 && (
         <section aria-labelledby="watches">
           <h2 id="watches" className="border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">
