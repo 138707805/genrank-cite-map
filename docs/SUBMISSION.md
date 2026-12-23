@@ -1,7 +1,7 @@
 # 공모전 제출 값 — 개발 트랙 (Iteration 3 · 2026-12-24)
 
 > GenRank.com 개발·영상 공모전 2027 · 개발 트랙 · 참가 번호 0037 · 마감 2027-01-11 23:59 KST
-> Iteration 3 「동네 호명부」 제출본입니다(4차 재심사 · 현재 제출본은 Iteration 2 커밋 `1a49208`, 3차 49.7/80).
+> Iteration 3 「동네 호명부」 4차 재심사 제출본입니다. 코드·README·화면은 PR #7 머지 커밋 `5ac4c3c`(2026-12-24 01:43 KST)에 들어 있고, 프로덕션 배포는 그 다음 배포 https://a040aac4.genrank-cite-map.pages.dev → https://genrank-cite-map.pages.dev 입니다.
 
 ## ① 작품 이름
 
@@ -12,7 +12,9 @@
 ## ② GitHub 공개 저장소 커밋 주소 (제출 시 갱신)
 
 - 저장소: <https://github.com/138707805/genrank-cite-map> (public, MIT)
-- 브랜치: `main` (PR #7 `iter3-rollcall` 머지)
+- 브랜치: `main` (PR #7 `iter3-rollcall` 머지 — `5ac4c3c` Merge pull request #7)
+- 코드·후크: `16d8ff6` (첫 화면 후크) · `6f08249` (모바일 리드 접기·README·스크린샷·제출 초안) · `759ec85` (동네 호명부 전환)
+- 제출 커밋(이 문서 커밋)은 `main` 최신 커밋 주소로 제출합니다.
 
 ## ③ 배포 주소
 
@@ -51,7 +53,7 @@ Claude Code로 코드 대부분 작성, 요구사항·설계·검수·배포는 
 - [x] `npm run build` 통과 (홈 1 + 동네 67 + 동네×업종 2,759 + 업종 561, sitemap 4,784, dist 3,395파일)
 - [x] GitHub CI success (`16d8ff6`, 문서 커밋 push 뒤)
 - [x] 프리뷰 라이브 검증(1440·390) — 22/22 PASS (후크 첫 화면 900px 안, 동네·업종 전환, 내 가게 확인, 전국 비교 자동 표시, 가로 넘침 0)
-- [ ] `main` 머지·배포 → 라이브 200 확인
+- [x] `main` 머지·배포 → 라이브 200 확인 (2026-12-24 01:44 KST, `/api/health` hasKey:true, 프로덕션 Playwright 22/22 PASS)
 - [ ] 새 시연 영상 공개 업로드
-- [ ] 대표 승인 뒤 재제출
+- [x] 대표 승인 뒤 재제출 (상시 위임 — 2026-12-22 무제한 재제출 지시)
 - [x] API 키 저장소·화면 비노출(서버 Secret만)
