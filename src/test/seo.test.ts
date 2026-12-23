@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyPage, categoryPage, entityPage, esc, homePage, sitemap, type Snapshot } from '../lib/seo';
+import { applyPage, categoryPage, entityPage, esc, homePage, regionPage, sitemap, type RegionsSnapshot, type RollCallSnapshot, type Snapshot } from '../lib/seo';
+import regionsJson from '../../data/regions-snapshot.json';
+import rollcallJson from '../data/rollcall-snapshot.json';
 import snapshot from '../../data/categories-snapshot.json';
 
 const snap: Snapshot = {
@@ -27,7 +29,7 @@ describe('정적 사전 렌더', () => {
     const p = categoryPage(snap.categories[1], snap);
     expect(p.path).toBe('/c/health-dental');
     const html = applyPage(TEMPLATE, p);
-    expect(html).toContain('<title>치과 &lt;&amp;&gt; AI 추천 순위·인용 출처 — Cite-Map</title>');
+    expect(html).toContain('<title>치과 &lt;&amp;&gt; AI 추천 데이터·인용 출처 — 동네 호명부</title>');
     expect(html).toContain('<link rel="canonical" href="https://genrank-cite-map.pages.dev/c/health-dental" />');
     expect(html).toContain('og:image" content="https://genrank-cite-map.pages.dev/og.png"');
     expect(html).toContain('twitter:card');
@@ -41,7 +43,7 @@ describe('정적 사전 렌더', () => {
     expect(html).toContain('방법론 v7.2');
     expect(html).not.toContain('<&>');
     // 다시 적용해도 표시가 남아 있어 함수(/e)에서 재사용 가능
-    expect(applyPage(html, homePage(snap))).toContain('<title>Cite-Map');
+    expect(applyPage(html, homePage(snap))).toContain('<title>동네 호명부');
   });
 
   it('표시가 없는 템플릿은 실패, esc는 HTML 특수문자를 막는다', () => {
@@ -52,7 +54,7 @@ describe('정적 사전 렌더', () => {
   it('브랜드 페이지·sitemap', () => {
     expect(entityPage('없음', snap)).toBeNull();
     const e = entityPage('ud', snap)!;
-    expect(e.title).toBe('유디치과 AI 추천 순위·인용 출처 — Cite-Map');
+    expect(e.title).toBe('유디치과 AI 추천 데이터·인용 출처 — 동네 호명부');
     expect(e.description).toContain('치과 <&> 2위');
     const xml = sitemap(['/', '/c/health-dental'], snap.meta.generated_at);
     expect(xml).toContain('<loc>https://genrank-cite-map.pages.dev/c/health-dental</loc><lastmod>2026-12-21</lastmod>');
@@ -63,5 +65,49 @@ describe('정적 사전 렌더', () => {
     expect(s.meta.note).toBe('출처: GenRank.com API 응답 스냅샷');
     expect(s.categories.length).toBeGreaterThan(500);
     expect(s.categories.every((c) => c.questions > 0 && c.leaders.every((l, i) => l.rank === i + 1))).toBe(true);
+  });
+
+  it('동네 호명부 홈 첫 HTML: 실제 응답 스냅샷(평촌 치과)의 질문·숫자·문장·출처와 동네 67곳 링크', () => {
+    const regions = regionsJson as unknown as RegionsSnapshot;
+    const rollcall = rollcallJson as unknown as RollCallSnapshot;
+    const p = homePage(snap, regions, rollcall);
+    expect(p.title).toContain('동네 호명부');
+    expect(p.body).toContain('“평촌 치과 추천해 줘”');
+    // 첫 화면 후크: 동네 이름을 빼면(전국 질문) vs 넣으면 — 스냅샷 숫자 그대로
+    expect(p.body).toContain('동네 이름을 빼면');
+    expect(rollcall.national?.silent.length).toBeGreaterThan(0);
+    expect(p.body).toContain(`AI ${rollcall.answered}곳 중 ${rollcall.national!.silent.length}곳은 가게 이름을 하나도 대지 않았습니다`);
+    expect(p.body).toContain('동네 이름을 넣으면');
+    expect(p.body).toContain(`AI ${rollcall.answered}곳이 ${rollcall.stats.namedThisWeek}곳을 부릅니다`);
+    expect(p.body).toContain(`<strong>${rollcall.stats.named4w}곳</strong>`);
+    expect(p.body).toContain(`<strong>${rollcall.stats.namedThisWeek}곳</strong>`);
+    expect(p.body).toContain(`<strong>${rollcall.stats.unanimous}곳</strong>`);
+    expect(p.body).toContain(esc(rollcall.top[0].name));
+    expect(p.body).toContain('실시간으로 열기 — 내 가게 이름이 불렸는지 확인');
+    expect(p.body).toContain('href="/r/gg-anyang/services-health-dental"');
+    expect(p.body).toContain('href="/r/gg-anyang"');
+    expect(p.body).toContain('href="/r/seoul-gangnam"');
+    expect(p.body).toContain('측정 주 2026-52주 (2026-12-20 기준)');
+    expect(p.body).toContain('출처:');
+    expect(p.body).toContain('GenRank.com');
+    expect(p.body).toContain('https://www.genrank.com/ko-kr/q/');
+    expect(regions.regions.length).toBe(67);
+  });
+
+  it('동네 페이지 /r/{slug}: 동네 이름·별칭·발표된 업종별 호명부 링크·출처', () => {
+    const r = regionsJson as unknown as RegionsSnapshot;
+    const anyang = r.regions.find((x) => x.slug === 'gg-anyang')!;
+    const p = regionPage(anyang, snap);
+    expect(p.path).toBe('/r/gg-anyang');
+    expect(p.title).toContain('평촌');
+    const html = applyPage(TEMPLATE, p);
+    expect(html).toContain('href="https://genrank-cite-map.pages.dev/r/gg-anyang"');
+    expect(html).toContain('평촌에서 AI가 부르는 가게');
+    expect(html).toContain('AI가 아는 동네 이름: 평촌, 안양, 범계, 인덕원');
+    expect(html).toContain('href="/r/gg-anyang/services-health-dental"');
+    expect(html).toContain('href="/r/gg-anyang/services-beauty-hair"');
+    expect(html).not.toContain('href="/r/gg-anyang/places-dining"'); // 발표 전 업종은 뺀다
+    expect(html).toContain('출처:');
+    expect(html).toContain('GenRank.com');
   });
 });

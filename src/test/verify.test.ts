@@ -3,8 +3,9 @@ import { checkWatch, loadWatch, loadWatches, nextMondayNine, nextMondayNineFrom,
 import { otherOrgSite } from '../lib/gap';
 import { homePage } from '../lib/seo';
 import type { OverviewResponse } from '../lib/types';
-import findings from '../data/findings.json';
-import type { FindingsFile, Snapshot } from '../lib/seo';
+import type { RegionsSnapshot, RollCallSnapshot, Snapshot } from '../lib/seo';
+import regionsJson from '../../data/regions-snapshot.json';
+import rollcallJson from '../data/rollcall-snapshot.json';
 
 const entry: WatchEntry = {
   id: 'services-health-dental:me:vs',
@@ -64,7 +65,7 @@ describe('다음 주 자동 대조', () => {
     const ics = weeklyReminderIcs('https://genrank-cite-map.pages.dev', now);
     expect(ics).toContain('DTSTART;TZID=Asia/Seoul:20261228T090000');
     expect(ics).toContain('RRULE:FREQ=WEEKLY;COUNT=8');
-    expect(ics).toContain('SUMMARY:Cite-Map 주간 확인 — AI 6곳 딴소리 지도');
+    expect(ics).toContain('SUMMARY:동네 호명부 주간 확인 — 우리 동네에서 AI가 부르는 가게');
     expect(ics).toContain('URL:https://genrank-cite-map.pages.dev/');
     expect(ics).toContain('BEGIN:VALARM');
   });
@@ -80,20 +81,27 @@ describe('타 브랜드 공식(참고) 판별', () => {
   });
 });
 
-describe('첫 HTML의 이번 주 발견 TOP 5', () => {
-  it('실제 응답에서 계산한 발견과 측정 주·GenRank.com 데이터별 원본 링크·Cite-Map 연결을 담는다', () => {
-    expect(findings.findings).toHaveLength(5);
-    expect(findings.meta.week_start).toBe('2026-12-20');
+describe('첫 HTML의 동네 호명부 (실제 응답 스냅샷)', () => {
+  it('스냅샷은 실제 GenRank.com 응답에서 세었고, 측정 주·방법론·질문·동네 링크를 담는다', () => {
+    const roll = rollcallJson as unknown as RollCallSnapshot;
+    const regions = regionsJson as unknown as RegionsSnapshot;
+    expect(roll.question.text).toBe('평촌 치과 추천해 줘');
+    expect(roll.week_start).toBe('2026-12-20');
+    expect(roll.methodology_version).toBe('7.2');
+    expect(roll.stats.named4w).toBeGreaterThanOrEqual(roll.stats.namedThisWeek);
+    expect(roll.stats.unanimous).toBeLessThanOrEqual(roll.stats.namedThisWeek);
+    expect(roll.top.length).toBeGreaterThan(0);
+    expect(roll.top[0].modelCount).toBe(roll.answered);
+    expect(roll.top[0].quote?.text.length).toBeGreaterThan(20);
+    expect(regions.meta.note).toContain('GenRank.com');
+    expect(regions.regions.length).toBe(67);
+
     const snap = { meta: { generated_at: '2026-12-21T14:24:20Z', week_start: '2026-12-20', methodology_version: '7.2', note: '출처: GenRank.com API 응답 스냅샷' }, categories: [] } as Snapshot;
-    const p = homePage(snap, findings as FindingsFile);
-    expect(p.body).toContain('이번 주 발견 TOP 5');
-    expect(p.body).toContain('측정 주: 2026-52주 (2026-12-20 기준)');
+    const p = homePage(snap, regions, roll);
+    expect(p.body).toContain('“평촌 치과 추천해 줘”');
+    expect(p.body).toContain('측정 주 2026-52주 (2026-12-20 기준)');
     expect(p.body).toContain('방법론 v7.2');
-    for (const f of findings.findings) {
-      expect(p.body).toContain(f.stat.replace(/&/g, '&amp;'));
-      for (const l of f.genrank) expect(p.body).toContain(`href="${l.href.replace(/&/g, '&amp;')}"`);
-    }
-    expect(p.body).toMatch(/https:\/\/www\.genrank\.com\/ko-kr\/c\//);
-    expect(p.body).toContain('https://www.genrank.com/ko-kr/e/');
+    expect(p.body).toContain(roll.top[0].name);
+    expect(p.body).toContain(roll.sources[0].domain);
   });
 });

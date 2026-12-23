@@ -11,7 +11,7 @@ export function Header({ mode, week }: { mode: DataMode | null; week?: string })
         <div className="min-w-0">
           <p className="font-serif text-3xl font-bold tracking-tight text-ink-900">
             <AppLink to={{ page: 'home' }} className="no-underline hover:text-accent-800">
-              Cite-Map
+              동네 호명부
             </AppLink>
           </p>
           <h1 className="mt-1 max-w-2xl text-balance text-base text-ink-800">{TAGLINE}</h1>

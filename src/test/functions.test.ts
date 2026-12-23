@@ -79,7 +79,7 @@ describe('/c/{key}/q/{slug} 함수', () => {
     const res = await renderQuestion(c, CAT.key, 'best-dentist');
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain(`<title>가장 좋은 치과는 어디인가요? — ${esc(CAT.name_ko)} AI 답변·추천 브랜드 · Cite-Map</title>`);
+    expect(html).toContain(`<title>가장 좋은 치과는 어디인가요? — ${esc(CAT.name_ko)} AI 답변·추천 브랜드 · 동네 호명부</title>`);
     expect(canonical(html)).toBe(`https://genrank-cite-map.pages.dev/c/${CAT.key}/q/best-dentist`);
     expect(html).toContain('property="og:url" content="https://genrank-cite-map.pages.dev/c/');
     expect(html).toContain('<h1 class="mt-2 font-serif text-3xl font-bold">가장 좋은 치과는 어디인가요?</h1>');
@@ -125,7 +125,7 @@ describe('/e/{slug} 함수', () => {
     const l = CAT.leaders[0];
     const c = ctx('https://h/e/x');
     const html = await (await renderEntity(c, encodeURIComponent(l.slug))).text();
-    expect(html).toContain(`<title>${esc(l.name)} AI 추천 순위·인용 출처 — Cite-Map</title>`);
+    expect(html).toContain(`<title>${esc(l.name)} AI 추천 데이터·인용 출처 — 동네 호명부</title>`);
     expect(canonical(html)).toBe(`https://genrank-cite-map.pages.dev/e/${encodeURIComponent(l.slug)}`);
     expect(c.calls).not.toHaveBeenCalled();
   });
@@ -141,7 +141,7 @@ describe('/e/{slug} 함수', () => {
     const res = await renderEntity(c, encodeURIComponent('가람치과-수원'));
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('<title>가람치과 수원 AI 추천 순위·인용 출처 — Cite-Map</title>');
+    expect(html).toContain('<title>가람치과 수원 AI 추천 데이터·인용 출처 — 동네 호명부</title>');
     expect(canonical(html)).toBe(`https://genrank-cite-map.pages.dev/e/${encodeURIComponent('가람치과-수원')}`);
     expect(html).toContain(`${esc(CAT.name_ko)} 37위/216`);
     expect(html).toContain('측정 주 2026-52주');

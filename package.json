@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "description": "Cite-Map — AI 6곳 딴소리 지도 (합의 vs 충돌) · GenRank.com API v2",
+  "description": "동네 호명부 — 우리 동네 이름으로 AI에게 물으면 AI가 부르는 가게 · GenRank.com API v2 · GenRank 2027 개발 트랙 0037",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && vite-node scripts/prerender.ts",

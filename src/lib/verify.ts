@@ -179,12 +179,12 @@ export function weeklyReminderIcs(origin: string, now: Date = new Date()): strin
   const start = nextMondayNineFrom(now);
   const end = new Date(start.getTime() + 10 * 60_000);
   const url = `${origin}/`;
-  const title = 'Cite-Map 주간 확인 — AI 6곳 딴소리 지도';
-  const desc = `매주 월요일 오전 9시, 한국어 AI 6곳이 서로 다른 1위를 꼽는 업종과 이번 주에 고칠 출처 1곳을 확인합니다.\\n${url}`;
+  const title = '동네 호명부 주간 확인 — 우리 동네에서 AI가 부르는 가게';
+  const desc = `매주 월요일 오전 9시, 우리 동네 이름으로 AI에게 물었을 때 AI가 이름을 부른 가게를 확인합니다.\\n${url}`;
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Cite-Map//Weekly SplitMap//KO',
+    'PRODID:-//Dongne-Homyeongbu//Weekly Rollcall//KO',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VTIMEZONE',

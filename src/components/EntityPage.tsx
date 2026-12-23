@@ -30,7 +30,7 @@ export function EntityPage({ slug, categories, onFooter }: { slug: string; categ
   const mv = ov.data?.meta.methodology_version ?? undefined;
   useEffect(() => onFooter?.({ week: wk ? weekLabel(wk) : undefined, methodology: mv }), [wk, mv, onFooter]);
   useDocumentMeta(
-    `${name} AI 추천 순위·인용 출처 — Cite-Map`,
+    `${name} AI 추천 데이터·인용 출처 — 동네 호명부`,
     `${name}이(가) AI 추천에 오르는 카테고리와 순위, AI가 인용한 출처, 사이트의 AI 크롤러 접근 상태를 GenRank.com 데이터로 정리하고 카테고리별 격차 분석으로 이어집니다.`,
     routeHref({ page: 'entity', slug }),
   );
