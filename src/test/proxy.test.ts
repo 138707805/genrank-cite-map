@@ -71,6 +71,16 @@ describe('GenRank 프록시', () => {
     expect(fetch.mock.calls[1][0]).toBe(`${UPSTREAM_BASE}/entities/${id}/overview?language=ko`);
     const bad = await handleProxy(req('categories/services-health-dental/questions?language=ko&week=2026-12-20'), env, { fetch, cache: memoryCache() });
     expect(bad.status).toBe(400);
+    // 동네 호명부: 지역 질문 목록은 region_id를 허용한다
+    const rg = await handleProxy(req('categories/services-health-dental/questions?language=ko&limit=20&region_id=9b5a96de-72dc-48b7-973c-52fe26c27ecb'), env, { fetch, cache: memoryCache() });
+    expect(rg.status).toBe(200);
+    expect(fetch.mock.calls[2][0]).toBe(`${UPSTREAM_BASE}/categories/services-health-dental/questions?language=ko&limit=20&region_id=9b5a96de-72dc-48b7-973c-52fe26c27ecb`);
+    const badRegion = await handleProxy(req('categories/services-health-dental/questions?language=ko&region_id=../x'), env, { fetch, cache: memoryCache() });
+    expect(badRegion.status).toBe(400);
+    // 지역 질문 결과(/questions/{slug}/results)도 허용
+    const rs = await handleProxy(req('questions/services-health-dental--gg-anyang/results?language=ko&region_id=9b5a96de-72dc-48b7-973c-52fe26c27ecb'), env, { fetch, cache: memoryCache() });
+    expect(rs.status).toBe(200);
+    expect(fetch.mock.calls[3][0]).toBe(`${UPSTREAM_BASE}/questions/services-health-dental--gg-anyang/results?language=ko&region_id=9b5a96de-72dc-48b7-973c-52fe26c27ecb`);
   });
   it('비허용·잘못된 파라미터는 400 INVALID_PARAM', async () => {
     const fetch = upstream(200, {});

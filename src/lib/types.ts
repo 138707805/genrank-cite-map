@@ -251,10 +251,105 @@ export interface CategoryQuestion {
   text: string;
   intent?: string | null;
   status?: string | null;
+  topic?: string | null;
+  region_id?: string | null;
+  weeks_measured?: number | null;
+  first_measured_week?: string | null;
+  gate?: { published?: boolean; entities?: number; models_agreeing?: number; weeks?: number } | null;
 }
 
 export interface QuestionsResponse {
   meta: Meta;
   category?: CategoryRef;
+  total?: number;
   questions: CategoryQuestion[];
+}
+
+// ── /regions ────────────────────────────────────────────────────────
+export interface RegionLeaf {
+  key: string;
+  published: boolean;
+  weeks_measured?: number | null;
+}
+
+export interface RegionRef {
+  id: string;
+  slug: string;
+  level: 'sido' | 'sigungu';
+  parent_id?: string | null;
+  name_ko: string;
+  name_en?: string;
+  aliases?: string[];
+  leaves?: RegionLeaf[];
+}
+
+export interface RegionsResponse {
+  meta: Meta;
+  regions: RegionRef[];
+}
+
+// ── /questions/{slug}/results ───────────────────────────────────────
+export interface QuestionResultEntityRef {
+  id: string;
+  slug: string;
+  name: string;
+  rank?: number;
+  role?: string;
+}
+
+export interface QuestionResultCitation {
+  url: string;
+  domain: string;
+  title?: string;
+  type?: string | null;
+}
+
+export interface QuestionResultResponse {
+  model_id: string;
+  measured_at?: string;
+  week_start?: string;
+  route?: string;
+  search_location?: string | null;
+  response_text: string;
+  entities: QuestionResultEntityRef[];
+  citations: QuestionResultCitation[];
+  status: 'ok' | 'empty' | 'failed' | string;
+}
+
+export interface QuestionResultModel {
+  model_id: string;
+  name: string;
+  provider?: string;
+  weight?: number;
+  web_search?: boolean;
+  collection?: string;
+}
+
+export interface Cells4wCell {
+  entity_id: string;
+  model_id: string;
+  trials: number;
+  mentions: number;
+  mean_rank: number | null;
+  cited?: number | null;
+}
+
+export interface QuestionResultsResponse {
+  meta: Meta;
+  question: {
+    id: string;
+    slug: string;
+    text: string;
+    status?: string;
+    intent?: string | null;
+    topic?: string | null;
+    region_id?: string | null;
+    categories?: string[];
+  };
+  week_start: string;
+  methodology_version?: string | null;
+  models: QuestionResultModel[];
+  responses: QuestionResultResponse[];
+  cells_4w?: { from_week: string; to_week: string; cells: Cells4wCell[] };
+  entities: { id: string; slug: string; name: string }[];
 }

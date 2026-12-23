@@ -1,0 +1,156 @@
+{
+ "meta": {
+  "generated_at": "2026-12-23T16:10:28.285Z",
+  "note": "빌드 시점에 GenRank.com API v2에서 받은 실제 응답으로 만든 정적 첫 화면 스냅샷입니다. 화면에서는 이번 주 값을 다시 불러옵니다.",
+  "source": "https://www.genrank.com/api/v2/questions/services-health-dental--gg-anyang/results?language=ko"
+ },
+ "region": {
+  "slug": "gg-anyang",
+  "name_ko": "안양시 동안구",
+  "alias": "평촌",
+  "parent": null
+ },
+ "category": {
+  "key": "services-health-dental",
+  "name_ko": "치과"
+ },
+ "question": {
+  "slug": "services-health-dental--gg-anyang",
+  "text": "평촌 치과 추천해 줘"
+ },
+ "week_start": "2026-12-20",
+ "methodology_version": "7.2",
+ "window": {
+  "from": "2026-11-29",
+  "to": "2026-12-20"
+ },
+ "answered": 6,
+ "stats": {
+  "namedThisWeek": 25,
+  "named4w": 44,
+  "unanimous": 1,
+  "atLeast2": 4,
+  "citations": 29,
+  "citingAnswers": 5
+ },
+ "top": [
+  {
+   "name": "평촌이생각치과의원",
+   "slug": "평촌이생각치과의원-gg-anyang",
+   "modelCount": 6,
+   "mentions4w": 23,
+   "quote": {
+    "modelName": "Claude Haiku 5.5",
+    "text": "평촌이생각치과의원 — 리뷰 평점이 4.6점(535명)으로 비교적 높아요. 의료진과 데스크가 친절하고 설명이 자세하다는 의견이 많고, 마취와 스케일링이 덜 아프다는 경험도 반복해서 언급돼요. 반면 바쁜 시간대에는 대기가 …"
+   }
+  },
+  {
+   "name": "굿초이스치과의원",
+   "slug": "굿초이스치과의원-gg-anyang",
+   "modelCount": 4,
+   "mentions4w": 18,
+   "quote": {
+    "modelName": "Gemini 3.5 Flash-Lite",
+    "text": "굿초이스치과의원 (평촌역 3번 출구 인근) — 특징: 전문의 분과별 협진 시스템을 갖추고 있으며, 디지털 장비를 활용한 임플란트, 충치·치주 치료, 턱관절 질환 등 종합적인 진료를 제공합니다."
+   }
+  },
+  {
+   "name": "연세메인치과의원 안양",
+   "slug": "연세메인치과의원-안양-gg-anyang",
+   "modelCount": 2,
+   "mentions4w": 9,
+   "quote": {
+    "modelName": "GPT-6 Luna",
+    "text": "연세메인치과 — 임플란트·보철이나 교정 상담을 고려한다면 후보로 볼 만해요."
+   }
+  },
+  {
+   "name": "임플라인치과의원 평촌점",
+   "slug": "임플라인치과의원-평촌점-gg-anyang",
+   "modelCount": 2,
+   "mentions4w": 7,
+   "quote": {
+    "modelName": "Gemini 3.5 Flash-Lite",
+    "text": "임플라인치과의원 평촌점 등 대형 네트워크 및 지역 병원 — 임플란트나 보철 진료 시 합리적인 비용과 정밀 진단을 선호하시는 분들이 많이 찾는 곳입니다."
+   }
+  },
+  {
+   "name": "연세바른치과의원 안양범계",
+   "slug": "연세바른치과의원-안양범계-gg-anyang",
+   "modelCount": 1,
+   "mentions4w": 6,
+   "quote": {
+    "modelName": "Google AI Overviews",
+    "text": "연세바른치과의원 안양 범계: 범계 쪽 평촌대로227번길 30 THE HUB 4층."
+   }
+  },
+  {
+   "name": "원스탑치과의원",
+   "slug": "원스탑치과의원-gg-anyang",
+   "modelCount": 1,
+   "mentions4w": 6,
+   "quote": {
+    "modelName": "GPT-6 Luna",
+    "text": "원스탑치과 — 평촌역 인근에서 상담받고 싶을 때 비교 후보로 넣어볼 수 있어요."
+   }
+  },
+  {
+   "name": "호산나치과 평촌점",
+   "slug": "호산나치과-평촌점-gg-anyang",
+   "modelCount": 1,
+   "mentions4w": 6,
+   "quote": {
+    "modelName": "Naver AI Briefing",
+    "text": "평촌역 근처 치과 중에는 연세메인치과의원, 굿초이스치과의원, 평촌 호산나치과의원 등이 언급되었으며, 이들 중 일부는 과잉 진료가 없기로 알려져 있습니다.[8]"
+   }
+  },
+  {
+   "name": "리드온치과의원 안양범계",
+   "slug": "리드온치과의원-안양범계-gg-anyang",
+   "modelCount": 1,
+   "mentions4w": 5,
+   "quote": {
+    "modelName": "Naver AI Tab",
+    "text": "### 리드온치과의원 안양범계 — 비산동에서 진료받을 곳을 찾는다면 살펴볼 만해요. 대기 공간이 있고, 네이버 예약으로 방문 일정을 잡을 수 있습니다. [5]"
+   }
+  }
+ ],
+ "sources": [
+  {
+   "domain": "m.place.naver.com",
+   "answers": 1,
+   "citations": 7,
+   "type": "directory"
+  },
+  {
+   "domain": "map.naver.com",
+   "answers": 1,
+   "citations": 7,
+   "type": "directory"
+  },
+  {
+   "domain": "medi-hi.com",
+   "answers": 2,
+   "citations": 2,
+   "type": "other"
+  },
+  {
+   "domain": "blog.naver.com",
+   "answers": 1,
+   "citations": 2,
+   "type": "portal"
+  },
+  {
+   "domain": "dentalweb.co.kr",
+   "answers": 1,
+   "citations": 2,
+   "type": "other"
+  },
+  {
+   "domain": "gcdental.co.kr",
+   "answers": 1,
+   "citations": 2,
+   "type": "other"
+  }
+ ]
+}

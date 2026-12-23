@@ -1,4 +1,4 @@
-// 주소 구조: /  ·  /c/{key}?view=&me=&vs=  ·  /c/{key}/q/{질문 slug}  ·  /e/{브랜드 slug}
+// 주소 구조: /  ·  /r/{동네}·/r/{동네}/{업종}  ·  /c/{key}?view=&me=&vs=  ·  /c/{key}/q/{질문 slug}  ·  /e/{브랜드 slug}
 // 예전 주소 ?cat=&view= 도 그대로 열리고, 열리면 새 주소로 바꿔 적는다(replaceState).
 import { createContext, useCallback, useContext, useEffect, useState, type MouseEvent } from 'react';
 
@@ -8,10 +8,16 @@ export const DEFAULT_VIEW: View = 'notes';
 
 export type Route =
   | { page: 'home' }
+  | { page: 'region'; slug: string; cat: string | null }
   | { page: 'category'; cat: string; view: View; me: string | null; vs: string | null; q: string | null }
   | { page: 'entity'; slug: string };
 
+export type RegionRoute = Extract<Route, { page: 'region' }>;
 export type CategoryRoute = Extract<Route, { page: 'category' }>;
+
+export const regionRoute = (slug: string, cat: string | null = null): Route => ({ page: 'region', slug, cat });
+
+const REGION_SLUG = /^[a-z0-9-]{1,60}$/;
 
 const KEY = /^[a-z0-9-]{1,80}$/;
 const ID = /^[A-Za-z0-9_-]{1,120}$/;
@@ -33,6 +39,9 @@ export function parseRoute(pathname: string, search: string): Route {
   const p = new URLSearchParams(search);
   const view = (VIEWS as string[]).includes(p.get('view') ?? '') ? (p.get('view') as View) : DEFAULT_VIEW;
   const parts = pathname.split('/').filter(Boolean).map(decode);
+  if (parts[0] === 'r' && parts[1] && REGION_SLUG.test(parts[1])) {
+    return regionRoute(parts[1], parts[2] && KEY.test(parts[2]) ? parts[2] : null);
+  }
   if (parts[0] === 'c' && parts[1] && KEY.test(parts[1])) {
     const q = parts[2] === 'q' ? okSlug(parts[3]) : null;
     return categoryRoute(parts[1], { view: q ? 'questions' : view, me: okId(p.get('me')), vs: okId(p.get('vs')), q });
@@ -45,6 +54,7 @@ export function parseRoute(pathname: string, search: string): Route {
 
 export function routeHref(r: Route): string {
   if (r.page === 'home') return '/';
+  if (r.page === 'region') return `/r/${r.slug}${r.cat ? `/${r.cat}` : ''}`;
   if (r.page === 'entity') return `/e/${encodeURIComponent(r.slug)}`;
   const path = `/c/${r.cat}${r.view === 'questions' && r.q ? `/q/${encodeURIComponent(r.q)}` : ''}`;
   const p = new URLSearchParams();

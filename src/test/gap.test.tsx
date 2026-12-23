@@ -67,7 +67,7 @@ describe('격차 진단(예시 데이터)', () => {
     expect(new URLSearchParams(window.location.search).get('me')).toBe(pair.get('me'));
     expect(new URLSearchParams(window.location.search).get('vs')).toBe(pair.get('vs'));
     // 질문 주소에서는 문서 제목·canonical이 그 질문 것으로 바뀐다(R4)
-    await waitFor(() => expect(document.title).toMatch(/ — .+ AI 답변·추천 브랜드 · Cite-Map$/));
+    await waitFor(() => expect(document.title).toMatch(/ — .+ AI 답변·추천 브랜드 · 동네 호명부$/));
     expect(document.title.startsWith(q.textContent!.trim().slice(0, 5))).toBe(true);
     expect(document.querySelector('link[rel="canonical"]')!.getAttribute('href')).toContain('/c/services-restaurant-brands/q/');
   });

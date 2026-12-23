@@ -44,8 +44,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('샘플 모드', () => {
-  it('?sample=1이면 배너·배지·푸터가 보이고 칩 클릭으로 4개 섹션이 렌더된다', async () => {
+describe('동네 호명부 홈 (예시 데이터)', () => {
+  it('?sample=1이면 배너·배지·푸터와 동네 호명부가 뜨고, 내 가게 확인·동네/업종 바꾸기가 동작한다', async () => {
     window.history.replaceState(null, '', '/?sample=1');
     const fetch = mockFetch('live');
     render(<App />);
@@ -55,29 +55,53 @@ describe('샘플 모드', () => {
     expect(footer.textContent).toContain('출처: GenRank.com');
     expect(footer.textContent).toContain('예시 데이터 (?sample=1)');
 
-    fireEvent.click(screen.getByRole('button', { name: '외식 프랜차이즈' }));
-    expect((await screen.findAllByText(/서비스별 1위가/)).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('예시 데이터').length).toBeGreaterThan(0);
+    // 기본: 예시동(안양시 동안구) 치과 — 실제 API 질문 결과와 같은 shape의 예시 롤콜
+    expect(await screen.findByRole('heading', { name: '“예시동 치과 추천해 줘”' })).toBeTruthy();
+    expect(screen.getByTestId('rollcall-stats').textContent).toMatch(/이름이 오른 치과는 \d+곳/);
+    expect(screen.getByTestId('rollcall-stats').textContent).toContain('6곳 모두가 부른 곳은');
     expect(footer.textContent).toContain('측정 주 2026-51주 (2026-12-13 기준)');
-    expect(window.location.pathname).toBe(`/c/${CAT}`);
-    expect((await screen.findAllByText(/이번 주 할 일 \d+개 중 0개 완료/)).length).toBe(2);
 
-    fireEvent.click(screen.getByRole('tab', { name: '인용 출처' }));
-    expect(await screen.findByText('주요 출처 Top 10')).toBeTruthy();
-    expect(screen.getAllByText('blog.naver.com').length).toBeGreaterThan(0);
+    // AI가 이름을 부른 목록 + 실제 문장
+    const list = screen.getByRole('list', { name: 'AI가 부른 치과' });
+    expect(within(list).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3);
+    expect(list.textContent).toContain('가람치과');
+    expect(list.textContent).toContain('Claude Haiku 5.5의 실제 답변 문장');
 
-    fireEvent.click(screen.getByRole('tab', { name: '한·영 비교' }));
-    expect(await screen.findByText('한국 vs 북미, AI 추천 온도차')).toBeTruthy();
-    expect(screen.getAllByText('양쪽 모두 상위').length).toBeGreaterThan(0);
-    expect(screen.getByText(/일본어 인덱스\(ja-jp\)/)).toBeTruthy();
+    // 내 가게 이름이 불렸나
+    const shop = screen.getByLabelText('가게 이름');
+    fireEvent.change(shop, { target: { value: '가람치과' } });
+    expect((await screen.findByText(/불렸습니다/)).textContent).toContain('가람치과');
+    fireEvent.change(shop, { target: { value: '없는가게이름' } });
+    expect((await screen.findByText(/나오지 않았습니다/)).textContent).toContain('없는가게이름');
 
-    fireEvent.click(screen.getByRole('tab', { name: '순위 변동' }));
-    expect(await screen.findByText('상위 10 순위 변동')).toBeTruthy();
-    expect(screen.getAllByText('NEW').length).toBeGreaterThan(0);
-    expect(window.location.search).toContain('view=trend');
+    // 업종 바꾸기 → 주소와 질문이 바뀐다
+    fireEvent.change(screen.getByLabelText(/업종 \(이 동네에서 발표된 것/), { target: { value: 'services-restaurant-brands' } });
+    expect(await screen.findByRole('heading', { name: '“예시동 외식 프랜차이즈 추천해 줘”' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/r/gg-anyang/services-restaurant-brands');
+
+    // 동네 바꾸기
+    fireEvent.change(screen.getByLabelText('동네 (AI가 아는 동네 이름)'), { target: { value: 'seoul-gangnam' } });
+    expect(await screen.findByRole('heading', { name: '“예시강남 외식 프랜차이즈 추천해 줘”' })).toBeTruthy();
+    expect(window.location.pathname).toBe('/r/seoul-gangnam/services-restaurant-brands');
 
     // 샘플 모드에서는 프록시를 부르지 않는다
     expect(fetch.mock.calls.every(([u]) => !String(u).includes('/api/genrank/'))).toBe(true);
+  });
+
+  it('업종 자료(/c)로 이어서 가면 기존 분석 탭이 그대로 동작한다', async () => {
+    window.history.replaceState(null, '', '/c/services-restaurant-brands?sample=1');
+    mockFetch('live');
+    render(<App />);
+    expect((await screen.findAllByText(/서비스별 1위가/)).length).toBeGreaterThan(0);
+    const footer = screen.getByRole('contentinfo');
+    await waitFor(() => expect(footer.textContent).toContain('측정 주 2026-51주 (2026-12-13 기준)'));
+    fireEvent.click(screen.getByRole('tab', { name: '인용 출처' }));
+    expect(await screen.findByText('주요 출처 Top 10')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '한·영 비교' }));
+    expect(await screen.findByText('한국 vs 북미, AI 추천 온도차')).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: '순위 변동' }));
+    expect(await screen.findByText('상위 10 순위 변동')).toBeTruthy();
+    expect(window.location.search).toContain('view=trend');
   });
 
   it('/api가 없거나 키가 없으면 예시로 바꾸지 않고 연결 실패·다시 시도를 보여 준다', async () => {
@@ -108,7 +132,7 @@ describe('샘플 모드', () => {
     await screen.findByRole('alert', {}, { timeout: 3000 });
     healthy = true;
     fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
-    expect(await screen.findByText('매주 월요일 출근 직후, 10초 안에')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: '“예시동 치과 추천해 줘”' })).toBeTruthy();
     expect(screen.queryByText('예시 데이터')).toBeNull();
   });
 });
@@ -168,67 +192,6 @@ describe('live 모드', () => {
   });
 });
 
-describe('첫 화면 "내 브랜드 이름 입력"', () => {
-  const search = (items: unknown[]) => (path: string) =>
-    path === 'entities/search' ? Response.json({ meta: {}, entities: items }) : undefined;
-  const outside = {
-    id: 'outside-1',
-    slug: '동네버거',
-    name: '동네버거',
-    type: 'restaurant',
-    categories: [{ key: CAT, name_ko: '외식 프랜차이즈', name_en: 'Restaurant brands' }],
-    score_summary: { inclusion_rate_4w: 0.05, trials_4w: 100, mentions_4w: 5, questions: 2 },
-    match: { kind: 'exact', score: 1 },
-  };
-  const sameName = { ...outside, id: 'other-2', slug: '동네버거-tv', type: 'tv show', categories: [], score_summary: null, match: { kind: 'name', score: 0.9 } };
-
-  it('Enter로 검색, 동명 브랜드는 업종으로 구분, 고르면 주 업종 격차 진단(me 유지, vs 자동)', async () => {
-    const fetch = mockFetch('live', (path) => {
-      const s = search([sameName, outside])(path);
-      if (s) return s;
-      if (path === 'entities/outside-1/overview') {
-        const base = liveFixture(`entities/${getFirstOverviewId()}/overview`, new URLSearchParams('language=ko')) as Record<string, unknown>;
-        return Response.json({ ...base, entity: { id: 'outside-1', slug: '동네버거', name: '동네버거', site: null }, categories: [{ key: CAT, name_ko: '외식 프랜차이즈', name_en: '', rank: 77, total: 300, score: 1 }] });
-      }
-      return undefined;
-    });
-    render(<App />);
-    const input = await screen.findByLabelText('내 브랜드 이름 입력');
-    fireEvent.change(input, { target: { value: '동네버거' } });
-    fireEvent.submit(input.closest('form')!);
-    const results = await screen.findByRole('list', { name: '“동네버거” 브랜드 검색 결과' });
-    const rows = within(results).getAllByRole('listitem');
-    expect(rows[0].textContent).toContain('외식 프랜차이즈'); // 순위 업종이 있는 브랜드가 앞
-    expect(rows[1].textContent).toContain('아직 순위에 오른 업종 없음 · tv show');
-    expect(fetch.mock.calls.filter(([u]) => String(u).startsWith('/api/genrank/entities/search?')).map(([u]) => String(u))).toEqual([
-      '/api/genrank/entities/search?language=ko&limit=20&q=%EB%8F%99%EB%84%A4%EB%B2%84%EA%B1%B0',
-    ]);
-
-    fireEvent.click(within(rows[0]).getByRole('link', { name: /동네버거/ }));
-    expect(window.location.pathname).toBe(`/c/${CAT}`);
-    expect(window.location.search).toBe('?view=gap&me=outside-1');
-    const me = (await screen.findByLabelText('내 브랜드', {}, { timeout: 3000 })) as HTMLSelectElement;
-    await waitFor(() => expect(me.selectedOptions[0].textContent).toBe('77위 동네버거'));
-    expect((screen.getByLabelText('경쟁 브랜드') as HTMLSelectElement).selectedOptions[0].textContent).toMatch(/^1위/);
-  });
-
-  it('빈 결과·오류 안내', async () => {
-    mockFetch('live', (path) => (path === 'entities/search' ? Response.json({ error: 'busy', code: 'RATE_LIMITED' }, { status: 429 }) : undefined));
-    render(<App />);
-    const input = await screen.findByLabelText('내 브랜드 이름 입력');
-    fireEvent.change(input, { target: { value: '없는브랜드' } });
-    fireEvent.click(screen.getByRole('button', { name: '찾기' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('분당 한도');
-    cleanup();
-    mockFetch('live', search([]));
-    render(<App />);
-    const again = await screen.findByLabelText('내 브랜드 이름 입력');
-    fireEvent.change(again, { target: { value: '없는브랜드' } });
-    fireEvent.click(screen.getByRole('button', { name: '찾기' }));
-    expect(await screen.findByText(/찾지 못했습니다/)).toBeTruthy();
-  });
-});
-
 /** 예시 데이터에 들어 있는 overview 하나의 id(모양 재사용용) */
 function getFirstOverviewId(): string {
   const r = getSampleResponse(`categories/${CAT}/rankings`, { language: 'ko', limit: 20 }) as { rankings: { id: string }[] };
@@ -249,7 +212,7 @@ describe('브랜드 주소·서버 저장본', () => {
     });
     render(<App />);
     expect(await screen.findByRole('heading', { name: '동네 버거' })).toBeTruthy();
-    expect(document.title).toBe('동네 버거 AI 추천 순위·인용 출처 — Cite-Map');
+    expect(document.title).toBe('동네 버거 AI 추천 데이터·인용 출처 — 동네 호명부');
     expect(fetch.mock.calls.some(([u]) => String(u).includes('/api/genrank/entities/search?language=ko&limit=10&q=%EB%8F%99%EB%84%A4+%EB%B2%84%EA%B1%B0'))).toBe(true);
   });
 

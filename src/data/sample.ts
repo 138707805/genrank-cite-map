@@ -20,6 +20,8 @@ import type {
   OverviewResponse,
   QuestionsResponse,
   RankingsResponse,
+  RegionsResponse,
+  QuestionResultsResponse,
   Surface,
 } from '../lib/types';
 
@@ -491,12 +493,138 @@ function overview(id: string): OverviewResponse | undefined {
   return undefined;
 }
 
+// ── 「동네 호명부」 예시 데이터 (가상) ─────────────────────────────────
+const SAMPLE_REGIONS: RegionsResponse = {
+  meta: META,
+  regions: [
+    {
+      id: 'sample-region-gg-anyang',
+      slug: 'gg-anyang',
+      level: 'sigungu',
+      parent_id: null,
+      name_ko: '안양시 동안구',
+      aliases: ['예시동', '예시안양'],
+      leaves: [
+        { key: 'services-health-dental', published: true, weeks_measured: 4 },
+        { key: 'services-restaurant-brands', published: true, weeks_measured: 4 },
+        { key: 'software-entertainment-videostreaming', published: true, weeks_measured: 4 },
+        { key: 'places-dining', published: false, weeks_measured: 3 },
+      ],
+    },
+    {
+      id: 'sample-region-seoul-gangnam',
+      slug: 'seoul-gangnam',
+      level: 'sigungu',
+      parent_id: null,
+      name_ko: '강남구',
+      aliases: ['예시강남'],
+      leaves: [
+        { key: 'services-health-dental', published: true, weeks_measured: 4 },
+        { key: 'services-restaurant-brands', published: true, weeks_measured: 4 },
+      ],
+    },
+  ],
+};
+
+function sampleRegion(regionIdOrSlug: string) {
+  return SAMPLE_REGIONS.regions.find((r) => r.id === regionIdOrSlug || r.slug === regionIdOrSlug);
+}
+
+/** 지역 질문 예시: "{별칭} {업종} 추천해 줘" — 실제로 발표된 leaf만 */
+function regionalQuestion(key: string, regionSlug: string) {
+  const seed = SEEDS.find((x) => x.ref.key === key);
+  const region = sampleRegion(regionSlug);
+  if (!seed || !region) return null;
+  const leaf = region.leaves?.find((l) => l.key === key);
+  if (!leaf?.published) return null;
+  const alias = region.aliases?.[0] ?? region.name_ko;
+  return {
+    slug: `${key}--${region.slug}`,
+    text: `${alias} ${seed.ref.name_ko} 추천해 줘`,
+    intent: 'best',
+    status: 'active',
+    region_id: region.id,
+    weeks_measured: 9,
+    gate: { published: true, entities: 5, models_agreeing: 6, weeks: 4 },
+  };
+}
+
+const ROLLCALL_HITS: number[][] = [
+  [0, 1, 2],
+  [0, 2],
+  [0, 1],
+  [0, 1, 3],
+  [0, 2, 3],
+  [0, 1, 2, 4],
+];
+
+/** /questions/{key}--{region}/results 예시 — 시드 브랜드(가상)로 만든 가상의 답변 */
+function sampleRollCall(key: string, regionSlug: string): QuestionResultsResponse | null {
+  const seed = SEEDS.find((x) => x.ref.key === key);
+  const region = sampleRegion(regionSlug);
+  const q = regionalQuestion(key, regionSlug);
+  if (!seed || !region || !q) return null;
+  const s = seed.ko;
+  const top = s.brands.slice(0, 5);
+  const alias = region.aliases?.[0] ?? region.name_ko;
+  const entities = top.map(([name, slug]) => ({ id: idOf('ko', slug), slug: `${slug}-sample`, name }));
+  const domainTypes = new Map((s.domains ?? []).map(([d, t]) => [d, t]));
+  const doms = (s.domains ?? []).map(([d]) => d).slice(0, 4);
+  const responses = KO_MODELS.map((m, i) => {
+    const picks = ROLLCALL_HITS[i % ROLLCALL_HITS.length];
+    const names = picks.map((k) => top[k]);
+    return {
+      model_id: m.model_id,
+      measured_at: '2026-12-14T00:00:00Z',
+      week_start: KO_WEEK,
+      route: 'api',
+      search_location: null,
+      response_text: `${alias} ${seed.ref.name_ko} 추천입니다. ${names[0][0]}은(는) 지역 주민 후기에서 자주 나오는 곳이에요. ${names[1] ? `${names[1][0]}도 함께 이름이 올라 있습니다.` : ''} 예시 데이터입니다.`,
+      entities: names.map(([name, slug], k) => ({ id: idOf('ko', slug), slug: `${slug}-sample`, name, rank: k + 1, role: 'answer' })),
+      citations: doms.slice(0, 2).map((d, k) => ({
+        url: `https://${d}/sample-${i}-${k}`,
+        domain: d,
+        title: `${alias} ${seed.ref.name_ko} 예시 글 ${k + 1}`,
+        type: domainTypes.get(d) ?? 'other',
+      })),
+      status: 'ok',
+    };
+  });
+  const cells = [];
+  for (let k = 0; k < top.length; k++) {
+    for (let i = 0; i < KO_MODELS.length; i++) {
+      const hit = ROLLCALL_HITS[i % ROLLCALL_HITS.length].includes(k);
+      cells.push({
+        entity_id: idOf('ko', top[k][1]),
+        model_id: KO_MODELS[i].model_id,
+        trials: 4,
+        mentions: hit ? 2 + ((i + k) % 3) : 0,
+        mean_rank: hit ? k + 1 : null,
+        cited: null,
+      });
+    }
+  }
+  return {
+    meta: { ...META, week_start: KO_WEEK },
+    question: { id: 'sample-question-' + q.slug, slug: q.slug, text: q.text, status: 'active', intent: 'best', topic: null, region_id: region.id, categories: [key] },
+    week_start: KO_WEEK,
+    methodology_version: '7.1',
+    models: KO_MODELS.map((m) => ({ model_id: m.model_id, name: m.name, provider: m.provider, weight: m.weight, web_search: m.web_search, collection: m.collection })),
+    responses,
+    cells_4w: { from_week: '2026-11-22', to_week: KO_WEEK, cells },
+    entities,
+  };
+}
+
 /** 프록시 경로·파라미터 → 예시 응답. 없으면 undefined(=404). */
 export function getSampleResponse(path: string, params: Record<string, string | number | undefined>): unknown {
   const lang = params.language;
   if (lang !== 'ko' && lang !== 'en') return undefined;
   if (path === 'categories') return categoryList(lang, params.q ? String(params.q) : undefined);
   if (path === 'models') return { meta: META, models: lang === 'ko' ? KO_MODELS : EN_MODELS, retired: [] } satisfies ModelsResponse;
+  if (path === 'regions') return lang === 'ko' ? structuredClone(SAMPLE_REGIONS) : undefined;
+  const qr = /^questions\/([A-Za-z0-9_-]+)--([a-z0-9-]+)\/results$/.exec(path);
+  if (qr) return lang === 'ko' ? sampleRollCall(qr[1], qr[2]) ?? undefined : undefined;
   const ov = /^entities\/([A-Za-z0-9_-]+)\/overview$/.exec(path);
   if (ov) return lang === 'ko' ? overview(ov[1]) : undefined;
   const m = /^categories\/([a-z0-9-]+)\/(rankings|matrix|citations|graph|history|questions)$/.exec(path);
@@ -514,8 +642,14 @@ export function getSampleResponse(path: string, params: Record<string, string | 
       return graph(seed, lang);
     case 'history':
       return history(seed, lang);
-    case 'questions':
-      return lang === 'ko' ? questions(seed) : undefined;
+    case 'questions': {
+      if (lang !== 'ko') return undefined;
+      if (params.region_id) {
+        const rq = regionalQuestion(seed.ref.key, String(params.region_id));
+        return { meta: META, category: seed.ref, total: rq ? 1 : 0, questions: rq ? [rq] : [] } satisfies QuestionsResponse;
+      }
+      return questions(seed);
+    }
   }
   return undefined;
 }
