@@ -3,7 +3,7 @@
 // GenRank.com API v2(지역 질문 → 질문 결과)를 그대로 불러 buildRollCall로 세어 src/data/rollcall-snapshot.json에 저장한다.
 // (홈 화면은 열릴 때 같은 응답을 프록시로 다시 불러온다. 이 파일은 첫 HTML과 SEO용이다.)
 import { writeFileSync } from 'node:fs';
-import { buildRollCall } from '../src/lib/rollcall';
+import { buildNationalContrast, buildRollCall } from '../src/lib/rollcall';
 import type { QuestionResultsResponse, QuestionsResponse, RegionsResponse } from '../src/lib/types';
 
 const KEY = process.env.GENRANK_API_KEY;
@@ -27,6 +27,13 @@ if (!q) throw new Error('질문 없음');
 const results = await get<QuestionResultsResponse>(`questions/${encodeURIComponent(q.slug)}/results?language=ko&region_id=${region.id}`);
 const roll = buildRollCall(results);
 
+// 같은 업종의 전국 질문(동네 이름 없이) — 첫 화면 후크 「동네 이름을 빼면」의 근거
+const nqs = await get<QuestionsResponse>(`categories/${CAT_KEY}/questions?language=ko&limit=20`);
+const nq = nqs.questions.find((x) => x.status === 'active') ?? nqs.questions[0];
+if (!nq) throw new Error('전국 질문 없음');
+const nresults = await get<QuestionResultsResponse>(`questions/${encodeURIComponent(nq.slug)}/results?language=ko`);
+const national = buildNationalContrast(nresults);
+
 const out = {
   meta: {
     generated_at: new Date().toISOString(),
@@ -43,6 +50,7 @@ const out = {
   stats: roll.stats,
   top: roll.named.slice(0, 8).map((x) => ({ name: x.name, slug: x.slug, modelCount: x.modelCount, mentions4w: x.mentions4w, quote: x.quote ? { modelName: x.quote.modelName, text: x.quote.text } : null })),
   sources: roll.sources.slice(0, 6),
+  national,
 };
 writeFileSync('src/data/rollcall-snapshot.json', `${JSON.stringify(out, null, 1)}\n`);
-console.log(`저장: src/data/rollcall-snapshot.json — “${out.question.text}” · ${out.stats.named4w}곳 · 이번 주 ${out.stats.namedThisWeek}곳 · ${out.answered}곳 모두 ${out.stats.unanimous}곳`);
+console.log(`저장: src/data/rollcall-snapshot.json — “${out.question.text}” · ${out.stats.named4w}곳 · 이번 주 ${out.stats.namedThisWeek}곳 · ${out.answered}곳 모두 ${out.stats.unanimous}곳 · 전국 “${national.questionText}” ${national.answered}곳 중 ${national.silent.length}곳 이름 0곳`);

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-23T16:10:28.285Z",
+  "generated_at": "2026-12-23T16:30:22.760Z",
   "note": "빌드 시점에 GenRank.com API v2에서 받은 실제 응답으로 만든 정적 첫 화면 스냅샷입니다. 화면에서는 이번 주 값을 다시 불러옵니다.",
   "source": "https://www.genrank.com/api/v2/questions/services-health-dental--gg-anyang/results?language=ko"
  },
@@ -111,7 +111,7 @@
    "mentions4w": 5,
    "quote": {
     "modelName": "Naver AI Tab",
-    "text": "### 리드온치과의원 안양범계 — 비산동에서 진료받을 곳을 찾는다면 살펴볼 만해요. 대기 공간이 있고, 네이버 예약으로 방문 일정을 잡을 수 있습니다. [5]"
+    "text": "리드온치과의원 안양범계 — 비산동에서 진료받을 곳을 찾는다면 살펴볼 만해요. 대기 공간이 있고, 네이버 예약으로 방문 일정을 잡을 수 있습니다. [5]"
    }
   }
  ],
@@ -152,5 +152,24 @@
    "citations": 2,
    "type": "other"
   }
- ]
+ ],
+ "national": {
+  "questionText": "사랑니 발치 잘하는 치과 추천해 줘",
+  "questionSlug": "health-dental-best-wisdom-tooth",
+  "weekStart": "2026-12-20",
+  "answered": 6,
+  "silent": [
+   {
+    "modelId": "openai/gpt-6-luna",
+    "modelName": "GPT-6 Luna",
+    "snippet": "어느 지역에서 찾으세요? 시·구나 동네를 알려주시면 가까운 곳으로 추려볼게요."
+   },
+   {
+    "modelId": "google/gemini-3.5-flash-lite",
+    "modelName": "Gemini 3.5 Flash-Lite",
+    "snippet": "사랑니 발치, 특히 누워 있거나 뼈 속에 깊이 파묻힌 ‘매복 사랑니’의 경우 치과를 고르는 기준이 매우 중요합니다."
+   }
+  ],
+  "namedCount": 31
+ }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRollCall, matchShop, nameVariants, normalizeAnswer, quoteFor, rollcallReminderIcs, similarNames, nextMondayNineFrom } from '../lib/rollcall';
+import { buildNationalContrast, buildRollCall, leadingQuote, matchShop, nameVariants, normalizeAnswer, quoteFor, rollcallReminderIcs, similarNames, nextMondayNineFrom } from '../lib/rollcall';
 import { defaultCategory, filterRegions, nearestRegion, publishedLeaves, regionAlias, regionTitle, regionsFromApi } from '../lib/regions';
 import type { QuestionResultsResponse, RegionsResponse } from '../lib/types';
 
@@ -150,6 +150,32 @@ describe('내 가게 이름 확인', () => {
   it('비슷한 이름 후보', () => {
     expect(similarNames(named, '가람치과의원').map((x) => x.name)).toContain('가람치과');
     expect(similarNames(named, 'zzzz')).toEqual([]);
+  });
+});
+
+describe('「동네 이름을 빼면」 전국 질문 비교', () => {
+  const national: QuestionResultsResponse = {
+    ...fixture,
+    question: { id: 'q2', slug: 'health-dental-best-wisdom-tooth', text: '사랑니 발치 잘하는 치과 추천해 줘' },
+    responses: [
+      { model_id: 'm1', status: 'ok', response_text: '강남 치과입니다. 가람치과를 추천합니다.', entities: [{ id: 'e1', slug: 'a', name: '가람치과' }], citations: [] },
+      { model_id: 'm2', status: 'ok', response_text: '지역을 알려 주세요. 다시 찾아볼게요.', entities: [], citations: [] },
+      { model_id: 'm3', status: 'ok', response_text: `어느 지역에서 찾으세요? **시·구나 동네**를 알려주시면 가까운 곳으로 추려볼게요. ${'가'.repeat(60)} 끝.`, entities: [], citations: [] },
+    ],
+  };
+
+  it('가게 이름을 하나도 대지 않은 AI와 되묻는 첫 문장을 뽑고, 되묻는 쪽을 앞에 둔다', () => {
+    const c = buildNationalContrast(national);
+    expect(c.answered).toBe(3);
+    expect(c.silent.map((x) => x.modelName)).toEqual(['AI 셋', 'AI 둘']);
+    expect(c.silent[0].snippet).toBe('어느 지역에서 찾으세요? 시·구나 동네를 알려주시면 가까운 곳으로 추려볼게요.');
+    expect(c.namedCount).toBe(1);
+    expect(c.questionText).toBe('사랑니 발치 잘하는 치과 추천해 줘');
+  });
+
+  it('leadingQuote: 문장 경계에서 끊고 limit이 넘으면 …을 붙인다', () => {
+    expect(leadingQuote('짧은 문장입니다.', 80)).toBe('짧은 문장입니다.');
+    expect(leadingQuote('가'.repeat(120), 40)).toBe('가'.repeat(40) + '…');
   });
 });
 

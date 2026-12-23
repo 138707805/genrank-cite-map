@@ -349,6 +349,67 @@ export function similarNames(named: RollCallNamed[], query: string, limit = 3): 
   return scored.sort((a, b) => b.score - a.score || b.x.modelCount - a.x.modelCount).slice(0, limit).map((s) => s.x);
 }
 
+// ── 「동네 이름을 빼면」(같은 업종의 전국 질문) 비교 — 첫 화면 후크의 근거 ─────────
+export interface NationalSilent {
+  modelId: string;
+  modelName: string;
+  /** 그 AI가 실제로 쓴 답변 첫머리(되묻는 문장 포함) */
+  snippet: string;
+}
+
+export interface NationalContrast {
+  questionText: string;
+  questionSlug: string;
+  weekStart: string;
+  answered: number;
+  /** 이번 주 답변에서 가게 이름을 하나도 대지 않은 AI (지역을 되묻거나 고르는 기준만 말한 답변) */
+  silent: NationalSilent[];
+  /** 이름을 말한 AI들이 부른 서로 다른 가게 수 */
+  namedCount: number;
+}
+
+/** 답변 첫머리 1~2문장(최대 limit자) — "어느 지역에서 찾으세요?" 같은 되묻는 문장을 그대로 쓰려고 */
+export function leadingQuote(text: string, limit = 80): string {
+  const t = normalizeAnswer(text).replace(/\s*\n+\s*/g, ' ').trim();
+  if (!t) return '';
+  if (t.length <= limit) return t;
+  const head = t.slice(0, limit + 1);
+  const end = Math.max(head.lastIndexOf('? '), head.lastIndexOf('. '), head.lastIndexOf('! '));
+  if (end >= 8) return t.slice(0, end + 1).trim();
+  const sp = head.lastIndexOf(' ');
+  return `${(sp > 12 ? t.slice(0, sp) : t.slice(0, limit)).trim()}…`;
+}
+
+/** /questions/{slug}/results(전국 질문) 응답 하나를 「동네 이름을 빼면」 비교로 */
+export function buildNationalContrast(data: QuestionResultsResponse): NationalContrast {
+  const modelName = new Map<string, string>();
+  for (const m of data.models ?? []) modelName.set(m.model_id, m.name);
+  for (const r of data.responses ?? []) if (!modelName.has(r.model_id)) modelName.set(r.model_id, r.model_id.split('/').pop() ?? r.model_id);
+
+  const ids = new Set<string>();
+  const silent: NationalSilent[] = [];
+  let answered = 0;
+  for (const r of data.responses ?? []) {
+    if (r.status && r.status !== 'ok') continue;
+    answered += 1;
+    const ents = r.entities ?? [];
+    for (const e of ents) ids.add(e.id ?? e.name);
+    if (!ents.length) {
+      silent.push({ modelId: r.model_id, modelName: modelName.get(r.model_id) ?? r.model_id, snippet: leadingQuote(r.response_text ?? '') });
+    }
+  }
+  // 되묻는 말(?)이 들어간 답변을 앞에 — 후크에 "어느 지역에서 찾으세요?" 같은 문장을 쓰려고
+  silent.sort((a, b) => Number(b.snippet.includes('?')) - Number(a.snippet.includes('?')));
+  return {
+    questionText: data.question?.text ?? '',
+    questionSlug: data.question?.slug ?? '',
+    weekStart: data.week_start,
+    answered,
+    silent,
+    namedCount: ids.size,
+  };
+}
+
 // ── 「매주 월요일 9시」 알림 .ics (그 동네·업종의 호명부를 다시 여는 일정) ────────────
 const icsEsc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, (c) => `\\${c}`);
 const pad = (n: number) => String(n).padStart(2, '0');

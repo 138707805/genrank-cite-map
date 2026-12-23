@@ -73,6 +73,12 @@ describe('정적 사전 렌더', () => {
     const p = homePage(snap, regions, rollcall);
     expect(p.title).toContain('동네 호명부');
     expect(p.body).toContain('“평촌 치과 추천해 줘”');
+    // 첫 화면 후크: 동네 이름을 빼면(전국 질문) vs 넣으면 — 스냅샷 숫자 그대로
+    expect(p.body).toContain('동네 이름을 빼면');
+    expect(rollcall.national?.silent.length).toBeGreaterThan(0);
+    expect(p.body).toContain(`AI ${rollcall.answered}곳 중 ${rollcall.national!.silent.length}곳은 가게 이름을 하나도 대지 않았습니다`);
+    expect(p.body).toContain('동네 이름을 넣으면');
+    expect(p.body).toContain(`AI ${rollcall.answered}곳이 ${rollcall.stats.namedThisWeek}곳을 부릅니다`);
     expect(p.body).toContain(`<strong>${rollcall.stats.named4w}곳</strong>`);
     expect(p.body).toContain(`<strong>${rollcall.stats.namedThisWeek}곳</strong>`);
     expect(p.body).toContain(`<strong>${rollcall.stats.unanimous}곳</strong>`);

@@ -616,6 +616,29 @@ function sampleRollCall(key: string, regionSlug: string): QuestionResultsRespons
   };
 }
 
+/** /questions/{전국 질문 slug}/results 예시 — 동네 이름 없이 전국 기준으로 물은 같은 업종 질문 (가상) */
+function sampleNational(key: string, qslug: string): QuestionResultsResponse | null {
+  const base = sampleRollCall(key, 'gg-anyang');
+  const qq = (SAMPLE_QUESTIONS[key] ?? []).find(([slug]) => slug === qslug);
+  if (!base || !qq) return null;
+  // Gemini(2번째 모델)는 가게 이름 없이 지역을 되묻는 예시 답변, 나머지는 지금 예시 그대로
+  const silentIdx = 2;
+  return {
+    ...base,
+    question: { ...base.question, id: 'sample-question-' + qslug, slug: qslug, text: qq[1], region_id: null },
+    responses: base.responses.map((r, i) =>
+      i === silentIdx
+        ? {
+            ...r,
+            response_text: '어느 지역에서 찾으세요? 시·구나 동네를 알려주시면 가까운 곳으로 추려볼게요. 예시 데이터입니다.',
+            entities: [],
+            citations: [],
+          }
+        : r,
+    ),
+  };
+}
+
 /** 프록시 경로·파라미터 → 예시 응답. 없으면 undefined(=404). */
 export function getSampleResponse(path: string, params: Record<string, string | number | undefined>): unknown {
   const lang = params.language;
@@ -625,6 +648,15 @@ export function getSampleResponse(path: string, params: Record<string, string | 
   if (path === 'regions') return lang === 'ko' ? structuredClone(SAMPLE_REGIONS) : undefined;
   const qr = /^questions\/([A-Za-z0-9_-]+)--([a-z0-9-]+)\/results$/.exec(path);
   if (qr) return lang === 'ko' ? sampleRollCall(qr[1], qr[2]) ?? undefined : undefined;
+  const qn = /^questions\/([A-Za-z0-9_-]+)\/results$/.exec(path);
+  if (qn) {
+    if (lang !== 'ko') return undefined;
+    const slug = qn[1];
+    for (const seed of SEEDS) {
+      if ((SAMPLE_QUESTIONS[seed.ref.key] ?? []).some(([s]) => s === slug)) return sampleNational(seed.ref.key, slug) ?? undefined;
+    }
+    return undefined;
+  }
   const ov = /^entities\/([A-Za-z0-9_-]+)\/overview$/.exec(path);
   if (ov) return lang === 'ko' ? overview(ov[1]) : undefined;
   const m = /^categories\/([a-z0-9-]+)\/(rankings|matrix|citations|graph|history|questions)$/.exec(path);

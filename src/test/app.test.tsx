@@ -57,6 +57,12 @@ describe('동네 호명부 홈 (예시 데이터)', () => {
 
     // 기본: 예시동(안양시 동안구) 치과 — 실제 API 질문 결과와 같은 shape의 예시 롤콜
     expect(await screen.findByRole('heading', { name: '“예시동 치과 추천해 줘”' })).toBeTruthy();
+    // 첫 화면 맨 위 후크: 동네 이름을 빼면(전국 질문) vs 넣으면 — 실제 응답 숫자로 채워진다
+    const hook = screen.getByTestId('rollcall-hook');
+    await waitFor(() => expect(hook.textContent).toContain('동네 이름을 빼면'));
+    expect(hook.textContent).toMatch(/AI 6곳 중 1곳은 가게 이름을 하나도 대지 않았습니다/);
+    expect(hook.textContent).toContain('어느 지역에서 찾으세요?');
+    expect(hook.textContent).toContain('AI 6곳이 5곳을 부릅니다');
     expect(screen.getByTestId('rollcall-stats').textContent).toMatch(/이름이 오른 치과는 \d+곳/);
     expect(screen.getByTestId('rollcall-stats').textContent).toContain('6곳 모두가 부른 곳은');
     expect(footer.textContent).toContain('측정 주 2026-51주 (2026-12-13 기준)');

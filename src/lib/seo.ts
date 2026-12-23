@@ -3,6 +3,7 @@
 import { grCategoryUrl, grEntityUrl, grQuestionUrl } from './genrank';
 import { fmt } from './palette';
 import { weekLabel } from './week';
+import type { NationalContrast } from './rollcall';
 
 export const SITE = 'https://genrank-cite-map.pages.dev';
 export const BRAND = '동네 호명부';
@@ -146,6 +147,8 @@ export interface RollCallSnapshot {
   stats: { namedThisWeek: number; named4w: number; unanimous: number; atLeast2: number; citations: number; citingAnswers: number };
   top: { name: string; slug: string; modelCount: number; mentions4w: number; quote: { modelName: string; text: string } | null }[];
   sources: { domain: string; answers: number; type: string | null }[];
+  /** 같은 업종의 전국 질문(동네 이름 없이) 답변 너머 — 첫 화면 후크용 */
+  national?: NationalContrast;
 }
 
 const rollcallHtml = (r: RollCallSnapshot): string => {
@@ -162,6 +165,15 @@ const rollcallHtml = (r: RollCallSnapshot): string => {
   return (
     `<section id="example" class="mt-6 border-y-2 border-ink-900 py-4">` +
     `<p class="text-xs font-semibold text-accent-800">이번 주 실제 GenRank.com 응답 · 측정 주 ${esc(weekLabel(r.week_start))}${r.methodology_version ? ` · 방법론 v${esc(r.methodology_version)}` : ''} · 응답 ${r.answered}개</p>` +
+    (r.national
+      ? `<div class="mt-2 border-y border-ink-300 py-3">` +
+        (r.national.silent.length
+          ? `<p class="font-serif text-xl font-bold">동네 이름을 빼면 — 전국 질문 “${esc(r.national.questionText)}”에 AI ${r.national.answered}곳 중 ${r.national.silent.length}곳은 가게 이름을 하나도 대지 않았습니다: ${esc(r.national.silent[0].modelName)} “${esc(r.national.silent[0].snippet)}”</p>`
+          : `<p class="font-serif text-xl font-bold">동네 이름을 빼면 — 전국 질문 “${esc(r.national.questionText)}”에 AI ${r.national.answered}곳은 전국 가게 ${r.national.namedCount}곳만 부릅니다</p>`) +
+        `<p class="font-serif text-xl font-bold">동네 이름을 넣으면 — “${esc(r.question.text)}”에 AI ${r.answered}곳이 ${r.stats.namedThisWeek}곳을 부릅니다</p>` +
+        `<p class="text-xs text-ink-600">전국 질문 측정 주 ${esc(weekLabel(r.national.weekStart))} · 출처: GenRank.com</p>` +
+        `</div>`
+      : '') +
     `<h2 class="mt-1 font-serif text-2xl font-bold">“${esc(r.question.text)}”</h2>` +
     `<p class="mt-2">${r.window ? `${esc(r.window.from)}~${esc(r.window.to)} 4주 사이` : '최근 4주 사이'} 이 질문의 AI 답변에 이름이 오른 ${esc(r.category.name_ko)}는 <strong>${r.stats.named4w}곳</strong>. 이번 주 ${r.answered}개 AI가 이름을 부른 곳은 <strong>${r.stats.namedThisWeek}곳</strong>, 그중 <strong>${r.stats.atLeast2}곳</strong>은 AI 2곳 이상이 함께 불렀고, ${r.answered}곳 모두가 부른 곳은 <strong>${r.stats.unanimous}곳</strong>입니다.</p>` +
     `<h3 class="mt-3 font-serif text-lg font-bold">AI가 이름을 부른 ${esc(r.category.name_ko)} — 이번 주 ${r.answered}개 AI 답변에서, 많이 부른 순</h3>` +

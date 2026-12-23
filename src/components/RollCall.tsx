@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { useClient, useAsync } from '../lib/hooks';
 import { ApiError, type Client } from '../lib/api';
 import { CopyButton } from './CopyButton';
@@ -7,7 +7,7 @@ import { ErrorView, Loading, StaleNotice } from './States';
 import { CrawlerCheck } from './CrawlerCheck';
 import { useDocumentMeta } from '../lib/meta';
 import { grCategoryUrl, grQuestionUrl } from '../lib/genrank';
-import { HOME_DESCRIPTION } from '../lib/seo';
+import { HOME_DESCRIPTION, type RollCallSnapshot } from '../lib/seo';
 import { regionRoute, useRouteApi } from '../lib/route';
 import { weekLabel } from '../lib/week';
 import {
@@ -20,10 +20,12 @@ import {
   type RegionInfo,
 } from '../lib/regions';
 import {
+  buildNationalContrast,
   buildRollCall,
   matchShop,
   rollcallReminderIcs,
   similarNames,
+  type NationalContrast,
   type RollCall,
   type RollCallNamed,
 } from '../lib/rollcall';
@@ -34,6 +36,10 @@ import type {
   RegionsResponse,
 } from '../lib/types';
 import coordsJson from '../data/region-coords.json';
+import snapshotJson from '../data/rollcall-snapshot.json';
+
+/** 빌드 시점 실제 응답 스냅샷(평촌 치과) — 첫 화면 후크와 첫 HTML이 같은 숫자를 쓰도록 불러오기 전까지 내보인다 */
+const SNAP = snapshotJson as unknown as RollCallSnapshot;
 
 const COORDS = coordsJson as Record<string, unknown> & { _note?: string };
 const coordOf = (slug: string): [number, number] | null => {
@@ -42,7 +48,7 @@ const coordOf = (slug: string): [number, number] | null => {
 };
 
 export const ROLLCALL_LEAD =
-  '손님이 AI에게 “평촌 치과 추천해 줘”라고 물으면, AI 6곳은 실제로 이렇게 답합니다. 우리 동네에서 AI가 이름을 부른 가게와, 내 가게가 불렸는지 5초 만에 확인하세요.';
+  '동네와 업종을 고르면, GenRank.com이 6개 AI에게 그 동네 이름으로 묻는 질문의 실제 답변에서 AI가 이름을 부른 가게와 AI가 쓴 문장·인용 출처를 보여 줍니다. 내 가게 이름을 넣으면 이번 주 불렸는지 바로 알려 줍니다.';
 export const ROLLCALL_TAGLINE = '우리 동네 이름으로 AI에게 물으면, AI 6곳이 실제로 부르는 가게 — GenRank.com 데이터로.';
 export const ROLLCALL_TITLE = '동네 호명부 — 우리 동네 이름으로 AI에게 물으면 AI가 부르는 가게';
 
@@ -121,6 +127,107 @@ function downloadText(filename: string, text: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
+// ── 첫 화면 후크: 동네 이름을 빼면 vs 넣으면 ───────────────────────────────
+interface NationalState {
+  status: 'idle' | 'loading' | 'success' | 'error';
+  data?: NationalContrast;
+  message?: string;
+}
+type NationalStateWithRun = NationalState & { run: () => void };
+
+/** 같은 업종의 전국 질문(동네 이름 없이) 답변 — 첫 화면 후크와 「동네 이름을 빼면」 비교가 같이 쓴다.
+ *  화면을 열면 바로 불러온다(에지·브라우저 6시간 캐시). 실패하면 버튼으로 다시 시도. */
+function useNationalContrast(client: Client, catKey: string | null): NationalStateWithRun {
+  const [state, setState] = useState<NationalState>({ status: 'idle' });
+  const [nonce, setNonce] = useState(0);
+  useEffect(() => {
+    if (!catKey) {
+      setState({ status: 'idle' });
+      return;
+    }
+    const ctrl = new AbortController();
+    setState({ status: 'loading' });
+    (async () => {
+      try {
+        const qs = await client.get<QuestionsResponse>('categories/' + catKey + '/questions', { language: 'ko', limit: 20 }, { signal: ctrl.signal });
+        const q = qs.data.questions.find((x) => x.status === 'active') ?? qs.data.questions[0];
+        if (!q) {
+          if (!ctrl.signal.aborted) setState({ status: 'error', message: '이 업종에는 전국 질문이 없습니다.' });
+          return;
+        }
+        const r = await client.get<QuestionResultsResponse>('questions/' + encodeURIComponent(q.slug) + '/results', { language: 'ko' }, { signal: ctrl.signal });
+        if (!ctrl.signal.aborted) setState({ status: 'success', data: buildNationalContrast(r.data) });
+      } catch (e) {
+        if (ctrl.signal.aborted) return;
+        setState({ status: 'error', message: e instanceof ApiError ? `GenRank.com API 오류 (${e.status || '연결 실패'})` : '불러오지 못했습니다.' });
+      }
+    })();
+    return () => ctrl.abort();
+  }, [client, catKey, nonce]);
+  const run = useCallback(() => setNonce((n) => n + 1), []);
+  return { ...state, run };
+}
+
+interface HookLocal {
+  catName: string;
+  questionText: string;
+  answered: number;
+  namedThisWeek: number;
+}
+
+/** 첫 화면 맨 위 후크 — 동네 이름을 뺀 전국 질문 답변과 동네 이름을 넣은 답변을 숫자로 나란히 */
+function RollCallHook({ local, national }: { local: HookLocal | null; national: NationalContrast | null }) {
+  if (!local && !national) return null;
+  const silent = national?.silent ?? [];
+  return (
+    <div data-testid="rollcall-hook" className="border-y-2 border-ink-900 bg-paper-light">
+      <div className="grid divide-y divide-ink-300 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-semibold tracking-wide text-ink-600">
+            동네 이름을 빼면{national ? ` — 전국 질문 “${national.questionText}”` : ' — 같은 업종 전국 질문'}
+          </p>
+          {national ? (
+            silent.length > 0 ? (
+              <>
+                <p className="mt-1 text-balance font-serif text-xl font-bold leading-snug sm:text-2xl">
+                  AI {national.answered}곳 중 <span className="text-accent-800">{silent.length}곳</span>은 가게 이름을 하나도 대지 않았습니다
+                </p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-700">
+                  {silent[0].modelName}: “{silent[0].snippet}”
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-balance font-serif text-xl font-bold leading-snug sm:text-2xl">
+                AI {national.answered}곳은 전국 가게 {national.namedCount}곳만 부릅니다
+              </p>
+            )
+          ) : (
+            <p className="mt-1 font-serif text-xl font-bold leading-snug text-ink-500 sm:text-2xl">불러오는 중…</p>
+          )}
+        </div>
+        <div className="p-4 sm:p-5">
+          <p className="text-xs font-semibold tracking-wide text-accent-800">
+            동네 이름을 넣으면{local ? ` — “${local.questionText}”` : ''}
+          </p>
+          {local ? (
+            <>
+              <p className="mt-1 text-balance font-serif text-xl font-bold leading-snug sm:text-2xl">
+                AI {local.answered}곳이 <span className="text-accent-800">{local.namedThisWeek}곳</span>을 부릅니다
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-700">내 가게 이름을 넣으면 이번 주 불렸는지 5초 만에 확인합니다.</p>
+            </>
+          ) : (
+            <p className="mt-1 font-serif text-xl font-bold leading-snug text-ink-500 sm:text-2xl">불러오는 중…</p>
+          )}
+        </div>
+      </div>
+      <p className="border-t border-ink-300 px-4 py-2 text-xs text-ink-600 sm:px-5">
+        측정 주 {weekLabel(national?.weekStart)} · 출처: GenRank.com — 화면에 보이는 숫자는 이 화면이 불러온 이번 주 API 응답에서 셉니다.
+      </p>
+    </div>
+  );
+}
+
 export function RollCallPage({ regionSlug, cat, onFooter }: { regionSlug?: string | null; cat?: string | null; onFooter?: (f: { week?: string; methodology?: string }) => void }) {
   const client = useClient();
   const { navigate } = useRouteApi();
@@ -158,6 +265,8 @@ export function RollCallPage({ regionSlug, cat, onFooter }: { regionSlug?: strin
     [client, question?.slug, region?.id],
   );
   const roll = useMemo(() => (rState.data ? buildRollCall(rState.data) : null), [rState.data]);
+  // 같은 업종의 전국 질문(동네 이름 없이) 답변 — 첫 화면 후크와 「동네 이름을 빼면」 비교가 같이 쓴다
+  const national = useNationalContrast(client, catKey);
 
   useEffect(() => {
     if (roll) onFooter?.({ week: weekLabel(roll.weekStart), methodology: roll.methodologyVersion ?? undefined });
@@ -194,13 +303,23 @@ export function RollCallPage({ regionSlug, cat, onFooter }: { regionSlug?: strin
   if (regionsState.status === 'error') return <ErrorView error={regionsState.error} onRetry={regionsState.reload} />;
   if (!region) return <p className="text-ink-700">아직 동네 자료가 없습니다.</p>;
 
+  // 첫 화면 후크 숫자: 화면이 불러온 응답(없으면 같은 쌍일 때만 빌드 스냅샷)
+  const snapPair = region.slug === SNAP.region.slug && catKey === SNAP.category.key;
+  const hookLocal: HookLocal | null = roll
+    ? { catName: catName || catKey || '', questionText: roll.questionText, answered: roll.answered, namedThisWeek: roll.stats.namedThisWeek }
+    : snapPair
+      ? { catName: SNAP.category.name_ko, questionText: SNAP.question.text, answered: SNAP.answered, namedThisWeek: SNAP.stats.namedThisWeek }
+      : null;
+  const hookNational: NationalContrast | null = national.data ?? (snapPair ? SNAP.national ?? null : null);
+
   return (
     <div className="space-y-10">
       <section aria-labelledby="rollcall-title" className="space-y-5">
-        <p className="max-w-3xl text-pretty text-base font-semibold leading-relaxed text-ink-800 sm:text-lg">{ROLLCALL_LEAD}</p>
         <h2 id="rollcall-title" className="sr-only">
           우리 동네 AI 호명 확인
         </h2>
+        <RollCallHook local={hookLocal} national={hookNational} />
+        <p className="max-w-3xl text-sm leading-relaxed text-ink-700">{ROLLCALL_LEAD}</p>
 
         <RegionCategoryPickers regions={regions} region={region} catKey={catKey} leaves={leaves} catNames={catNames} onRegion={pickRegion} onCategory={pickCategory} />
 
@@ -227,7 +346,7 @@ export function RollCallPage({ regionSlug, cat, onFooter }: { regionSlug?: strin
             catKey={catKey!}
             catName={catName || catKey!}
             staleBecause={rState.staleBecause}
-            client={client}
+            national={national}
           />
         )}
       </section>
@@ -449,14 +568,14 @@ function RollCallBody({
   catKey,
   catName,
   staleBecause,
-  client,
+  national,
 }: {
   roll: RollCall;
   region: RegionInfo;
   catKey: string;
   catName: string;
   staleBecause?: ApiError;
-  client: Client;
+  national: NationalStateWithRun;
 }) {
   const shopId = useId();
   const [shopQ, setShopQ] = useState('');
@@ -670,7 +789,7 @@ function RollCallBody({
         </div>
       </div>
 
-      <NationalCompare catKey={catKey} catName={catName} client={client} local={roll} />
+      <NationalCompare catName={catName} local={roll} national={national} />
 
       <p className="text-xs text-ink-600">
         출처: GenRank.com API v2 · 측정 주 {weekLabel(roll.weekStart)}
@@ -716,63 +835,9 @@ function QuoteText({ text, hit }: { text: string; hit: [number, number] }) {
   );
 }
 
-/** 동네 이름을 빼고(전국 질문) 물으면 AI는 뭐라고 답하나 — 버튼을 누를 때만 불러온다 */
-function NationalCompare({ catKey, catName, client, local }: { catKey: string; catName: string; client: Client; local: RollCall }) {
-  const [state, setState] = useState<{ status: 'idle' } | { status: 'loading' } | { status: 'error'; message: string } | { status: 'done'; q: string; results: QuestionResultsResponse }>({ status: 'idle' });
-
-  const run = async () => {
-    setState({ status: 'loading' });
-    try {
-      const qs = await client.get<QuestionsResponse>('categories/' + catKey + '/questions', { language: 'ko', limit: 20 });
-      const q = qs.data.questions.find((x) => x.status === 'active') ?? qs.data.questions[0];
-      if (!q) {
-        setState({ status: 'error', message: '이 업종에는 전국 질문이 없습니다.' });
-        return;
-      }
-      const r = await client.get<QuestionResultsResponse>('questions/' + encodeURIComponent(q.slug) + '/results', { language: 'ko' });
-      setState({ status: 'done', q: q.text, results: r.data });
-    } catch (e) {
-      setState({ status: 'error', message: e instanceof ApiError ? `GenRank.com API 오류 (${e.status || '연결 실패'})` : '불러오지 못했습니다.' });
-    }
-  };
-
-  const lines: ReactNode = (() => {
-    if (state.status !== 'done') return null;
-    const namedThisWeek = new Set<string>();
-    const info = state.results.responses.map((r) => {
-      const ok = r.status === 'ok';
-      const names = ok ? r.entities.map((e) => e.name) : [];
-      names.forEach((n) => namedThisWeek.add(n));
-      return { model: state.results.models.find((m) => m.model_id === r.model_id)?.name ?? r.model_id.split('/').pop(), ok, names, text: r.response_text };
-    });
-    const silent = info.filter((x) => x.ok && !x.names.length);
-    const okCount = info.filter((x) => x.ok).length;
-    return (
-      <>
-        <p className="mt-2 text-sm text-ink-800">
-          동네 이름을 빼고 “<strong>{state.q}</strong>”라고만 물으면: 이번 주 {okCount}개 AI 중 <strong>{silent.length}곳</strong>이 가게 이름을 하나도 말하지 않았습니다
-          {okCount - silent.length > 0 ? `, 나머지 ${okCount - silent.length}곳이 말한 이름은 ${namedThisWeek.size}곳으로 전국에 흩어져 있습니다.` : '.'}{' '}
-          동네 이름을 넣은 “{local.questionText}”에는 {local.answered}개 AI가 이름을 부른 가게가 <strong>{local.stats.namedThisWeek}곳</strong> — 이 동네 기준으로 GenRank.com이 묶은 이름입니다.
-        </p>
-        {silent.length > 0 && (
-          <ul className="mt-1 space-y-1 text-sm text-ink-800">
-            {silent.slice(0, 3).map((x) => (
-              <li key={x.model} className="border-l-2 border-ink-300 pl-3">
-                <strong>{x.model}</strong> — 가게 이름 0곳:{' '}
-                <span className="text-ink-700">
-                  {normalizeSnippet(x.text)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-1 text-xs text-ink-600">
-          전국 질문 측정 주 {weekLabel(state.results.week_start)} · <GrLink href={grQuestionUrl(state.results.question.slug)}>GenRank.com 질문 페이지</GrLink>
-        </p>
-      </>
-    );
-  })();
-
+/** 동네 이름을 빼고(전국 질문) 물으면 AI는 뭐라고 답하나 — 첫 화면에서 불러온 같은 응답을 나란히 세어 보여 준다 */
+function NationalCompare({ catName, local, national }: { catName: string; local: RollCall; national: NationalStateWithRun }) {
+  const nat = national.status === 'success' ? national.data : undefined;
   return (
     <section aria-labelledby="national-title" className="border-t border-ink-300 pt-4">
       <h4 id="national-title" className="font-serif text-lg font-bold">
@@ -781,32 +846,37 @@ function NationalCompare({ catKey, catName, client, local }: { catKey: string; c
       <p className="mt-1 text-sm text-ink-700">
         같은 {catName}라도 동네 이름 없이 전국 기준으로 물으면 AI는 “어느 지역인지 알려 달라”고 되묻거나 큰 병원·브랜드만 부릅니다. 실제 전국 질문 답변과 이 동네 이름 답변을 나란히 세어 봅니다.
       </p>
-      {state.status === 'idle' && (
-        <button type="button" onClick={() => void run()} className="mt-2 min-h-11 border border-ink-900 px-3 text-sm font-semibold hover:bg-ink-900 hover:text-paper-light">
-          전국 질문에 대한 AI 답변과 비교하기
-        </button>
-      )}
-      {state.status === 'loading' && <Loading label="전국 질문 답변 불러오는 중" />}
-      {state.status === 'error' && (
+      {national.status === 'loading' && <Loading label="전국 질문 답변 불러오는 중" />}
+      {national.status === 'error' && (
         <p role="alert" className="mt-2 text-sm text-accent-900">
-          {state.message}{' '}
-          <button type="button" onClick={() => void run()} className="min-h-11 underline">
+          {national.message}{' '}
+          <button type="button" onClick={national.run} className="min-h-11 underline">
             다시 시도
           </button>
         </p>
       )}
-      {lines}
+      {nat && (
+        <>
+          <p className="mt-2 text-sm text-ink-800">
+            동네 이름을 빼고 “<strong>{nat.questionText}</strong>”라고만 물으면: 이번 주 {nat.answered}개 AI 중 <strong>{nat.silent.length}곳</strong>이 가게 이름을 하나도 말하지 않았습니다
+            {nat.answered - nat.silent.length > 0 ? `, 나머지 ${nat.answered - nat.silent.length}곳이 말한 이름은 ${nat.namedCount}곳으로 전국에 흩어져 있습니다.` : '.'}{' '}
+            동네 이름을 넣은 “{local.questionText}”에는 {local.answered}개 AI가 이름을 부른 가게가 <strong>{local.stats.namedThisWeek}곳</strong> — 이 동네 기준으로 GenRank.com이 묶은 이름입니다.
+          </p>
+          {nat.silent.length > 0 && (
+            <ul className="mt-1 space-y-1 text-sm text-ink-800">
+              {nat.silent.slice(0, 3).map((x) => (
+                <li key={x.modelId} className="border-l-2 border-ink-300 pl-3">
+                  <strong>{x.modelName}</strong> — 가게 이름 0곳:{' '}
+                  <span className="text-ink-700">“{x.snippet}”</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-1 text-xs text-ink-600">
+            전국 질문 측정 주 {weekLabel(nat.weekStart)} · <GrLink href={grQuestionUrl(nat.questionSlug)}>GenRank.com 질문 페이지</GrLink>
+          </p>
+        </>
+      )}
     </section>
   );
-}
-
-function normalizeSnippet(text: string): string {
-  const t = text
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, '$1')
-    .replace(/\*\*|__|`/g, '')
-    .replace(/\[강조 표시 시작\]|\[강조 표시 끝\]/g, '')
-    .replace(/\n+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return t.length > 90 ? `“${t.slice(0, 90)}…”` : `“${t}”`;
 }
