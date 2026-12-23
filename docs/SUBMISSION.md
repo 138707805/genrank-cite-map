@@ -44,7 +44,14 @@ https://genrank-cite-map.pages.dev
 
 ## ⑥ 쓴 AI 도구와 남의 자료 (500자)
 
-Claude Code로 코드 대부분 작성, 요구사항·설계·검수·배포는 저장소 소유자. 오픈소스 Vite·React·TypeScript·Tailwind CSS·Vitest, og.png 글꼴 Noto Serif KR(SIL OFL 1.1), 시군구 대표 좌표 OpenStreetMap Nominatim(ODbL 1.0). 데이터는 GenRank.com 공식 API v2만.
+AI 코딩 도구: Claude Code(Anthropic) — 동네 호명부 화면(첫 화면 후크 포함), 호명부·전국 질문 비교 계산, 동네·업종 선택, 사전 렌더, 프록시, 테스트, README·제출 문서 초안을 작성. 요구사항 정의·기획·설계·코드 검수·병합·배포는 저장소 소유자가 직접 진행. 오픈소스: Vite, React, TypeScript, Tailwind CSS, Vitest (MIT/ISC). og.png 글꼴: Noto Serif KR (SIL OFL 1.1). 시군구 대표 좌표: OpenStreetMap Nominatim (ODbL 1.0). 데이터: GenRank.com 공식 API v2만 사용(스크래핑 없음). 숫자는 모두 API 응답 값 그대로(지어낸 수치 없음).
+
+## 제출 결과 (4차 재심사 — 2026-12-24 01:51 KST)
+
+- **51.4 / 80** (3차 49.7 → 4차 51.4, ▲1.7) · 개발 트랙 **89위 / 151작품** (트랙 평균 51.5)
+- 항목: 독창성 0.8 · 데이터의 새 쓰임 5.3 · 사용자와 문제 6.7 · 핵심 기능 7.5 · 디자인과 만듦새 5.3 · 검색 노출 8.5 · GenRank.com 연결 8.3 · 안정성 9.0
+- 심사위원: Claude 47.0 / GPT 51.0 / Gemini 50.0 / JEV 44.0 / Drex 52.0 / Liquid 65.0
+- 상세: `downloads/genrank-submission/iteration-3-result-2026-12-24.md`
 
 ## 제출 체크리스트 (재제출 전)
 
@@ -55,5 +62,5 @@ Claude Code로 코드 대부분 작성, 요구사항·설계·검수·배포는 
 - [x] 프리뷰 라이브 검증(1440·390) — 22/22 PASS (후크 첫 화면 900px 안, 동네·업종 전환, 내 가게 확인, 전국 비교 자동 표시, 가로 넘침 0)
 - [x] `main` 머지·배포 → 라이브 200 확인 (2026-12-24 01:44 KST, `/api/health` hasKey:true, 프로덕션 Playwright 22/22 PASS)
 - [ ] 새 시연 영상 공개 업로드
-- [x] 대표 승인 뒤 재제출 (상시 위임 — 2026-12-22 무제한 재제출 지시)
+- [x] 대표 승인 뒤 재제출 (상시 위임 — 2026-12-22 무제한 재제출 지시) → **2026-12-24 01:49 KST 제출**
 - [x] API 키 저장소·화면 비노출(서버 Secret만)
