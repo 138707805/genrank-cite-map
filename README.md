@@ -2,23 +2,26 @@
 
 [![라이브](https://img.shields.io/badge/%EB%9D%BC%EC%9D%B4%EB%B8%8C-genrank--cite--map.pages.dev-9a3412)](https://genrank-cite-map.pages.dev) [![CI](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml/badge.svg)](https://github.com/138707805/genrank-cite-map/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-374151)](LICENSE) [![Data: GenRank.com API v2](https://img.shields.io/badge/data-GenRank.com%20API%20v2-374151)](https://www.genrank.com/api/v2/docs.md)
 
+> **동네 이름을 빼면 — AI 6곳 중 2곳은 가게 이름을 하나도 대지 않았습니다.** GPT-6 Luna: “어느 지역에서 찾으세요? 시·구나 동네를 알려주시면 가까운 곳으로 추려볼게요.” (전국 질문 “사랑니 발치 잘하는 치과 추천해 줘”)
+> **동네 이름을 넣으면 — “평촌 치과 추천해 줘”에 AI 6곳이 25곳을 부릅니다.** (2026-52주 · GenRank.com API 응답)
+
 **동네 이름(평촌·강남·분당…)과 업종(치과·카페…)을 고르면, GenRank.com이 6개 AI에게 매주 묻는 그 동네 질문(“평촌 치과 추천해 줘”)의 실제 답변에서 AI가 이름을 부른 동네 가게와 AI가 쓴 문장·인용 출처를 보여 줍니다. 내 가게 이름을 넣어 이번 주 불렸는지 5초 만에 확인하고, 매주 월요일 9시에 다시 확인하는 캘린더 알림(.ics)까지 받습니다.**
 
 - **쓰는 사람과 순간**: 동네 가게(병원·미용실·카페·학원…) 사장님이 “손님이 요즘 AI에게 우리 동네를 묻는다는데, 우리 가게도 불리나?”를 확인하는 순간 — 첫 화면 하나로 확인합니다.
 - **왜 GenRank.com 데이터가 꼭 필요한가**: 이 동네·업종으로 6개 AI(GPT·Claude·Gemini·네이버 AI 브리핑·네이버 AI탭·구글 AI 개요)가 실제로 한 **답변 원문**(`/questions/{slug}/results`)과 **4주 언급 수**(`cells_4w`)는 GenRank.com API v2에만 있고, 일반 AI에 물어보는 것만으로는 “6곳이 각각 뭘 불렀나”를 알 수 없습니다.
 - **AI가 아는 동네 이름은 행정구역이 아닙니다**: “안양시 동안구”에게 AI는 “평촌”이라고 묻습니다. 그 이름은 `/regions` 응답의 `aliases`(평촌·안양·범계·인덕원) 그대로 씁니다.
 
-**실행 3줄** — Node.js 20+ · `npm ci` · `npm run dev` (또는 라이브 <https://genrank-cite-map.pages.dev>) · `npm run build` = 정적 사전 렌더(홈 1 + 동네 67 + 동네×업종 2,759 + 업종 561, sitemap 4,784 URL, dist 3,395파일) · **테스트 14 files · 138 tests passed** · GitHub Actions CI success
+**실행 3줄** — Node.js 20+ · `npm ci` · `npm run dev` (또는 라이브 <https://genrank-cite-map.pages.dev>) · `npm run build` = 정적 사전 렌더(홈 1 + 동네 67 + 동네×업종 2,759 + 업종 561, sitemap 4,784 URL, dist 3,395파일) · **테스트 14 files · 140 tests passed** · GitHub Actions CI success
 
 **실제 화면 (1440px·390px, 2026-12-24 라이브 프리뷰 실측: 가로 넘침 0 · 모바일 390px에서 문서 폭 375px)** — 종이톤(`#f6f1e6`) 바탕·먹색 글자·벽돌색 강조 하나, 명조 제목, 카드 격자 대신 굵은 구분선과 번호 매긴 명부, 터치 대상 44px 이상.
 
 | 데스크톱 1440px — 동네 호명부 첫 화면 | 모바일 390px — 같은 화면 |
 | --- | --- |
-| ![동네 호명부 첫 화면: 동네·업종 선택, "평촌 치과 추천해 줘", AI가 이름을 부른 치과 44곳·25곳·1곳, 내 가게 이름 확인](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter3-home-desktop-1440.png) | ![모바일 390px 동네 호명부 첫 화면](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter3-home-mobile-390.png) |
+| ![동네 호명부 첫 화면: 맨 위 후크(동네 이름을 빼면 AI 6곳 중 2곳은 대지 않고, 넣으면 6곳이 25곳), 동네·업종 선택, "평촌 치과 추천해 줘", AI가 이름을 부른 치과 44곳·25곳·1곳](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter3-home-desktop-1440.png) | ![모바일 390px 동네 호명부 첫 화면 — 후크와 동네·업종 선택](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter3-home-mobile-390.png) |
 | ![AI가 부른 치과 목록과 AI가 쓴 실제 문장, 내 가게 이름 결과("불렸습니다"), AI가 읽은 곳, 바로 해 볼 것](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter3-shopcheck-desktop-1440.png) | ![모바일 390px 내 가게 이름 확인 결과와 인용 출처](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter3-shopcheck-mobile-390.png) |
 | ![동네 이름을 빼면 AI는 뭐라고 답할까 — 전국 질문 "사랑니 발치 잘하는 치과 추천해 줘"와 이 동네 질문 비교](https://raw.githubusercontent.com/138707805/genrank-cite-map/main/docs/screenshots/iter3-national-desktop-1440.png) | |
 
-**첫 화면에서 바로 하는 것** — ① 동네(기본 평촌)와 업종(기본 치과)을 고르면(빠른 동네 칩 8개 · 📍 내 위치로 동네 찾기 · 동네 이름 검색) ② GenRank.com의 지역 질문과 이번 주 응답에서 **AI가 이름을 부른 가게**(이번 주 몇 곳의 AI가 불렀는지, 4주 언급, 4주 평균 순위, **AI가 실제로 쓴 문장**)와 **AI가 읽은 곳**(도메인·인용 횟수·답변 수)를 보여 주고 ③ **내 가게 이름**을 넣으면 “불렸습니다 — 이번 주 AI 6곳 중 6곳이 ‘평촌이생각치과의원’을 이름으로 불렀습니다 / 나오지 않았습니다”를 바로 답하고, **질문 복사 · ChatGPT에서 물어보기 · 매주 월요일 9시 알림(.ics) · 이름 저장**을 화면에서 이어서 할 수 있습니다.
+**첫 화면에서 바로 하는 것** — 맨 위 후크가 **동네 이름을 빼면**(같은 업종 전국 질문)과 **넣으면**(이 동네 질문)의 이번 주 AI 답변을 실제 숫자로 나란히 보여 줍니다(화면을 열 때 두 응답을 같이 불러옵니다 — “AI 6곳 중 2곳은 대지 않고, 넣으면 6곳이 25곳”). ① 동네(기본 평촌)와 업종(기본 치과)을 고르면(빠른 동네 칩 8개 · 📍 내 위치로 동네 찾기 · 동네 이름 검색) ② GenRank.com의 지역 질문과 이번 주 응답에서 **AI가 이름을 부른 가게**(이번 주 몇 곳의 AI가 불렀는지, 4주 언급, 4주 평균 순위, **AI가 실제로 쓴 문장**)와 **AI가 읽은 곳**(도메인·인용 횟수·답변 수)를 보여 주고 ③ **내 가게 이름**을 넣으면 “불렸습니다 — 이번 주 AI 6곳 중 6곳이 ‘평촌이생각치과의원’을 이름으로 불렀습니다 / 나오지 않았습니다”를 바로 답하고, **질문 복사 · ChatGPT에서 물어보기 · 매주 월요일 9시 알림(.ics) · 이름 저장**을 화면에서 이어서 할 수 있습니다.
 
 **이번 주 실제 숫자 (2026-52주 · 2026-12-20 기준 · 방법론 v7.2 · 화면에서 불러온 GenRank.com 응답)**
 
@@ -28,7 +31,7 @@
 | “평촌 카페 추천해 줘” | 85곳 | 31곳 | 6곳 | 0곳 |
 
 - **AI가 이 답을 쓸 때 읽은 곳** — “평촌 치과 추천해 줘”의 6개 답변 중 5개가 총 29곳을 인용: `m.place.naver.com` 7회 · `map.naver.com` 7회(둘 다 목록·지도) · `medi-hi.com` 2회(답변 2개) · `blog.naver.com` 2회 · `dentalweb.co.kr` 2회 … “평촌 카페 추천해 줘”는 `blog.naver.com` 7회(답변 2개) · `diningcode.com` 5회 · `m.place.naver.com` 5회 · `map.naver.com` 5회.
-- **동네 이름을 빼면** — 전국 질문 “사랑니 발치 잘하는 치과 추천해 줘”에 이번 주 6개 AI 중 2곳(Gemini 3.5 Flash-Lite, GPT-6 Luna)은 가게 이름을 하나도 말하지 않았습니다. GPT-6 Luna는 “어느 지역에서 찾으세요? 시·구나 동네를 알려주시면 가까운 곳으로 추려볼게요.”라고 되물었고, 나머지 4곳이 말한 31곳은 전국에 흩어져 있습니다. 같은 치과라도 동네 이름을 넣은 “평촌 치과 추천해 줘”에는 6개 AI가 이 동네 기준 25곳을 이름으로 불렀습니다. (첫 화면의 「전국 질문에 대한 AI 답변과 비교하기」 버튼을 누르면 실제 응답으로 계산)
+- **동네 이름을 빼면** — 전국 질문 “사랑니 발치 잘하는 치과 추천해 줘”에 이번 주 6개 AI 중 2곳(Gemini 3.5 Flash-Lite, GPT-6 Luna)은 가게 이름을 하나도 말하지 않았습니다. GPT는 “어느 지역에서 찾으세요? 시·구나 동네를 알려주시면 가까운 곳으로 추려볼게요.”라고 되물었고, 나머지 4곳이 말한 31곳은 전국에 흩어져 있습니다. 같은 치과라도 동네 이름을 넣은 “평촌 치과 추천해 줘”에는 6개 AI가 이 동네 기준 25곳을 이름으로 불렀습니다. (첫 화면 맨 위 후크와 「동네 이름을 빼면 AI는 뭐라고 답할까?」 절이 화면을 열 때 불러온 실제 응답으로 계산)
 
 **API 프록시 경로 (전부 GET · 브라우저는 `/api/genrank/*`만 호출하고 API 키는 Cloudflare Pages Secret `GENRANK_API_KEY`에만)**
 | 프록시 경로 | 쓰는 곳 |
@@ -38,12 +41,12 @@
 | `/api/genrank/categories?language=ko` | 업종 이름표·스냅샷 |
 | `/api/genrank/categories/{key}/questions?language=ko&limit=20&region_id=…` | 이 동네·업종의 질문(“평촌 치과 추천해 줘”) |
 | `/api/genrank/questions/{slug}/results?language=ko&region_id=…` | **핵심**: 이번 주 6개 AI 답변 원문·불린 가게·인용·4주 `cells_4w` |
-| `/api/genrank/categories/{key}/questions?language=ko` | 「동네 이름을 빼면」 전국 질문 (버튼을 누를 때만) |
+| `/api/genrank/categories/{key}/questions?language=ko` | 「동네 이름을 빼면」 전국 질문 — 첫 화면 후크·비교 절이 화면을 열 때 바로 부름(오류 시 다시 시도 버튼) |
 | `/api/genrank/models?language=ko` | AI 6곳 이름 |
 | `/api/genrank/entities/search?language=ko&q=…&limit=10` · `/entities/{id}/overview` | 접어 둔 「내 사이트가 AI 크롤러에 막혀 있나」 robots.txt 점검 |
 | `/api/genrank/categories/{key}/rankings·matrix·citations·graph·history` | 업종 자료(`/c/{key}`)의 순위·AI별 언급·인용 출처·격차·추세 |
 
-- 첫 진입 호출: `regions`·`categories`(24시간 캐시) + `categories/{key}/questions?region_id` + `questions/{slug}/results`(둘 다 에지·브라우저 6시간 캐시). 전국 비교 버튼은 누를 때만 2회 더 부릅니다.
+- 첫 진입 호출: `regions`·`categories`(24시간 캐시) + `categories/{key}/questions?region_id` + `questions/{slug}/results`(둘 다 에지·브라우저 6시간 캐시) + 후크·비교 절용 전국 질문 `categories/{key}/questions`(region_id 없이) + `questions/{slug}/results`(같은 6시간 캐시).
 - **빈 결과·느린 응답·오류 안내**: 발표 전 업종(예: 음식점 `places-dining`)·질문 없음 → 안내 문구 · 로딩 1.5초 초과 → “응답이 평소보다 늦습니다” 배너 · 429·5xx·타임아웃 → 에지/브라우저 저장본을 「잠시 전 데이터」로 표시하고 재시도, 저장본이 없으면 오류 안내(예시로 바꾸지 않음) · 위치 권한 거부 → “위에서 동네를 골라 주세요” 안내.
 
 ---
@@ -57,7 +60,8 @@
 - **새로 엮은 데이터·기능**: GenRank.com 지역 인덱스(시군구 67곳 × 발표 업종 2,759조합, `regions[].aliases` 동네 이름) + **기기 위치**(📍 내 위치로 가까운 시군구 — 시군구 대표 좌표로 계산) + **일정**(매주 월요일 9시 반복 `.ics`) + **실제 AI 답변 인용문**.
 - **내 가게 이름 확인**: 적은 이름이 이번 주 응답의 불린 이름과 같은지(띄어쓰기 무시) 판정, 없으면 “혹시 이 가게인가요?” 후보, 이름 저장(이 브라우저) → 다음 주에 다시 확인.
 - **동네·업종 주소**: `/r/{동네}`, `/r/{동네}/{업종}`을 2,759개 정적 HTML로 미리 렌더(제목·설명·본문 포함), 홈 첫 HTML에는 실제 응답 스냅샷(평촌 치과)을 넣습니다.
-- **검증**: `npm run typecheck` 통과, `npm test` **14 files · 138 tests passed**(새 `rollcall.test.ts` 12 + 홈·SEO·프록시 테스트 갱신), `npm run build` 통과(위 사전 렌더 수치), 라이브 프리뷰에서 실제 API로 동네·업종 전환·내 가게 확인·전국 비교 동작 확인.
+- **첫 화면 맨 위 후크(2026-12-24 보강)**: `RollCallHook` — **동네 이름을 빼면**(같은 업종 전국 질문: AI 6곳 중 2곳은 가게 이름을 하나도 대지 않고 GPT-6 Luna는 “어느 지역에서 찾으세요? …”)과 **넣으면**(“평촌 치과 추천해 줘”에 AI 6곳이 25곳)을 실제 API 응답 숫자로 나란히. 전국 질문 응답은 화면을 열 때 같이 불러옵니다(`buildNationalContrast`·`leadingQuote`). 스냅샷(`rollcall-snapshot.json`)에 `national`을 두어 첫 HTML과 불러오기 전에도 같은 숫자가 보입니다.
+- **검증**: `npm run typecheck` 통과, `npm test` **14 files · 140 tests passed**(새 `rollcall.test.ts` 12 + 전국 비교 2, 홈·SEO·프록시 테스트 갱신), `npm run build` 통과(위 사전 렌더 수치), 라이브 프리뷰에서 실제 API로 동네·업종 전환·내 가게 확인·전국 비교 동작 확인.
 
 ## 이렇게 씁니다
 
@@ -65,7 +69,7 @@
 2. **AI가 이름을 부른 가게** — 이번 주 6개 AI 답변에서 많이 부른 순. 줄마다 이번 주 몇 곳의 AI가 불렀는지(`6/6 AI`), 4주 언급(`cells_4w` mentions 합), 4주 평균 순위(`mean_rank` 평균), **AI가 실제로 쓴 문장**(답변 원문에서 가게 이름 주변을 그대로 떼고 이름에 표시)을 붙입니다. 이름은 GenRank.com 브랜드 페이지로 연결됩니다.
 3. **내 가게 이름이 불렸나?** — 가게 이름을 넣으면 이번 주 불린 이름과 비교합니다. 불렸으면 AI 몇 곳이 불렀는지·4주 언급·평균 순위, 없으면 “나오지 않았습니다”와 비슷한 이름 후보. 「이 이름 저장 — 다음 주에 다시 확인」과 「매주 월요일 9시 알림 (.ics)」을 누를 수 있습니다.
 4. **AI가 이 답을 쓸 때 읽은 곳** — 6개 답변의 인용을 도메인별로 묶어 인용 횟수·인용한 답변 수·유형(목록·지도 / 포털 / 기타…)으로 보여 줍니다.
-5. **동네 이름을 빼면 AI는 뭐라고 답할까?** — 버튼을 누르면 같은 업종의 전국 질문 응답을 불러와, 이름을 하나도 말하지 않은 AI의 실제 문장과 이 동네 이름 답변을 나란히 세어 보여 줍니다.
+5. **동네 이름을 빼면 AI는 뭐라고 답할까?** — 첫 화면 맨 위 후크와 이 절이 같은 업종의 전국 질문 응답을 화면을 열 때 불러와, 이름을 하나도 말하지 않은 AI의 실제 문장과 이 동네 이름 답변을 나란히 세어 보여 줍니다.
 6. **동네·업종 목록** — 「다른 동네에서 보기」 시군구 67곳(별칭·발표 업종 수), `/r/{동네}` 페이지의 업종 목록.
 7. **접어 둔 점검** — 「내 사이트가 AI 크롤러에 막혀 있나 (robots.txt 점검)」: 브랜드 이름으로 GenRank.com의 `entity.site.reading.crawlers`를 읽어 닫힌 AI 크롤러와 붙일 `robots.txt Allow` 패치를 복사합니다(공임나라 사례: AI 크롤러 7개 닫힘).
 8. **업종 자료(이전 기능)** — `/c/{key}`에 업종별 순위 변동·AI별 언급·인용 출처·격차 진단(1위 vs 경쟁 브랜드)·이번 주 할 일 체크리스트·질문·한·영 비교가 남아 있습니다. 동네 호명부 페이지 아래 “이 업종 전체의 순위·인용 출처·격차 데이터는 /c/{key}” 링크로 이어집니다.
@@ -129,7 +133,7 @@ Node.js 20 이상이 필요합니다.
 ```bash
 npm install
 npm run dev        # 프런트엔드 개발 서버 — /api가 없으므로 http://localhost:5173/?sample=1 로 "예시 데이터" 확인
-npm test           # vitest 14 files · 138 tests
+npm test           # vitest 14 files · 140 tests
 npm run build      # tsc --noEmit && vite build && vite-node scripts/prerender.ts (사전 렌더 3,388 HTML)
 ```
 
@@ -151,7 +155,7 @@ scripts/
   make-og.py                    og.png 생성(Noto Serif KR, SIL OFL)
 src/
   App.tsx                       라우팅(홈·/r/…·/c/…·/e/…)·업종 자료 화면
-  components/RollCall.tsx       동네 호명부(동네·업종 선택, 목록·문장, 내 가게 확인, 출처, 전국 비교, .ics)
+  components/RollCall.tsx       동네 호명부(첫 화면 후크, 동네·업종 선택, 목록·문장, 내 가게 확인, 출처, 전국 비교, .ics)
   components/CrawlerCheck.tsx   robots.txt AI 크롤러 점검
   components/…                  업종 자료 화면(격차 진단·인용 출처·질문·순위 변동·한·영 비교·인쇄 리포트…)
   lib/rollcall.ts               응답 → 호명부 계산·인용문 떼기·이름 맞추기·주간 .ics
@@ -165,11 +169,11 @@ docs/SPEC.md · docs/GENRANK_API_NOTES.md · docs/SUBMISSION.md · docs/screensh
 
 ## 테스트
 
-- `src/test/rollcall.test.ts` — 호명부 계산(줄 세우기·통계·출처 인용 횟수/답변 수), 인용문 떼기(마크다운·제목 줄 이어 붙이기·인용 앵커 토큰 제거), 이름 맞추기·비슷한 이름, 동네 도우미(별칭 검색·가까운 동네·기본 업종), 주간 `.ics`
+- `src/test/rollcall.test.ts` — 호명부 계산(줄 세우기·통계·출처 인용 횟수/답변 수), 인용문 떼기(마크다운·제목 줄 이어 붙이기·인용 앵커 토큰 제거), 전국 질문 비교(`buildNationalContrast` — 이름 0곳 AI·되묻는 문장, `leadingQuote`), 이름 맞추기·비슷한 이름, 동네 도우미(별칭 검색·가까운 동네·기본 업종), 주간 `.ics`
 - `src/test/app.test.tsx` — 예시 데이터 홈(동네·업종 바꾸기, 내 가게 확인, 주소 변경), 업종 자료 탭, 연결 실패·다시 시도
 - `src/test/seo.test.ts` · `verify.test.ts` — 사전 렌더 HTML(홈 스냅샷·동네 페이지·업종 페이지), sitemap, `.ics`
 - `src/test/proxy.test.ts` · `functions.test.ts` — 프록시 화이트리스트(`region_id` 포함)·에지 캐시·STALE·404/503
-- 그 밖에 격차 진단·우선 공략·리포트·접근성·변환 테스트 (총 14 files · 138 tests)
+- 그 밖에 격차 진단·우선 공략·리포트·접근성·변환 테스트 (총 14 files · 140 tests)
 
 ## 쓰는 AI 도구와 남의 자료
 

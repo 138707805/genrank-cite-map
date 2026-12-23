@@ -319,7 +319,8 @@ export function RollCallPage({ regionSlug, cat, onFooter }: { regionSlug?: strin
           우리 동네 AI 호명 확인
         </h2>
         <RollCallHook local={hookLocal} national={hookNational} />
-        <p className="max-w-3xl text-sm leading-relaxed text-ink-700">{ROLLCALL_LEAD}</p>
+        {/* 모바일에서는 후크가 같은 말을 하므로 접어 둔다(첫 화면에 동네·업종 선택이 빨리 들어오도록) */}
+        <p className="hidden max-w-3xl text-sm leading-relaxed text-ink-700 sm:block">{ROLLCALL_LEAD}</p>
 
         <RegionCategoryPickers regions={regions} region={region} catKey={catKey} leaves={leaves} catNames={catNames} onRegion={pickRegion} onCategory={pickCategory} />
 
