@@ -157,7 +157,7 @@ const rollcallHtml = (r: RollCallSnapshot): string => {
     .slice(0, 5)
     .map(
       (x, i) =>
-        `<li class="py-2"><strong>${String(i + 1).padStart(2, '0')} ${esc(x.name)}</strong> — 이번 주 ${x.modelCount}/${r.answered} AI · 4주 ${x.mentions4w}회${
+        `<li class="py-2"><strong>${String(i + 1).padStart(2, '0')} ${esc(x.name)}</strong> — 이번 주 ${x.modelCount}/${r.answered} AI · 4주 ${x.mentions4w}회 · ${gr(grEntityUrl(x.slug), 'GenRank.com 원문')}${
           x.quote ? `<br><span class="text-sm text-ink-800">“${esc(x.quote.text)}” — ${esc(x.quote.modelName)}의 실제 답변 문장</span>` : ''
         }</li>`,
     )
@@ -171,17 +171,17 @@ const rollcallHtml = (r: RollCallSnapshot): string => {
           ? `<p class="font-serif text-xl font-bold">동네 이름을 빼면 — 전국 질문 “${esc(r.national.questionText)}”에 AI ${r.national.answered}곳 중 ${r.national.silent.length}곳은 가게 이름을 하나도 대지 않았습니다: ${esc(r.national.silent[0].modelName)} “${esc(r.national.silent[0].snippet)}”</p>`
           : `<p class="font-serif text-xl font-bold">동네 이름을 빼면 — 전국 질문 “${esc(r.national.questionText)}”에 AI ${r.national.answered}곳은 전국 가게 ${r.national.namedCount}곳만 부릅니다</p>`) +
         `<p class="font-serif text-xl font-bold">동네 이름을 넣으면 — “${esc(r.question.text)}”에 AI ${r.answered}곳이 ${r.stats.namedThisWeek}곳을 부릅니다</p>` +
-        `<p class="text-xs text-ink-600">전국 질문 측정 주 ${esc(weekLabel(r.national.weekStart))} · 출처: GenRank.com</p>` +
+        `<p class="text-xs text-ink-600">전국 질문 측정 주 ${esc(weekLabel(r.national.weekStart))} · 출처: ${gr(grQuestionUrl(r.national.questionSlug), 'GenRank.com 전국 질문 원문')}</p>` +
         `</div>`
       : '') +
     `<h2 class="mt-1 font-serif text-2xl font-bold">“${esc(r.question.text)}”</h2>` +
-    `<p class="mt-2">${r.window ? `${esc(r.window.from)}~${esc(r.window.to)} 4주 사이` : '최근 4주 사이'} 이 질문의 AI 답변에 이름이 오른 ${esc(r.category.name_ko)}는 <strong>${r.stats.named4w}곳</strong>. 이번 주 ${r.answered}개 AI가 이름을 부른 곳은 <strong>${r.stats.namedThisWeek}곳</strong>, 그중 <strong>${r.stats.atLeast2}곳</strong>은 AI 2곳 이상이 함께 불렀고, ${r.answered}곳 모두가 부른 곳은 <strong>${r.stats.unanimous}곳</strong>입니다.</p>` +
+    `<p class="mt-2">${r.window ? `${esc(r.window.from)}~${esc(r.window.to)} 4주 사이` : '최근 4주 사이'} 이 질문의 AI 답변에 이름이 오른 ${esc(r.category.name_ko)}는 <strong>${r.stats.named4w}곳</strong>. 이번 주 ${r.answered}개 AI가 이름을 부른 곳은 <strong>${r.stats.namedThisWeek}곳</strong>, 그중 <strong>${r.stats.atLeast2}곳</strong>은 AI 2곳 이상이 함께 불렀고, ${r.answered}곳 모두가 부른 곳은 <strong>${r.stats.unanimous}곳</strong>입니다. — ${gr(grQuestionUrl(r.question.slug), 'GenRank.com 질문 원문')} · ${gr(grCategoryUrl(r.category.key), '카테고리 원문')}</p>` +
     `<h3 class="mt-3 font-serif text-lg font-bold">AI가 이름을 부른 ${esc(r.category.name_ko)} — 이번 주 ${r.answered}개 AI 답변에서, 많이 부른 순</h3>` +
     `<ol class="mt-1 divide-y divide-ink-200 border-y border-ink-300 text-sm">${top}</ol>` +
     `<p class="mt-2 text-sm">AI가 이 답을 쓸 때 읽은 곳: ${r.sources
       .slice(0, 5)
       .map((x) => `${esc(x.domain)} (답변 ${x.answers}개)`)
-      .join(' · ')}</p>` +
+      .join(' · ')} — ${gr(grQuestionUrl(r.question.slug), 'GenRank.com 질문 원문에서 인용 출처 보기')}</p>` +
     `<p class="mt-2 font-semibold">${app(path, '실시간으로 열기 — 내 가게 이름이 불렸는지 확인')} · ${gr(grQuestionUrl(r.question.slug), 'GenRank.com 질문 페이지')}</p>` +
     `<p class="mt-1 text-xs text-ink-600">${esc(r.meta.note)}</p>` +
     `</section>`
@@ -190,14 +190,16 @@ const rollcallHtml = (r: RollCallSnapshot): string => {
 
 export function homePage(s: Snapshot, regions?: RegionsSnapshot, rollcall?: RollCallSnapshot): PageParts {
   const busiest = [...s.categories].sort((a, b) => b.questions - a.questions || a.name_ko.localeCompare(b.name_ko));
+  const regionCatNames = new Map(s.categories.map((c) => [c.key, c.name_ko]));
   const regionHtml = regions?.regions?.length
     ? `<section aria-labelledby="regions"><h2 id="regions" class="mt-8 border-b-2 border-ink-900 pb-1 font-serif text-2xl font-bold">AI에게 동네 이름으로 묻는 동네 ${regions.regions.length}곳</h2>` +
       `<ul class="mt-2 columns-1 sm:columns-2">${regions.regions
         .map((r) => {
           const alias = r.aliases[0] ?? r.name_ko;
           const title = alias !== r.name_ko ? `${alias} (${r.name_ko})` : r.name_ko;
-          const pub = r.leaves.filter((l) => l.published).length;
-          return `<li class="py-1">${app(`/r/${r.slug}`, title)} <span class="text-xs text-ink-600">업종 ${pub}개</span></li>`;
+          const pubLeaves = r.leaves.filter((l) => l.published);
+          const sample = pubLeaves.slice(0, 3).map((l) => regionCatNames.get(l.key) ?? l.key).join('·');
+          return `<li class="py-1">${app(`/r/${r.slug}`, title)} <span class="text-xs text-ink-600">— ${esc(alias)}에서 AI가 부르는 가게: ${esc(sample)} 등 업종 ${pubLeaves.length}개</span></li>`;
         })
         .join('')}</ul>` +
       `<p class="mt-1 text-xs text-ink-600">${esc(regions.meta.note)}</p></section>`
@@ -230,12 +232,15 @@ export function regionPage(r: RegionSnapshot, s: Snapshot): PageParts {
   const title = alias !== r.name_ko ? `${alias} (${r.name_ko})` : r.name_ko;
   const names = new Map(s.categories.map((c) => [c.key, c.name_ko]));
   const pub = r.leaves.filter((l) => l.published);
-  const description = `${alias}에서 AI에게 “${alias} ○○ 추천해 줘”라고 물었을 때 AI가 실제로 이름을 부른 동네 가게를 GenRank.com 응답으로 봅니다. 발표된 업종 ${pub.length}개(카페·치과·미용실…). 내 가게가 불렸는지 확인하고 매주 월요일 9시 알림(.ics). 출처: GenRank.com`;
+  const sample = pub.slice(0, 3).map((l) => names.get(l.key) ?? l.key).join('·');
+  const otherAliases = r.aliases.slice(1, 4).join('·');
+  const description = `${alias}(${r.name_ko}) AI 추천 — “${alias} 치과 추천해 줘”처럼 동네 이름으로 AI 6곳에 물었을 때 실제로 이름을 부른 ${alias} 가게와 AI가 쓴 문장·인용 출처를 GenRank.com 응답으로 봅니다. ${alias} 발표 업종 ${pub.length}개(${sample} 등)${otherAliases ? ` · AI가 아는 동네 이름 ${alias}·${otherAliases}` : ''}. 내 가게가 불렸는지 확인·매주 월요일 9시 알림(.ics). 측정 주·출처: GenRank.com`;
   const body = wrap(
     [
       `<p class="text-sm text-ink-600">${app('/', BRAND)} · 동네</p>`,
       `<h1 class="mt-2 font-serif text-3xl font-bold">${esc(alias)}에서 AI가 부르는 가게</h1>`,
       `<p class="mt-2">${esc(title)}${r.parent ? ` · ${esc(r.parent)}` : ''} — AI가 아는 동네 이름: ${esc(r.aliases.join(', ') || r.name_ko)}</p>`,
+      `<p class="mt-2 text-sm text-ink-700">${esc(description)}</p>`,
       `<h2 class="mt-6 border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">이 동네에서 AI에게 묻는 업종 ${pub.length}개</h2>`,
       `<ul class="mt-2 columns-1 sm:columns-2">${pub
         .map((l) => `<li class="py-1">${app(`/r/${r.slug}/${l.key}`, `${alias} ${names.get(l.key) ?? l.key}`)} <span class="text-xs text-ink-600">${names.get(l.key) ?? l.key} 호명부</span></li>`)
@@ -252,7 +257,8 @@ export function pairPage(r: RegionSnapshot, leafKey: string, catName: string, s:
   const alias = r.aliases[0] ?? r.name_ko;
   const title = alias !== r.name_ko ? `${alias} (${r.name_ko})` : r.name_ko;
   const path = `/r/${r.slug}/${leafKey}`;
-  const description = `${alias} ${catName}: GenRank.com이 이 동네·업종으로 AI 6곳에 묻는 질문의 답변에서 AI가 실제로 이름을 부른 ${alias} ${catName} 가게와 AI가 쓴 문장·인용 출처를 봅니다. 내 가게가 불렸는지 확인하고 매주 월요일 9시 알림(.ics). 출처: GenRank.com`;
+  const week = weekLabel(s.meta.week_start);
+  const description = `“${alias} ${catName} 추천해 줘”를 AI 6곳에 물은 GenRank.com 이번 주 응답(측정 주 ${week})에서 AI가 실제로 이름을 부른 ${alias} ${catName} 가게, AI가 쓴 문장, 인용 출처를 봅니다. ${alias}(${r.name_ko}) ${catName} 호명부 — 내 가게가 불렸는지 확인하고 매주 월요일 9시 알림(.ics). 출처: GenRank.com`;
   const siblings = r.leaves.filter((l) => l.published && l.key !== leafKey);
   const names = new Map(s.categories.map((c) => [c.key, c.name_ko]));
   const body = wrap(
@@ -261,6 +267,7 @@ export function pairPage(r: RegionSnapshot, leafKey: string, catName: string, s:
       `<h1 class="mt-2 font-serif text-3xl font-bold">${esc(alias)} ${esc(catName)} — AI가 부르는 가게</h1>`,
       `<p class="mt-2">${esc(title)}${r.parent ? ` · ${esc(r.parent)}` : ''}에서 AI에게 “${esc(alias)} ${esc(catName)} 추천해 줘”라고 물었을 때, AI 6곳의 실제 답변에 이름이 오른 ${esc(catName)} 가게를 모읍니다.</p>`,
       `<p class="mt-2 text-sm text-ink-700">AI가 아는 동네 이름: ${esc(r.aliases.join(', ') || r.name_ko)} · 업종: ${esc(catName)}</p>`,
+      `<p class="mt-2 text-sm text-ink-700">${esc(description)}</p>`,
       `<p class="mt-6 font-semibold">${app(path, `실시간으로 열기 — ${alias} ${catName} 호명부, 내 가게 이름이 불렸는지 확인`)}</p>`,
       siblings.length
         ? `<h2 class="mt-6 border-b-2 border-ink-900 pb-1 font-serif text-xl font-bold">${esc(alias)}의 다른 업종</h2><ul class="mt-2 columns-1 sm:columns-2">${siblings

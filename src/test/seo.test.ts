@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyPage, categoryPage, entityPage, esc, homePage, regionPage, sitemap, type RegionsSnapshot, type RollCallSnapshot, type Snapshot } from '../lib/seo';
+import { applyPage, categoryPage, entityPage, esc, homePage, pairPage, regionPage, sitemap, type RegionsSnapshot, type RollCallSnapshot, type Snapshot } from '../lib/seo';
 import regionsJson from '../../data/regions-snapshot.json';
 import rollcallJson from '../data/rollcall-snapshot.json';
 import snapshot from '../../data/categories-snapshot.json';
@@ -91,6 +91,13 @@ describe('정적 사전 렌더', () => {
     expect(p.body).toContain('출처:');
     expect(p.body).toContain('GenRank.com');
     expect(p.body).toContain('https://www.genrank.com/ko-kr/q/');
+    // 데이터 옆 GenRank.com 원문 링크: 가게 줄마다 브랜드 원문, 질문·전국 질문·인용 출처 옆 질문 원문
+    expect(p.body).toMatch(/4주 \d+회 · <a class="[^"]*" href="https:\/\/www\.genrank\.com\/ko-kr\/e\//);
+    expect(p.body).toContain('GenRank.com 전국 질문 원문');
+    expect(p.body).toContain('GenRank.com 질문 원문에서 인용 출처 보기');
+    expect(p.body).toMatch(/모두가 부른 곳은 <strong>\d+곳<\/strong>입니다\. — <a class="[^"]*" href="https:\/\/www\.genrank\.com\/ko-kr\/q\/[^"]+" target="_blank"/);
+    // 동네 67곳 목록에 동네별 설명 (업종 예시)
+    expect(p.body).toContain('— 평촌에서 AI가 부르는 가게:');
     expect(regions.regions.length).toBe(67);
   });
 
@@ -109,5 +116,32 @@ describe('정적 사전 렌더', () => {
     expect(html).not.toContain('href="/r/gg-anyang/places-dining"'); // 발표 전 업종은 뺀다
     expect(html).toContain('출처:');
     expect(html).toContain('GenRank.com');
+    // 동네별로 맞춘 meta description — 별칭·발표 업종·동네 이름이 들어가고, 본문에도 같은 설명이 보인다
+    expect(p.description).toContain('평촌(안양시 동안구) AI 추천');
+    expect(p.description).toContain('발표 업종');
+    expect(p.description).toContain('평촌·안양·범계·인덕원');
+    expect(html).toContain(`<meta name="description" content="${esc(p.description)}" />`);
+    expect(html).toContain(`<p class="mt-2 text-sm text-ink-700">${esc(p.description)}</p>`);
+    const gangnam = r.regions.find((x) => x.slug === 'seoul-gangnam')!;
+    const gp = regionPage(gangnam, snap);
+    expect(gp.description).not.toBe(p.description);
+    expect(gp.description).toContain('강남(강남구)');
+    expect(gp.description).toContain('강남 발표 업종');
+  });
+
+  it('동네×업종 페이지 /r/{동네}/{업종}: 질문·측정 주가 들어간 동네별 설명이 meta와 본문에', () => {
+    const r = regionsJson as unknown as RegionsSnapshot;
+    const anyang = r.regions.find((x) => x.slug === 'gg-anyang')!;
+    const p = pairPage(anyang, 'services-health-dental', '치과', snap);
+    expect(p.path).toBe('/r/gg-anyang/services-health-dental');
+    expect(p.description).toContain('“평촌 치과 추천해 줘”');
+    expect(p.description).toContain('측정 주 2026-52주 (2026-12-20 기준)');
+    expect(p.description).toContain('평촌(안양시 동안구) 치과 호명부');
+    const html = applyPage(TEMPLATE, p);
+    expect(html).toContain(`<meta name="description" content="${esc(p.description)}" />`);
+    expect(html).toContain(esc('“평촌 치과 추천해 줘”'));
+    const cafe = pairPage(anyang, 'places-cafes', '카페', snap);
+    expect(cafe.description).toContain('“평촌 카페 추천해 줘”');
+    expect(cafe.description).not.toBe(p.description);
   });
 });

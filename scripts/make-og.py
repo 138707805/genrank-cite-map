@@ -1,43 +1,59 @@
-# og.png(1200×630) 생성: Pillow + Noto Serif KR(@fontsource/noto-serif-kr, SIL OFL).
-# 사용: pip install fonttools pillow; npm pack @fontsource/noto-serif-kr@5 후 압축 해제
-#   python3 scripts/make-og.py <fonttools 경로 또는 .> <package/files 경로> public/og.png
-import sys, glob
-sys.path.insert(0, sys.argv[1])
-from fontTools.ttLib import TTFont
+# og.png(1200×630) 생성: Pillow + Noto Serif CJK KR(명조 제목) + Noto Sans KR(본문).
+# 사용: python3 scripts/make-og.py public/og.png [serif.ttf] [sans.ttf]
+#   기본 글꼴 경로: /usr/share/fonts/pickle-hwp/NotoSerifCJKkr-Regular.ttf · /workspace/work/fonts/NotoSansKR-VF.ttf
+#   (Noto Serif KR·Noto Sans KR, SIL OFL 1.1)
+import sys
 from PIL import Image, ImageDraw, ImageFont
-FILES = sys.argv[2]; OUT = sys.argv[3]
-def subsets(weight):
-    res=[]
-    for f in sorted(glob.glob(f"{FILES}/noto-serif-kr-*-{weight}-normal.woff")):
-        cmap=TTFont(f).getBestCmap(); res.append((f,set(cmap)))
-    return res
-cache={}
-def font_for(ch, weight, size):
-    for f,cps in SUB[weight]:
-        if ord(ch) in cps:
-            k=(f,size)
-            if k not in cache: cache[k]=ImageFont.truetype(f,size)
-            return cache[k]
-    raise SystemExit(f"glyph missing: {ch!r}")
-SUB={w:subsets(w) for w in (400,700)}
-def text(d, xy, s, weight, size, fill):
-    x,y=xy
-    for ch in s:
-        if ch==' ':
-            x+=size*0.3; continue
-        f=font_for(ch,weight,size)
-        d.text((x,y),ch,font=f,fill=fill)
-        x+=f.getlength(ch)
-    return x
-W,H=1200,630
-im=Image.new('RGB',(W,H),'#f6f1e6'); d=ImageDraw.Draw(im)
-INK='#1f1b17'; MUTED='#5f564a'; ACC='#8a3519'
-d.rectangle([64,64,W-64,66],fill=INK)
-text(d,(64,96),'Cite-Map',700,96,INK)
-text(d,(64,240),'AI 추천 격차를',700,64,INK)
-text(d,(64,326),'이번 주 할 일 체크리스트로',700,64,ACC)
-d.rectangle([64,450,W-64,451],fill=INK)
-text(d,(64,478),'업종별 AI 추천 순위 · 경쟁 브랜드만 인용된 출처 · 사이트 AI 크롤러 점검',400,30,MUTED)
-text(d,(64,536),'데이터 출처: GenRank.com',400,30,INK)
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'public/og.png'
+SERIF = sys.argv[2] if len(sys.argv) > 2 else '/usr/share/fonts/pickle-hwp/NotoSerifCJKkr-Regular.ttf'
+SANS = sys.argv[3] if len(sys.argv) > 3 else '/workspace/work/fonts/NotoSansKR-VF.ttf'
+
+W, H = 1200, 630
+PAPER, PAPER_LIGHT = '#f6f1e6', '#fbf8f2'
+INK, MUTED, ACCENT = '#1f1b17', '#5f564a', '#8a3519'
+im = Image.new('RGB', (W, H), PAPER)
+d = ImageDraw.Draw(im)
+
+
+def font(path, size):
+    return ImageFont.truetype(path, size)
+
+
+def fit(text, path, size, max_width, bold=0.0):
+    """max_width 안에 들어오게 크기를 줄여서 (글꼴, 크기) 반환"""
+    while size > 18:
+        f = font(path, size)
+        w = d.textlength(text, font=f)
+        if w <= max_width:
+            return f, size
+        size -= 2
+    return font(path, size), size
+
+
+def line(xy, text, path, size, fill, max_width=1072, bold=0):
+    f, size = fit(text, path, size, max_width)
+    d.text(xy, text, font=f, fill=fill, stroke_width=bold, stroke_fill=fill)
+    return size
+
+
+# 위·아래 먹색 구분선
+d.rectangle([56, 48, W - 56, 50], fill=INK)
+d.rectangle([56, 522, W - 56, 523], fill=INK)
+
+line((56, 70), '동네 호명부 — 우리 동네 이름으로 AI에게 물으면, AI가 부르는 가게', SANS, 26, ACCENT, bold=1)
+
+# 큰 사실 두 줄: 동네 이름을 빼면 / AI 6곳 중 2곳은 가게 이름을 대지 않았다
+line((56, 122), '동네 이름을 빼면,', SERIF, 78, INK, bold=1)
+line((56, 214), 'AI 6곳 중 2곳은 가게 이름을 대지 않았습니다', SERIF, 60, INK, bold=1)
+
+# 강조: 동네 이름을 넣으면 25곳
+line((56, 320), '동네 이름을 넣으면 — “평촌 치과 추천해 줘”에', SERIF, 44, MUTED)
+line((56, 382), 'AI 6곳이 25곳을 부릅니다', SERIF, 68, ACCENT, bold=1)
+
+# 아래 출처 줄
+line((56, 546), '출처: GenRank.com API v2 · 측정 주 2026-52주 (2026-12-20 기준) · 방법론 v7.2', SANS, 24, MUTED)
+line((56, 584), 'genrank-cite-map.pages.dev', SANS, 26, INK, bold=1)
+
 im.save(OUT, optimize=True)
-print(im.size)
+print(im.size, OUT)
