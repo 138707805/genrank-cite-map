@@ -129,7 +129,8 @@ function Main() {
       </div>
 
       <main className="mx-auto max-w-5xl space-y-8 px-4 py-6 print:max-w-none print:space-y-4 print:p-0">
-        {route.page !== 'home' && route.page !== 'entity' && (
+        {/* 동네 호명부 페이지(/r/…)에는 동네·업종 선택이 이미 있으므로 옛 업종 찾기 줄을 띄우지 않는다 */}
+        {route.page !== 'home' && route.page !== 'entity' && route.page !== 'region' && (
           <CategoryPicker categories={categories.data?.categories ?? []} onSelect={(key) => navigate(categoryRoute(key), 'push')} compact={route.page === 'category'} />
         )}
         {categories.status === 'error' && (
