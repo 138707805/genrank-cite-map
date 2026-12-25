@@ -12,7 +12,7 @@
 - **AI가 아는 동네 이름은 행정구역이 아닙니다**: “안양시 동안구”에게 AI는 “평촌”이라고 묻습니다. 그 이름은 `/regions` 응답의 `aliases`(평촌·안양·범계·인덕원) 그대로 씁니다.
 
 **실행 3줄** — Node.js 20+ · `npm ci` · `npm run dev` (또는 라이브 <https://genrank-cite-map.pages.dev>) · `npm run build` = 정적 사전 렌더 **3,395파일**(홈 1 + 동네 67 + 동네×업종 2,759 + 업종 561 + sitemap 4,784 URL) · **테스트 14 files · 141 tests passed** · GitHub Actions CI success
-**시연 영상 (89.6초 · 1920×1080 · H.264/AAC · 10.6MB)** — <https://github.com/138707805/genrank-cite-map/releases/download/v2.0.0/homyeongbu-demo.mp4> (GitHub Release `v2.0.0`). 장면: 제목 0:00 → 후크 0:09 → 동네·업종·질문·통계·원문 링크 0:23 → 가게 명부와 실제 문장 0:34 → 내 가게 확인 0:44 → 인용 출처 0:57 → 전국 비교 1:04 → 강남 카페 1:11 → 마무리 1:23. v1.0.0(`cite-map-demo.mp4`, ‘딴소리 지도’ 시절)은 더 이상 쓰지 않습니다.
+**시연 영상 (89.6초 · 1920×1080 · H.264/AAC · 12.6MB)** — <https://github.com/138707805/genrank-cite-map/raw/main/docs/homyeongbu-demo.mp4> (저장소 `docs/homyeongbu-demo.mp4`). 장면: 제목 0:00 → 후크와 휴대폰 화면 0:09 → 동네·업종·질문·통계·원문 링크 0:23 → 가게 명부와 실제 문장 0:34 → 내 가게 확인 0:44 → 인용 출처 0:57 → 전국 비교 1:04 → 강남 카페 1:11 → 마무리 1:23. v1.0.0(`cite-map-demo.mp4`, ‘딴소리 지도’ 시절)은 더 이상 쓰지 않습니다.
 
 ## API 프록시 경로 — 전체 (전부 GET · 브라우저는 `/api/genrank/*`만 호출, API 키는 Cloudflare Pages Secret `GENRANK_API_KEY`에만)
 
@@ -53,11 +53,11 @@
 - 이 처리는 테스트로 고정: `src/test/app.test.tsx`(연결 실패·다시 시도, 429·503, 401, “잠시 전 데이터”), `src/test/proxy.test.ts`(화이트리스트·타임아웃 503·STALE·304·429 전달), `src/test/functions.test.ts`(404/503), `src/test/rollcall.test.ts`(호명부 계산). `npm test` → **14 files · 141 tests passed**.
 - 키가 없거나 `/api/health`가 실패하면 예시로 바꿔치지 않고 “연결 실패 · 다시 시도”를 보여 줍니다. 예시 데이터는 주소에 `?sample=1`을 붙였을 때만(개발·테스트용, “예시 데이터” 배지·배너) 쓰입니다.
 
-**심사에서 확인된 강점**
-- **데이터 옆 GenRank.com 원문 링크 (GenRank.com 연결 10.0/10 만점)** — 후크 좌우 칸, 한 줄 통계 옆, 가게 명부 줄마다(이름↗ + `GenRank.com 원문↗`), 내 가게 결과 옆, 인용 출처 아래마다 GenRank.com 원문 페이지 링크(`↗`, 새 탭)가 있고, 같은 링크가 사전 렌더 첫 HTML에도 들어 있습니다(「원문 링크」 표).
-- **동네별 meta description 2,826장 (검색 노출 9.0/10)** — `/r/{동네}` 67장 + `/r/{동네}/{업종}` 2,759장마다 동네 이름·별칭·발표 업종·질문·측정 주가 들어간 `<meta name="description">`과 같은 문장이 본문 첫 문단에 들어갑니다.
+**한눈에 보는 특징**
+- **데이터 옆 GenRank.com 원문 링크** — 후크 좌우 칸, 한 줄 통계 옆, 가게 명부 줄마다(이름↗ + `GenRank.com 원문↗`), 내 가게 결과 옆, 인용 출처 아래마다 GenRank.com 원문 페이지 링크(`↗`, 새 탭)가 있고, 같은 링크가 사전 렌더 첫 HTML에도 들어 있습니다(「원문 링크」 표).
+- **동네별 meta description 2,826장** — `/r/{동네}` 67장 + `/r/{동네}/{업종}` 2,759장마다 동네 이름·별칭·발표 업종·질문·측정 주가 들어간 `<meta name="description">`과 같은 문장이 본문 첫 문단에 들어갑니다.
 - **390px 모바일 실측 검증** — 문서 폭 390px · 가로 넘침 0 · 콘솔 오류 0 · 첫 화면(844px) 안에 동네·업종 드롭다운(y 639~683px, 715~759px) · 터치 44px 이상 · 후크 y 165~581px(「화면 구성」).
-- **시연 영상 v2.0.0** — 현재 화면으로 새로 녹화한 89.6초 1080p 영상(위 주소).
+- **시연 영상 v2.0.1** — 현재 화면을 녹화한 89.6초 1080p 영상에 휴대폰(390px) 화면을 넣고 자막 오타를 고쳤습니다(위 주소).
 
 ---
 
@@ -182,12 +182,13 @@ docs/SPEC.md · docs/GENRANK_API_NOTES.md · docs/SUBMISSION.md · docs/screensh
 
 ## 변경 이력 (요약)
 
+- **6차 보완 (2026-12-26)**: README를 짧게 다시 짜고 API 경로·오류 처리 표를 위로 올림, 시연 영상 v2.0.1(자막 오타 수정, 휴대폰 화면 추가), AI 도구를 쓴 범위를 자세히 적음. 화면 코드는 그대로.
 - **Iteration 4 (2026-12-25) — 5차 보완**: 데이터 옆 GenRank.com 원문 링크, 동네별 meta description 2,826장, 새 `og.png`, `/r/…`의 옛 업종 찾기 줄 숨김, 새 시연 영상 v2.0.0(89.6초). 검증: typecheck · 141 tests · build 3,395파일 · 프로덕션 Playwright 47/47 PASS(콘솔 오류 0, 가로 넘침 0).
 - **Iteration 3 (2026-12-24) — 「동네 호명부」로 개념 전환**: 「AI 6곳 딴소리 지도」(정적 `splits.json` 비교)를 버리고 **지역 질문 → 실제 AI 답변 원문·불린 가게·문장·인용·내 가게 확인**으로 바꿨습니다. 화면 숫자는 화면이 부른 API 응답에서 계산(`src/lib/rollcall.ts` `buildRollCall`), `SplitMap`·`splits.ts`·`findings.ts`·`BrandSearch` 제거, 첫 화면 후크 `RollCallHook`, 기기 위치·주간 `.ics`·이름 저장, `/r/…` 2,759개 정적 HTML.
 
 ## 쓰는 AI 도구와 남의 자료
 
-- AI 코딩 도구: **Claude Code(Anthropic)** — 동네 호명부 화면·계산, 지역·업종 선택, 사전 렌더, 프록시, 테스트, README 초안을 작성. 요구사항·설계·검수·배포·제출은 저장소 소유자가 직접 진행.
+- AI 도구: **Claude·Claude Code(Anthropic)** — 화면 코드, 호명부 계산, 사전 렌더, 프록시, 테스트, README·제출 문구 초안, 시연 영상 자막 교정과 휴대폰 화면 합성. **피클(AI 비서)** — 개발 진행 관리와 재제출 준비. **speech** — 시연 영상 합성 음성. 공개와 제출은 저장소 소유자의 승인을 받아 했습니다.
 - 오픈소스: Vite, React, TypeScript, Tailwind CSS, Vitest (MIT/ISC). `og.png` 글꼴: Noto Serif KR (SIL OFL 1.1). 시군구 대표 좌표: OpenStreetMap Nominatim (ODbL 1.0) — `data/regions-snapshot.json`의 `meta.note`에 출처 표기.
 - 데이터: GenRank.com 공식 API v2만 사용(스크래핑 없음). 숫자는 모두 응답 값 그대로이며 지어낸 수치가 없습니다(예시 데이터 `?sample=1`은 가상 값임을 화면에 표시).
 - 라이선스: MIT ([LICENSE](LICENSE))

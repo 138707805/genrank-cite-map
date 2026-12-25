@@ -1,7 +1,6 @@
-# 공모전 제출 값 — 개발 트랙 (Iteration 5 초안 · 2026-12-26 00:00 KST 슬롯용 · 6차 보완)
+# 공모전 제출 값 — 개발 트랙 (참가 번호 0037)
 
-> GenRank.com 개발·영상 공모전 2027 · 개발 트랙 · 참가 번호 0037 · 마감 2027-01-11 23:59 KST
-> Iteration 3 「동네 호명부」의 **6차 보완(2026-12-25)** **재제출 초안**입니다. **아직 제출하지 않았습니다** — 2026-12-25 슬롯은 5차로 사용했고, 다음 슬롯은 2026-12-26 00:00 KST 이후입니다. 코드 변경 없이 `README.md`만 개편했고(PR #10 머지 `94bd5d4`, CI success), 프로덕션 배포 https://genrank-cite-map.pages.dev · 시연 영상 v2.0.0 · og.png는 5차와 같습니다.
+> GenRank.com 개발·영상 공모전 2027 · 마감 2027-01-11 23:59 KST
 
 ## ① 작품 이름
 
@@ -9,12 +8,9 @@
 동네 호명부 — 우리 동네 이름으로 AI에게 물으면, AI가 부르는 가게
 ```
 
-## ② GitHub 공개 저장소 커밋 주소 (제출 시 갱신)
+## ② 저장소
 
-- 저장소: <https://github.com/138707805/genrank-cite-map> (public, MIT)
-- 브랜치: `main`
-- 이번에 바뀐 것: `README.md` 슬림 재구성 — 229줄·34,886바이트 → 193줄·27,436바이트(문자 21,070 → 17,265). 첫 16%에 API 프록시 경로 표 전체(9경로), 23~35%에 빈 결과·느린 응답·오류 처리 코드 파일·함수 위치 표(13상황), `📍` 이모지와 “벽돌색 왼쪽 선” 등 묘사 제거. 코드 변경 없음.
-- 제출 커밋은 이 문서가 들어 있는 `main` 최신 커밋 주소로 제출합니다(현재 머지 커밋 `94bd5d4`, 이 문서 커밋 해시는 제출 직전 `git rev-parse HEAD`로 확인).
+<https://github.com/138707805/genrank-cite-map> · `main`의 이 문서가 든 커밋 주소로 냅니다.
 
 ## ③ 배포 주소
 
@@ -22,18 +18,11 @@
 https://genrank-cite-map.pages.dev
 ```
 
-- Cloudflare Pages `genrank-cite-map` · Secret `GENRANK_API_KEY`(서버 전용)
-- 6차 보완은 README만 바뀌어 **새 배포 없음**(5차 프로덕션 그대로) — `/api/health` → `{"ok":true,"hasKey":true}`, 홈 첫 HTML에 `GenRank.com 전국 질문 원문`·`GenRank.com 원문` 포함, `/og.png`(102,995바이트).
-
 ## ④ 시연 영상 주소
 
 ```
-https://github.com/138707805/genrank-cite-map/releases/download/v2.0.0/homyeongbu-demo.mp4
+https://github.com/138707805/genrank-cite-map/raw/main/docs/homyeongbu-demo.mp4
 ```
-
-- GitHub Release `v2.0.0` 자산 `homyeongbu-demo.mp4` · 89.6초 · 1920×1080 · H.264/AAC · 10,656,867바이트 · 공개 200 확인.
-- 2026-12-25 현재 「동네 호명부」 화면으로 새로 녹화(Playwright 1600×900 → 1080p) + 한국어 내레이션(`speech` ko-kr-podcaster-9) + 자막. 장면: 제목 → 첫 화면 후크 → 동네·업종 선택·질문·통계·원문 링크 → 가게 명부 문장 → 내 가게 이름 확인 → 인용 출처 → 전국 비교 → 강남 카페 전환 → 마무리.
-- 기존 v1.0.0(`cite-map-demo.mp4`, ‘딴소리 지도’ 시절 화면)은 더 이상 쓰지 않습니다.
 
 ## ⑤ 설명 (2,000자 이내)
 
@@ -48,36 +37,8 @@ https://github.com/138707805/genrank-cite-map/releases/download/v2.0.0/homyeongb
 - 동네 이름을 빼면: 전국 질문 "사랑니 발치 잘하는 치과 추천해 줘"에 6개 AI 중 2곳(Gemini·GPT)이 가게 이름을 하나도 말하지 않았고 GPT는 "어느 지역에서 찾으세요? …"라고 되물었습니다.
 - 모바일 390×844 실측: 가로 넘침 0 · 문서 폭 390px · 후크가 두 칸 세로(y 165~581px) · 리드 문단 접힘(display:none) · 동네 드롭다운 y 639~683px, 업종 715~759px로 첫 화면(844px) 안 · 터치 대상 44px 이상. 색은 종이톤 #f6f1e6·먹색 #1f1b17·벽돌색 #8a3519 하나, 명조 제목, 굵은 구분선과 번호 매긴 명부.
 - 첫 HTML 정적 렌더: 홈 1 + 동네 67 + 동네×업종 2,759 + 업종 561, sitemap 4,784 URL. 테스트 14 files · 141 tests passed.
-- 시연 영상(89.6초): 위 화면을 그대로 녹화·내레이션한 파일을 v2.0.0 릴리스에 올렸습니다.
+- 시연 영상(89.6초): 위 화면을 녹화하고 휴대폰 화면을 함께 보여 줍니다(저장소 docs 폴더).
 
 ## ⑥ 쓴 AI 도구와 남의 자료 (500자)
 
-AI 코딩 도구: Claude Code(Anthropic) — 동네 호명부 화면(첫 화면 후크·데이터 옆 GenRank.com 원문 링크), 동네별 meta 설명, 호명부 계산, 사전 렌더, 프록시, 테스트, README·제출 문서 초안을 작성(6차 README 재구성 포함). 요구사항 정의·기획·설계·코드 검수·병합·배포는 저장소 소유자가 직접 진행. 오픈소스: Vite, React, TypeScript, Tailwind CSS, Vitest (MIT/ISC). og.png 글꼴: Noto Serif CJK KR·Noto Sans KR (SIL OFL 1.1). 시군구 대표 좌표: OpenStreetMap Nominatim (ODbL 1.0). 데이터: GenRank.com 공식 API v2만 사용(스크래핑 없음). 숫자는 모두 API 응답 값 그대로(지어낸 수치 없음). 시연 영상 내레이션: 합성 음성(speech).
-
-## 이전 결과 (4차 재심사 — 2026-12-24 01:51 KST)
-
-- **51.4 / 80** · 개발 트랙 **89위 / 151작품** → 12/25 04:03 기준 **132위 / 189작품**(트랙 평균 54.0, 점수 변동 없음)
-- 항목: 독창성 0.8 · 데이터의 새 쓰임 5.3 · 사용자와 문제 6.7 · 핵심 기능 7.5 · 디자인과 만듦새 5.3 · 검색 노출 8.5 · GenRank.com 연결 8.3 · 안정성 9.0
-- 이번 5차 보완이 직접 겨냥한 감점: GenRank.com 연결 3.3/5(“데이터 옆 원문 링크 확인 안 됨”), 검색 노출 1.5/3(“동네별 설명 확인 안 됨”), 디자인 0.8/5(“휴대폰 배치 직접 증거 없음”), 1차 문구가 남은 og.png, v1.0.0 시연 영상.
-- 상세: `downloads/genrank-submission/iteration-3-result-2026-12-24.md`
-
-## 5차 제출 결과 (2026-12-25 10:08 KST 제출 · 10:12 KST 결과)
-
-- **49.5 / 80** (4차 51.4 → 5차 49.5, ▼1.9) · 개발 트랙 **134위 / 193작품** (평균 54.0)
-- 항목: 독창성 0.8 · 데이터의 새 쓰임 3.0 · 사용자와 문제 6.7 · 핵심 기능 7.5 · 디자인과 만듦새 6.0 · 검색 노출 9.0 · GenRank.com 연결 **10.0** · 안정성 6.5
-- 심사위원: Claude 49.0 / GPT 48.0 / Gemini 49.0 / JEV 38.0 / Drex 57.0 / Liquid 56.0
-- 4→5차: GenRank.com 연결 8.3→**10.0(만점)** ▲1.7 · 검색 노출 8.5→9.0 ▲0.5 · 디자인 5.3→6.0 ▲0.7 · 데이터의 새 쓰임 5.3→3.0 ▼2.3 · 안정성 9.0→6.5 ▼2.5 · 독창성 0.8 ±0
-- 상세: `downloads/genrank-submission/iteration-4-result-2026-12-25.md`
-- 다음 재심사: 2026-12-26 00:00 KST 이후(하루 1회) · 마감 2027-01-11 23:59 (D-17)
-
-## 제출 체크리스트 (2026-12-26 00:00 KST 슬롯 · 재제출 전)
-
-- [x] PR #10 CI success → 머지 `94bd5d4` (2026-12-25)
-- [x] `npm run typecheck` 통과
-- [x] `npm test` 14 files · 141 tests passed
-- [x] `npm run build` 통과 (사전 렌더 3,395파일, sitemap 4,784)
-- [x] README 229→193줄 · 34,886→27,436바이트, 상단에 API 경로 표(9경로)·빈 결과/느린 응답/오류 처리 표(13상황) 배치
-- [x] `📍` 이모지·“벽돌색 왼쪽 선” 등 묘사 제거
-- [x] 5차 제출은 2026-12-25 10:08 KST에 완료(슬롯 사용) — 6차는 **아직 미제출**
-- [ ] 2026-12-26 00:00 KST 이후 재심사 슬롯으로 재제출 (프로덕션·영상·og는 5차와 동일, 제출 커밋만 새 README 커밋)
-- [x] API 키 저장소·화면 비노출(서버 Secret만)
+AI 도구: Claude·Claude Code(Anthropic) — 화면 코드, 호명부 계산, 사전 렌더, 프록시, 테스트, README·제출 문구 초안, 시연 영상 자막 교정과 휴대폰 화면 합성. 피클(AI 비서) — 개발 진행 관리와 재제출 준비. speech — 시연 영상 합성 음성. 공개와 제출은 저장소 소유자의 승인을 받아 했습니다. 오픈소스: Vite, React, TypeScript, Tailwind CSS, Vitest (MIT/ISC). 글꼴: Noto Serif CJK KR·Noto Sans KR (SIL OFL 1.1). 시군구 좌표: OpenStreetMap Nominatim (ODbL 1.0). 데이터: GenRank.com 공식 API v2만 사용(스크래핑 없음), 숫자는 API 응답 값 그대로.
