@@ -6,7 +6,7 @@ import { AppLink, BrandName, Domain, GrLink } from './Links';
 import { ErrorView, Loading, StaleNotice } from './States';
 import { CrawlerCheck } from './CrawlerCheck';
 import { useDocumentMeta } from '../lib/meta';
-import { grCategoryUrl, grQuestionUrl } from '../lib/genrank';
+import { grCategoryUrl, grEntityUrl, grQuestionUrl } from '../lib/genrank';
 import { HOME_DESCRIPTION, type RollCallSnapshot } from '../lib/seo';
 import { regionRoute, useRouteApi } from '../lib/route';
 import { weekLabel } from '../lib/week';
@@ -171,6 +171,7 @@ function useNationalContrast(client: Client, catKey: string | null): NationalSta
 interface HookLocal {
   catName: string;
   questionText: string;
+  questionSlug: string;
   answered: number;
   namedThisWeek: number;
 }
@@ -204,6 +205,11 @@ function RollCallHook({ local, national }: { local: HookLocal | null; national: 
           ) : (
             <p className="mt-1 font-serif text-xl font-bold leading-snug text-ink-500 sm:text-2xl">불러오는 중…</p>
           )}
+          {national?.questionSlug && (
+            <p className="mt-1 text-xs">
+              <GrLink href={grQuestionUrl(national.questionSlug)}>GenRank.com 전국 질문 원문</GrLink>
+            </p>
+          )}
         </div>
         <div className="p-4 sm:p-5">
           <p className="text-xs font-semibold tracking-wide text-accent-800">
@@ -218,6 +224,11 @@ function RollCallHook({ local, national }: { local: HookLocal | null; national: 
             </>
           ) : (
             <p className="mt-1 font-serif text-xl font-bold leading-snug text-ink-500 sm:text-2xl">불러오는 중…</p>
+          )}
+          {local?.questionSlug && (
+            <p className="mt-1 text-xs">
+              <GrLink href={grQuestionUrl(local.questionSlug)}>GenRank.com 질문 원문</GrLink>
+            </p>
           )}
         </div>
       </div>
@@ -276,7 +287,7 @@ export function RollCallPage({ regionSlug, cat, onFooter }: { regionSlug?: strin
   const path = isHome || !region || !catKey ? '/' : `/r/${region.slug}/${catKey}`;
   const pairDesc =
     region && catName
-      ? `${regionTitle(region)}에서 AI에게 “${roll?.questionText ?? catName + ' 추천해 줘'}”라고 물었을 때 AI가 실제로 이름을 부른 ${catName} 목록과 그 답에 인용된 출처. 내 가게 이름이 불렸는지 확인하고 다음 주 갱신 알림(.ics)까지. 출처: GenRank.com`
+      ? `${roll?.questionText ? `“${roll.questionText}”` : `“${regionTitle(region)} ${catName} 추천해 줘”`}를 AI 6곳에 물은 GenRank.com 이번 주 응답${roll ? `(측정 주 ${weekLabel(roll.weekStart)})` : ''}에서 AI가 실제로 이름을 부른 ${regionTitle(region)} ${catName} 가게, AI가 쓴 문장, 인용 출처를 봅니다. 내 가게가 불렸는지 확인하고 매주 월요일 9시 알림(.ics). 출처: GenRank.com`
       : HOME_DESCRIPTION;
   const title = isHome
     ? roll?.questionText
@@ -306,9 +317,9 @@ export function RollCallPage({ regionSlug, cat, onFooter }: { regionSlug?: strin
   // 첫 화면 후크 숫자: 화면이 불러온 응답(없으면 같은 쌍일 때만 빌드 스냅샷)
   const snapPair = region.slug === SNAP.region.slug && catKey === SNAP.category.key;
   const hookLocal: HookLocal | null = roll
-    ? { catName: catName || catKey || '', questionText: roll.questionText, answered: roll.answered, namedThisWeek: roll.stats.namedThisWeek }
+    ? { catName: catName || catKey || '', questionText: roll.questionText, questionSlug: roll.questionSlug, answered: roll.answered, namedThisWeek: roll.stats.namedThisWeek }
     : snapPair
-      ? { catName: SNAP.category.name_ko, questionText: SNAP.question.text, answered: SNAP.answered, namedThisWeek: SNAP.stats.namedThisWeek }
+      ? { catName: SNAP.category.name_ko, questionText: SNAP.question.text, questionSlug: SNAP.question.slug, answered: SNAP.answered, namedThisWeek: SNAP.stats.namedThisWeek }
       : null;
   const hookNational: NationalContrast | null = national.data ?? (snapPair ? SNAP.national ?? null : null);
 
@@ -578,6 +589,7 @@ function RollCallBody({
   staleBecause?: ApiError;
   national: NationalStateWithRun;
 }) {
+  const { mode } = useClient();
   const shopId = useId();
   const [shopQ, setShopQ] = useState('');
   const [saved, setSaved] = useState<SavedShop[]>(() => loadSavedShops());
@@ -618,7 +630,13 @@ function RollCallBody({
 
       <p className="border-y border-ink-300 py-3 text-base leading-relaxed text-ink-900 sm:text-lg" data-testid="rollcall-stats">
         {roll.window ? `${roll.window.from}~${roll.window.to} 4주 사이` : '최근 4주 사이'} 이 질문의 AI 답변에 이름이 오른 {catName}는 <strong>{roll.stats.named4w}곳</strong>. 이번 주 {roll.answered}개 AI가 이름을 부른 곳은{' '}
-        <strong>{roll.stats.namedThisWeek}곳</strong>, 그중 <strong>{roll.stats.atLeast2}곳</strong>은 AI 2곳 이상이 함께 불렀고, {roll.answered}곳 모두가 부른 곳은 <strong>{roll.stats.unanimous}곳</strong>입니다.
+        <strong>{roll.stats.namedThisWeek}곳</strong>, 그중 <strong>{roll.stats.atLeast2}곳</strong>은 AI 2곳 이상이 함께 불렀고, {roll.answered}곳 모두가 부른 곳은 <strong>{roll.stats.unanimous}곳</strong>입니다.{' '}
+        <span className="whitespace-nowrap text-sm">
+          <GrLink href={grQuestionUrl(roll.questionSlug)}>GenRank.com 질문 원문</GrLink>
+        </span>{' '}
+        <span className="whitespace-nowrap text-sm">
+          <GrLink href={grCategoryUrl(catKey)}>카테고리 원문</GrLink>
+        </span>
       </p>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -677,6 +695,12 @@ function RollCallBody({
                     <p className="mt-0.5 text-ink-700">
                       4주간 {matches[0].mentions4w}회 언급{matches[0].meanRank4w !== null ? ` · 4주 평균 ${matches[0].meanRank4w}위` : ''}
                       {matches.length > 1 && ` · 이름이 비슷한 가게 ${matches.length - 1}곳 더`}
+                      {mode !== 'sample' && matches[0].slug && (
+                        <>
+                          {' · '}
+                          <GrLink href={grEntityUrl(matches[0].slug)}>GenRank.com 브랜드 원문</GrLink>
+                        </>
+                      )}
                     </p>
                   </>
                 ) : (
@@ -759,7 +783,8 @@ function RollCallBody({
                   ))}
                 </ul>
                 <p className="mt-1 text-xs text-ink-600">
-                  이번 주 {roll.answered}개 답변 중 {roll.stats.citingAnswers}개가 총 {roll.stats.citations}곳을 인용했습니다(같은 도메인은 답변마다 한 번). 출처: GenRank.com
+                  이번 주 {roll.answered}개 답변 중 {roll.stats.citingAnswers}개가 총 {roll.stats.citations}곳을 인용했습니다(같은 도메인은 답변마다 한 번). 출처:{' '}
+                  <GrLink href={grQuestionUrl(roll.questionSlug)}>GenRank.com 질문 원문</GrLink>
                 </p>
               </>
             ) : (
@@ -802,6 +827,7 @@ function RollCallBody({
 }
 
 function NamedRow({ x, index, answered, compact = false }: { x: RollCallNamed; index: number; answered: number; compact?: boolean }) {
+  const { mode } = useClient();
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -809,6 +835,11 @@ function NamedRow({ x, index, answered, compact = false }: { x: RollCallNamed; i
         <span className="min-w-0 text-base font-semibold">
           <BrandName name={x.name} slug={x.slug} />
         </span>
+        {mode !== 'sample' && x.slug && (
+          <span className="shrink-0 text-xs font-normal text-ink-600">
+            <GrLink href={grEntityUrl(x.slug)}>GenRank.com 원문</GrLink>
+          </span>
+        )}
         <span className="ml-auto shrink-0 text-sm tabular-nums text-ink-800">
           이번 주 <strong>{x.modelCount}</strong>/{answered} AI · 4주 {x.mentions4w}회
           {x.meanRank4w !== null && ` · 평균 ${x.meanRank4w}위`}
