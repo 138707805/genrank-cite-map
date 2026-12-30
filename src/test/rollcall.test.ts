@@ -183,7 +183,7 @@ describe('매주 월요일 9시 알림 .ics', () => {
   it('다음 월요일 09:00 KST · 8주 반복 · 화면 주소와 한글 제목', () => {
     const now = new Date('2026-12-24T00:00:00+09:00');
     expect(nextMondayNineFrom(now).toISOString()).toBe('2026-12-28T00:00:00.000Z');
-    const ics = rollcallReminderIcs('https://genrank-cite-map.pages.dev', '/r/gg-anyang/services-health-dental', '동네 호명부 — 평촌 치과', '이번 주 누가 불렸나');
+    const ics = rollcallReminderIcs('https://genrank-cite-map.pages.dev', '/r/gg-anyang/services-health-dental', '동네 호명부 — 평촌 치과', '이번 주 누가 불렸나', now);
     expect(ics).toContain('DTSTART;TZID=Asia/Seoul:20261228T090000');
     expect(ics).toContain('RRULE:FREQ=WEEKLY;COUNT=8');
     expect(ics).toContain('SUMMARY:동네 호명부 — 평촌 치과');
